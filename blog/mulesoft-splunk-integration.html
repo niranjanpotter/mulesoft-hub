@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>How to Connect MuleSoft with Splunk for Logs (End-to-End Setup)</title>
+  <meta name="description" content="Complete 2026 guide on how to connect MuleSoft with Splunk for logs: all 8 integration methods, step-by-step Splunk HEC + log4j2.xml setup, pom.xml, Secure Properties, 16 SPL queries, alerts, and 15 interview Q&As.">
+  <meta name="keywords" content="MuleSoft Splunk Integration, MuleSoft Splunk HEC, MuleSoft Logging Splunk, Splunk HEC MuleSoft log4j2, MuleSoft Universal Forwarder, CloudHub Disable CloudHub Logs">
+  <meta name="author" content="Niranjan Potter">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration.html">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to Connect MuleSoft with Splunk for Logs — All Ways, End-to-End Setup">
+  <meta property="og:description" content="Learn why enterprises connect MuleSoft with Splunk, all 8 ways to send logs (HEC, Universal Forwarder, Log4j2, HTTP Request), production XML/SPL configs, and 15 interview Q&As.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration.html">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-splunk/hero.png">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-splunk/hero.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%23FF6A00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="../assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <style>
+    .post-layout { grid-template-columns: 270px minmax(0, 1fr) !important; align-items: start; }
+    .post-toc { position: sticky; top: 76px; }
+    main#main, article, .post-header, .post-body { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    figure.guide-fig { margin: 22px 0; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+    .mobile-toc-wrap { display: none; margin: 18px 0; }
+    @media (max-width: 980px) {
+      html, body { max-width: 100vw; overflow-x: hidden; }
+      .post-layout { display: block !important; width: 100% !important; }
+      main#main, article, .post-header, .post-header-copy, .post-body { width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
+      .mobile-toc-wrap { display: block; }
+      .post-toc { display: none; }
+      .post-header { padding: 18px 16px !important; }
+      .post-header h1 { font-size: 1.45rem !important; line-height: 1.25; overflow-wrap: anywhere; }
+      .post-lede { font-size: 0.95rem !important; overflow-wrap: anywhere; }
+      .portal-wrap { padding-left: 12px !important; padding-right: 12px !important; max-width: 100vw; overflow-x: hidden; }
+      .setup-tablist { flex-wrap: wrap !important; }
+    }
+    .scenario-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid var(--mule-blue); border-radius: 10px; padding: 14px 18px; margin: 12px 0; }
+    .pulse-cta-box { margin: 28px 0; padding: 24px; border-radius: 12px; border: 1px solid rgba(0, 163, 224, 0.35); background: linear-gradient(135deg, rgba(0,163,224,0.08), rgba(255,106,0,0.06)); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+    .pulse-cta-box h3 { margin: 0 0 6px 0; font-size: 1.15rem; }
+    .pulse-cta-box p { margin: 0; color: var(--muted); }
+    .btn-download-cheat { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--mule-blue); background: var(--btn-primary-bg); color: var(--btn-primary-text); font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-download-cheat:hover { background: var(--btn-primary-hover); }
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to Connect MuleSoft with Splunk for Logs — All Ways, End-to-End Setup", "description": "Learn why enterprises connect MuleSoft with Splunk, all 8 possible integration methods (HEC, Universal Forwarder, Log4j2, HTTP Request), step-by-step configuration, SPL queries, dashboards, and 15 interview Q&As.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration.html", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-splunk/hero.png"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "1. Why do real projects send MuleSoft logs to Splunk when CloudHub already has built-in logs?", "acceptedAnswer": {"@type": "Answer", "text": "CloudHub logs are limited by size and retention (typically capped at 100 MB or 30 days per app/worker) and are isolated per application. In production, a single business transaction hops across Experience, Process, and System APIs. Splunk centralizes logs from all Mule apps and environments into one searchable index with months/years of retention, instant SPL alerting (Slack/PagerDuty), and cross-API tracing by correlationId."}}, {"@type": "Question", "name": "2. What happens if you configure log4j2.xml for Splunk HEC on CloudHub 1.0/2.0 without disabling CloudHub Logs?", "acceptedAnswer": {"@type": "Answer", "text": "Your custom log4j2.xml appenders will not forward logs to Splunk properly because Anypoint Runtime Manager overrides custom appenders unless you explicitly check 'Disable CloudHub Logs' in Runtime Manager -> Settings -> Logging (or configure the CloudHub log forwarding exception with MuleSoft Support). Checking that flag hands control back to your log4j2.xml."}}, {"@type": "Question", "name": "3. Why must we use AsyncRoot / AsyncLogger in log4j2.xml when connecting to Splunk HEC?", "acceptedAnswer": {"@type": "Answer", "text": "HTTP calls to Splunk HEC happen over the network. If you use synchronous Root loggers and Splunk slows down or drops packets, Mule worker threads block while waiting to write log events, directly increasing API response times or causing thread starvation. Wrapping the SplunkHttp appender in AsyncRoot uses an in-memory buffer so API processing never blocks on logging."}}, {"@type": "Question", "name": "4. How do you trace one failed customer request across 4 Mule APIs in Splunk?", "acceptedAnswer": {"@type": "Answer", "text": "Generate or accept an X-Correlation-ID header at the Experience API edge, pass it downstream in HTTP Request headers and Anypoint MQ message properties to Process and System APIs, include correlationId=%X{correlationId} in every Log4j2 JSON event, and run `index=mulesoft_prod correlationId=\"<id>\" | sort _time` in Splunk to see the exact chronological hop-by-hop failure."}}, {"@type": "Question", "name": "5. What is the difference between Splunk HEC and Splunk Universal Forwarder for MuleSoft?", "acceptedAnswer": {"@type": "Answer", "text": "Splunk HEC (HTTP Event Collector) pushes JSON log events directly over HTTPS port 8088 — it works everywhere including CloudHub 1.0, CloudHub 2.0, RTF, and On-Premises because no local disk access is required. Splunk Universal Forwarder runs as an OS/sidecar agent that tails log files from disk (/opt/mule/logs/*.log) and pushes over TCP 9997 — ideal for On-Premises servers or Runtime Fabric sidecars, not CloudHub SaaS."}}, {"@type": "Question", "name": "6. How do you handle self-signed or internal corporate SSL certificates on Splunk HEC?", "acceptedAnswer": {"@type": "Answer", "text": "Export your corporate Root/Intermediate CA certificate (.cer/.pem), import it into a JKS/PKCS12 truststore inside src/main/resources/certs/truststore.jks using keytool, and either configure truststore properties on the SplunkHttp appender (or Mule HTTP Request TLS context) or pass -Djavax.net.ssl.trustStore args. Never disable certificate verification in production."}}, {"@type": "Question", "name": "7. What is disableCertificateValidation on SplunkHttp and should you ever use it in Prod?", "acceptedAnswer": {"@type": "Answer", "text": "disableCertificateValidation=\"true\" skips TLS certificate chain validation when Log4j2 connects to Splunk HEC. It is useful strictly for 10-minute local Studio POCs against a dev Splunk container, never in QA or Production because it exposes log traffic (and your HEC token header) to man-in-the-middle interception."}}, {"@type": "Question", "name": "8. How do you ensure a Splunk outage does not fail your MuleSoft business APIs?", "acceptedAnswer": {"@type": "Answer", "text": "With Log4j2 AsyncRoot, configure batch sizes, short connect/read timeouts, and non-blocking queues so dropped Splunk packets only emit internal Log4j2 status warnings. With Method 4 (HTTP Request connector to HEC), wrap the audit subflow inside an Async scope containing a Try scope with an On Error Continue handler that catches all errors."}}, {"@type": "Question", "name": "9. How do you prevent sensitive customer PII, passwords, or JWTs from reaching Splunk?", "acceptedAnswer": {"@type": "Answer", "text": "Never log #[payload] blindly on entry/exit. Log metadata (correlationId, businessId, statusCode, responseTimeMs), apply a DataWeave 2.0 recursive PII masking function to redact fields like password, ssn, cardNumber, and authorization, and configure Log4j2 regex filters or Splunk SEDCMD rules as a defense-in-depth layer."}}, {"@type": "Question", "name": "10. How should you store the Splunk HEC token cleanly across Dev, QA, and Prod?", "acceptedAnswer": {"@type": "Answer", "text": "Store splunk.hec.token encrypted inside environment YAML files (config-prod.yaml) using Mule Secure Properties, or pass it as a masked CloudHub Runtime Property at deploy time (e.g., via Maven/CI/CD secrets). Reference it via ${sys:splunk.hec.token} in log4j2.xml or ${secure::splunk.hec.token} in Mule XML — never commit plaintext tokens to Git."}}, {"@type": "Question", "name": "11. Why does Splunk charge more when MuleSoft logs stack traces and raw payloads in INFO level?", "acceptedAnswer": {"@type": "Answer", "text": "Splunk Enterprise and Splunk Cloud licensing is primarily volume-based (GB indexed per day) or workload-based. Logging 50KB full JSON/XML payloads on every INFO step across millions of calls explodes daily ingest volume and triggers license warnings. Log concise structured JSON summaries at INFO and reserve detailed diagnostics for ERROR or temporary DEBUG windows."}}, {"@type": "Question", "name": "12. What is the purpose of Anypoint Monitoring vs Splunk in enterprises that use both?", "acceptedAnswer": {"@type": "Answer", "text": "Anypoint Monitoring gives Mule-specific operational telemetry (JVM heap, CPU, vCore utilization, Mule processor timings, API Manager analytics) out of the box. Splunk acts as the enterprise-wide SIEM and centralized log platform correlating MuleSoft events alongside Salesforce, AWS, databases, firewalls, and frontends for compliance and incident response."}}, {"@type": "Question", "name": "13. How do you parse multi-line Java stack traces cleanly in Splunk?", "acceptedAnswer": {"@type": "Answer", "text": "Use structured JSON logging in log4j2.xml (one JSON object per log event, escaping newlines inside an exception field) with sourcetype=_json so every multi-line exception stays inside a single event. If using plain text files with a Universal Forwarder, configure SHOULD_LINEMERGE = true and BREAK_ONLY_BEFORE_DATE = true in props.conf."}}, {"@type": "Question", "name": "14. If you log via a DataWeave JSON pattern in log4j2.xml, what fields are mandatory for production dashboards?", "acceptedAnswer": {"@type": "Answer", "text": "Include timestamp (ISO-8601 UTC), level, appName, env (dev/qa/prod), flowName, correlationId, transactionId/businessKey, httpStatus, responseTimeMs, and message/errorCode. Consistent field names across all APIs let one unified Splunk dashboard work across 50+ Mule microservices."}}, {"@type": "Question", "name": "15. How would you handle a CloudHub to Splunk migration if your project is moving from ELK Stack (Logstash/Kibana)?", "acceptedAnswer": {"@type": "Answer", "text": "Keep the same structured JSON Logger + correlationId contract in your Mule flows; swap the Log4j2 socket/HTTP appender target (or Fluentd/Logstash output plugin) to point to Splunk HEC :8088 with index=mulesoft_prod and sourcetype=_json, then translate Kibana saved searches into Splunk SPL alerts."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft Splunk Integration", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration.html"}]}</script>
+  <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="../index.html">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 42 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="../index.html" placeholder="Search 42 guides (Splunk, Vibes, ACB, MCP...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="../index.html">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">320 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › MuleSoft Splunk Integration</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">On this page</p>
+      <ol>
+        <li><a href="#why-splunk">Why Connect MuleSoft &amp; Splunk</a></li>
+        <li><a href="#architecture">End-to-End Architecture</a></li>
+        <li><a href="#prerequisites">Prerequisites Checklist</a></li>
+        <li><a href="#all-methods">All 8 Ways to Connect</a></li>
+        <li><a href="#setup-hec-log4j2">Step-by-Step: HEC + Log4j2</a></li>
+        <li><a href="#setup-universal-forwarder">Setup: Universal Forwarder</a></li>
+        <li><a href="#setup-http-connector">Setup: HTTP Request to HEC</a></li>
+        <li><a href="#best-practices">What to Log &amp; PII Masking</a></li>
+        <li><a href="#spl-queries">16 Ready Splunk SPL Queries</a></li>
+        <li><a href="#dashboards-alerts">Dashboards &amp; Slack Alerts</a></li>
+        <li><a href="#troubleshooting">Troubleshooting Common Issues</a></li>
+        <li><a href="#interview-qa">15 Interview Q&amp;As</a></li>
+        <li><a href="#project-checklist">Project Checklist &amp; Summary</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header post-header-docs">
+          <div class="post-header-copy">
+            <span class="post-kicker">Logging, Observability &amp; Interview Playbook · Updated Nov 2026</span>
+            <h1>How to Connect MuleSoft with Splunk for Logs</h1>
+            <p class="post-lede">Learn why we connect MuleSoft with Splunk, all the possible ways to send logs, and complete end-to-end setup with real configuration.</p>
+            <div class="post-meta">
+              <span class="trend-pill">Beginner to Architect Level</span>
+              <span class="cat-pill cat-gov">Real Project Use Case</span>
+              <span class="diff-pill diff-intermediate">Interview + Practical</span>
+              <span>Niranjan Potter</span>
+              <span>Updated Nov 30, 2026</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="post-body">
+          <div class="mobile-toc-wrap">
+            <details class="qa">
+              <summary>Table of Contents (Jump to Any Section)</summary>
+              <div>
+                <ol style="margin:0;padding-left:20px;">
+                  <li><a href="#why-splunk">Why Connect MuleSoft with Splunk?</a></li>
+                  <li><a href="#architecture">Architecture Diagram</a></li>
+                  <li><a href="#prerequisites">Prerequisites</a></li>
+                  <li><a href="#all-methods">All 8 Ways to Connect</a></li>
+                  <li><a href="#setup-hec-log4j2">End-to-End Setup: HEC + Log4j2</a></li>
+                  <li><a href="#setup-universal-forwarder">Setup: Universal Forwarder</a></li>
+                  <li><a href="#setup-http-connector">Setup: HTTP Request Connector to HEC</a></li>
+                  <li><a href="#best-practices">What to Log &amp; PII Masking</a></li>
+                  <li><a href="#spl-queries">16 Ready-to-Use SPL Queries</a></li>
+                  <li><a href="#dashboards-alerts">Dashboards &amp; Alerts</a></li>
+                  <li><a href="#troubleshooting">Troubleshooting</a></li>
+                  <li><a href="#interview-qa">15 Interview Q&amp;As</a></li>
+                  <li><a href="#project-checklist">Project Checklist &amp; Summary</a></li>
+                </ol>
+              </div>
+            </details>
+          </div>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/hero.png" alt="MuleSoft Anypoint Studio on left and Splunk Production Dashboard on right connected by a live data flow" width="1600" height="900" loading="eager" fetchpriority="high">
+  <figcaption>Fig 1: Real-time MuleSoft Anypoint Studio log pipeline streaming structured JSON events into Splunk.</figcaption>
+</figure>
+
+          <div class="viral-share-bar" data-slug="mulesoft-splunk-integration" data-url="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration.html" role="region" aria-label="Share and save guide">
+            <span class="viral-share-label">Share &amp; Save:</span>
+            <a class="share-btn share-btn-li" href="https://www.linkedin.com/sharing/share-offsite/?url=https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration.html" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <button type="button" class="share-btn btn-copy-li-post"><span class="btn-txt">Copy LinkedIn Post</span></button>
+            <button type="button" class="share-btn btn-copy-article-url"><span class="btn-txt">Copy Link</span></button>
+            <button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><span class="btn-txt">Save Guide</span></button>
+          </div>
+
+          <!-- SECTION 1 -->
+          <h2 id="why-splunk">1. What Is the Use of Connecting MuleSoft with Splunk?</h2>
+          <p>If you are new to enterprise MuleSoft projects, one of the first questions you will face in both projects and interviews is: <em>"CloudHub already has a Logs tab — why do companies pay for Splunk?"</em></p>
+          <p>Think of it like this. In local Studio or a small 2-API project, downloading a CloudHub log file works fine. In real enterprise production, you have 40+ Mule apps across Dev, QA, and Prod talking to SAP, Salesforce, databases, and external partners. When something breaks, checking logs one worker at a time is painfully slow.</p>
+
+          <h3>8 Reasons Real Projects Connect MuleSoft to Splunk</h3>
+          <ul>
+            <li><strong>Centralized Logging:</strong> Every Experience, Process, and System API across Dev, QA, UAT, and Prod streams into one searchable place (<code>index=mulesoft_prod</code>).</li>
+            <li><strong>2-Minute Troubleshooting:</strong> Instead of opening Anypoint Runtime Manager, clicking 4 different apps, and downloading 100 MB raw text files, you run one SPL search and see the failing exception in seconds.</li>
+            <li><strong>End-to-End Business Transaction Tracing:</strong> A single customer order hops from <code>orders-portal-xapi</code> → <code>order-fulfillment-papi</code> → <code>erp-sap-sapi</code>. By stamping one <code>correlationId</code> across every hop, Splunk stitches the whole journey into one timeline.</li>
+            <li><strong>Automated Proactive Alerting:</strong> Splunk watches logs continuously and fires Slack, Microsoft Teams, Email, or PagerDuty alerts the second an API crosses 50 errors in 5 minutes — before customers complain.</li>
+            <li><strong>Performance &amp; Throughput Analysis:</strong> By logging <code>responseTimeMs</code> at API exit, Splunk builds p95 latency charts, spots slow SAP/DB calls, and tracks peak traffic windows.</li>
+            <li><strong>Auditing &amp; Compliance (Banking / Healthcare):</strong> HIPAA, PCI-DSS, and SOX audits require tamper-proof audit trails showing who called which endpoint, when, and with which masked business ID.</li>
+            <li><strong>Long-Term Log Retention:</strong> CloudHub standard logs expire quickly (typically capped at 30 days or 100 MB per app/worker). Splunk retains searchable logs for 90 days, 1 year, or 7+ years in cold storage.</li>
+            <li><strong>Cross-System Correlation:</strong> Big companies do not run MuleSoft alone — Splunk lets your team correlate Mule logs next to AWS ALB, Kubernetes ingress, Salesforce Event Monitoring, and database logs.</li>
+          </ul>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/before-after-logs.png" alt="Before vs After comparison of developer debugging scattered CloudHub logs versus unified Splunk dashboard" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 2: Scattered per-worker CloudHub text files vs. one unified Splunk troubleshooting dashboard.</figcaption>
+</figure>
+
+          <h3>Anypoint Monitoring vs. Splunk — When to Use Which?</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Feature</th><th scope="col">Anypoint Monitoring</th><th scope="col">Splunk (Enterprise / Cloud)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Best For</strong></td><td>Mule runtime JVM heap, CPU, worker metrics, API Manager charts</td><td>Cross-app log search, enterprise SIEM, security &amp; long-term retention</td></tr>
+                <tr><td><strong>Scope</strong></td><td>MuleSoft ecosystem only</td><td>MuleSoft + Salesforce + AWS + Databases + Firewalls + Frontend</td></tr>
+                <tr><td><strong>Retention</strong></td><td>Short (days / 100MB limits on standard CloudHub)</td><td>Months to 7+ years (configurable per index)</td></tr>
+                <tr><td><strong>Query Power</strong></td><td>Basic keyword filters</td><td>Full SPL analytics (<code>stats</code>, <code>timechart</code>, <code>perc95</code>, joins)</td></tr>
+                <tr><td><strong>Why Big Companies Use Both</strong></td><td colspan="2">SREs check <strong>Anypoint Monitoring</strong> for JVM/vCore bottlenecks, and developers use <strong>Splunk</strong> for payload/flow debugging &amp; alerts.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Real Interview Scenarios (How Senior Engineers Answer)</h3>
+          <div class="scenario-card">
+            <p><strong>Scenario 1: "Your Prod API failed at 2:00 AM. How will you find the root cause using Splunk?"</strong></p>
+            <p>I open the Slack alert payload to grab the failing <code>correlationId</code> and <code>appName</code>. Then I run <code>index=mulesoft_prod correlationId="corr-9841-a2f" | sort _time</code>. Within 30 seconds I see the exact hop where HTTP 502 occurred (for example, <code>erp-sap-sapi</code> timed out calling SAP S/4HANA) along with response latency and stack trace.</p>
+          </div>
+          <div class="scenario-card">
+            <p><strong>Scenario 2: "A customer says their order disappeared between Web Portal and SAP. How do you prove where it stopped?"</strong></p>
+            <p>I search Splunk by business key (<code>index=mulesoft_prod orderId="ORD-889210"</code>), get the <code>correlationId</code> from the Experience API entry event, and check whether the Process API and SAP System API both logged <code>API_EXIT</code> or hit a Dead Letter Queue.</p>
+          </div>
+          <div class="scenario-card">
+            <p><strong>Scenario 3: "An API suddenly got 5x slower after yesterday's deployment. How do you verify in Splunk?"</strong></p>
+            <p>I compare before-and-after <code>perc95(responseTimeMs)</code> using <code>timechart span=1h perc95(responseTimeMs) by appName</code>, isolate whether latency spiked inside MuleSoft DataWeave or inside the downstream SAPI call, and pin the exact step.</p>
+          </div>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/splunk-dashboard.png" alt="Splunk Search and Reporting API Health Dashboard showing MuleSoft error trends and latency charts" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 3: Splunk MuleSoft Production API Health Dashboard showing request volume, 2xx vs 5xx errors, and latency.</figcaption>
+</figure>
+
+          <!-- SECTION 2 -->
+          <h2 id="architecture">2. Architecture Diagram — End-to-End Log Flow</h2>
+          <p>In production, MuleSoft applications should never block customer API responses while sending logs over the network. That is why every solid MuleSoft + Splunk architecture separates log generation from log shipping using an asynchronous buffer:</p>
+          <ol>
+            <li><strong>API Caller</strong> sends an HTTP request (optionally passing <code>X-Correlation-ID</code>).</li>
+            <li><strong>MuleSoft Application</strong> stamps <code>correlationId</code> on the Mule Event, executes flows, and writes structured JSON messages through the Mule <code>&lt;logger&gt;</code> processor.</li>
+            <li><strong>Log4j2 Async Layer</strong> drops log events into an in-memory buffer and batches them (e.g., 20 events or every 2 seconds) without slowing the worker thread.</li>
+            <li><strong>Transport Layer</strong> ships events via <strong>Splunk HEC (:8088 HTTPS)</strong> on CloudHub/RTF, or tails disk files via a <strong>Universal Forwarder (:9997)</strong> on On-Premises servers.</li>
+            <li><strong>Splunk Indexer</strong> parses JSON fields into <code>index=mulesoft_prod</code> for real-time SPL Search, Health Dashboards, and Slack/PagerDuty Alerts.</li>
+          </ol>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/architecture-diagram.png" alt="Enterprise architecture diagram connecting MuleSoft apps via Log4j2 and Splunk HEC to Splunk Indexer with correlationId trace" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 4: End-to-End MuleSoft to Splunk logging architecture with correlationId trace propagation.</figcaption>
+</figure>
+
+          <!-- SECTION 3 -->
+          <h2 id="prerequisites">3. Prerequisites — What Is Required Before Setup?</h2>
+          <p>Before writing a single line of XML, confirm these four readiness buckets with your Splunk Admin, Platform Admin, and Network team. Skipping firewall or SSL checks is the #1 reason setups fail on deploy day.</p>
+          <ul>
+            <li><strong>Splunk Side:</strong> Splunk Cloud or Splunk Enterprise instance, Admin access (or ticket to Splunk Admin team), target Index name (e.g., <code>mulesoft_prod</code>), HEC enabled globally, HEC Token value, HEC Endpoint URL &amp; Port (<code>8088</code>), and CA SSL certificate if using an internal certificate authority.</li>
+            <li><strong>MuleSoft Side:</strong> Anypoint Studio 7.x or Anypoint Code Builder (ACB), Mule Runtime 4.x, access to <code>src/main/resources/log4j2.xml</code>, <code>pom.xml</code>, application properties, and Anypoint Runtime Manager deployment permissions.</li>
+            <li><strong>Network &amp; Firewall:</strong> Outbound TCP <code>8088</code> (HTTPS) open from CloudHub VPC / RTF cluster / On-Prem host to Splunk HEC (or corporate proxy whitelist).</li>
+            <li><strong>Security Rule:</strong> <strong>Never hardcode your HEC token in <code>log4j2.xml</code> or commit it to Git.</strong> Store it inside Mule Secure Properties (AES-256 encrypted YAML) or CloudHub Runtime Manager masked properties, and inject it via <code>${sys:splunk.hec.token}</code>.</li>
+          </ul>
+
+          <div class="setup-checklist-box" data-slug="mulesoft-splunk-prereqs">
+            <div class="setup-cl-top">
+              <strong>Pre-Setup Readiness Checklist (Click to tick off)</strong>
+              <span class="setup-cl-count">0 / 6 done</span>
+            </div>
+            <div class="setup-cl-bar" aria-hidden="true"><div class="setup-cl-fill"></div></div>
+            <ul class="setup-cl-list">
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Splunk Admin created <code>mulesoft_dev</code>, <code>mulesoft_qa</code>, and <code>mulesoft_prod</code> indexes</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Splunk HTTP Event Collector (HEC) enabled globally with Token &amp; URL (<code>:8088</code>)</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Firewall verified: CloudHub VPC / RTF / On-Prem can reach Splunk HEC port <code>8088</code></span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Root/Intermediate CA certificate exported if Splunk uses internal SSL</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Anypoint Runtime Manager permission to check <code>Disable CloudHub Logs</code></span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>HEC Token encrypted in Mule Secure Properties / Runtime Manager masked property</span></button></li>
+            </ul>
+          </div>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/prerequisites-checklist.png" alt="Developer workstation showing Anypoint Studio, Splunk Web UI, and readiness checklist" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 5: Verifying Splunk index, HEC token, port 8088 TLS, log4j2.xml, and Secure Properties before coding.</figcaption>
+</figure>
+
+          <!-- SECTION 4 -->
+          <h2 id="all-methods">4. All 8 Possible Ways to Connect MuleSoft with Splunk</h2>
+          <p>Depending on where your Mule apps run (CloudHub 1.0, CloudHub 2.0, Runtime Fabric, or On-Premises) and your security rules, there are <strong>8 ways</strong> to send MuleSoft logs to Splunk. Click through the interactive tabs below to inspect every method, its pros/cons, and data flow.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Method</th><th scope="col">CloudHub 1/2</th><th scope="col">RTF</th><th scope="col">On-Prem</th><th scope="col">Difficulty</th><th scope="col">Best For</th></tr></thead>
+              <tbody><tr><td><strong>Method 1: Splunk HEC (Recommended)</strong></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Low-Medium</td><td>CloudHub 1.0, CloudHub 2.0, RTF, On-Prem</td></tr><tr><td><strong>Method 2: Universal Forwarder</strong></td><td>No</td><td>Yes (Sidecar)</td><td>Yes</td><td>Medium</td><td>On-Premises Mule Standalone &amp; RTF Sidecars</td></tr><tr><td><strong>Method 3: Log4j2 Splunk Appender</strong></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Low-Medium</td><td>Zero-Code Flow Changes Across All Apps</td></tr><tr><td><strong>Method 4: HTTP Request / Connector</strong></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Low</td><td>Business Audit Events &amp; Custom Dead-Letter Logs</td></tr><tr><td><strong>Method 5: Splunk Add-on for MuleSoft</strong></td><td>Yes</td><td>Partial</td><td>Partial</td><td>Medium</td><td>Platform Metrics + Exchange/CloudHub Telemetry</td></tr><tr><td><strong>Method 6: File-Based -&gt; Forwarder</strong></td><td>No</td><td>Yes (PVC)</td><td>Yes</td><td>Medium</td><td>Regulated Air-Gapped / High-Compliance Networks</td></tr><tr><td><strong>Method 7: Anypoint Monitoring Export</strong></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Medium-High</td><td>Titanium License / Unified Observability Teams</td></tr><tr><td><strong>Method 8: Anypoint MQ / ELK Migration</strong></td><td>Yes</td><td>Yes</td><td>Yes</td><td>High</td><td>High-Volume Audit Pipelines &amp; ELK -&gt; Splunk Migrations</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="setup-tabs-box">
+            <div class="setup-tablist" role="tablist" aria-label="All 8 Ways to Connect MuleSoft with Splunk">
+              <button type="button" role="tab" class="setup-tab-btn" id="btn-tab-hec" aria-selected="true" aria-controls="panel-hec" tabindex="0">1. Splunk HEC (Recommended)</button><button type="button" role="tab" class="setup-tab-btn" id="btn-tab-uf" aria-selected="false" aria-controls="panel-uf" tabindex="-1">2. Universal Forwarder</button><button type="button" role="tab" class="setup-tab-btn" id="btn-tab-log4j2" aria-selected="false" aria-controls="panel-log4j2" tabindex="-1">3. Log4j2 Splunk Appender</button><button type="button" role="tab" class="setup-tab-btn" id="btn-tab-http" aria-selected="false" aria-controls="panel-http" tabindex="-1">4. HTTP Request / Connector</button><button type="button" role="tab" class="setup-tab-btn" id="btn-tab-addon" aria-selected="false" aria-controls="panel-addon" tabindex="-1">5. Splunk Add-on for MuleSoft</button><button type="button" role="tab" class="setup-tab-btn" id="btn-tab-file" aria-selected="false" aria-controls="panel-file" tabindex="-1">6. File-Based -&gt; Forwarder</button><button type="button" role="tab" class="setup-tab-btn" id="btn-tab-am" aria-selected="false" aria-controls="panel-am" tabindex="-1">7. Anypoint Monitoring Export</button><button type="button" role="tab" class="setup-tab-btn" id="btn-tab-mq" aria-selected="false" aria-controls="panel-mq" tabindex="-1">8. Anypoint MQ / ELK Migration</button>
+            </div>
+            <div role="tabpanel" class="setup-tabpanel" id="panel-hec" aria-labelledby="btn-tab-hec">
+  <h3>Method 1: Splunk HEC (Recommended)</h3>
+  <p><strong>Best For: CloudHub 1.0, CloudHub 2.0, RTF, On-Prem</strong> · <code>Difficulty: Low-Medium</code> · <strong>CloudHub:</strong> Yes · <strong>RTF:</strong> Yes · <strong>On-Prem:</strong> Yes</p>
+  <svg viewBox="0 0 920 130" width="100%" height="auto" role="img" aria-label="Mule 4 Logger to mulesoft_prod Index flow" style="background:#0B1120;border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin:12px 0;">
+  <rect x="16" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00A3E0" stroke-width="1.6"/>
+  <text x="113" y="60" fill="#38BDF8" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Mule 4 Logger</text>
+  <text x="113" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">MuleSoft Runtime</text>
+  <path d="M211 65 L247 65" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="247" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00C2A8" stroke-width="1.6"/>
+  <text x="344" y="60" fill="#2DD4BF" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Async Log4j2</text>
+  <text x="344" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Async / Transport</text>
+  <path d="M442 65 L478 65" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="478" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#FF6A00" stroke-width="1.6"/>
+  <text x="575" y="60" fill="#FB923C" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Splunk HEC :8088</text>
+  <text x="575" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Splunk Ingestion</text>
+  <path d="M673 65 L709 65" stroke="#FF6A00" stroke-width="2"/>
+  <rect x="709" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#10B981" stroke-width="1.6"/>
+  <text x="806" y="60" fill="#34D399" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">mulesoft_prod Index</text>
+  <text x="806" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Search &amp; Alerts</text>
+</svg>
+  <p><strong>When to use it:</strong> Every modern MuleSoft project running on CloudHub 1.0, CloudHub 2.0, Kubernetes RTF, or On-Premises where you want real-time structured JSON log streaming over HTTPS.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+    <tbody><tr><td><ul><li>Works in CloudHub SaaS with zero disk or agent access</li><li>Real-time HTTPS push with batching and low latency</li><li>Native _json parsing for instant Splunk field extraction</li></ul></td><td><ul><li>Requires outbound port 8088 firewall rule from Mule VPC/Ingress to Splunk</li><li>Needs corporate CA cert in truststore if Splunk uses internal SSL</li></ul></td></tr></tbody>
+  </table></div>
+</div><div role="tabpanel" class="setup-tabpanel" id="panel-uf" aria-labelledby="btn-tab-uf" hidden>
+  <h3>Method 2: Universal Forwarder</h3>
+  <p><strong>Best For: On-Premises Mule Standalone &amp; RTF Sidecars</strong> · <code>Difficulty: Medium</code> · <strong>CloudHub:</strong> No · <strong>RTF:</strong> Yes (Sidecar) · <strong>On-Prem:</strong> Yes</p>
+  <svg viewBox="0 0 920 130" width="100%" height="auto" role="img" aria-label="RollingFile Log to Splunk TCP :9997 flow" style="background:#0B1120;border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin:12px 0;">
+  <rect x="16" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00A3E0" stroke-width="1.6"/>
+  <text x="113" y="60" fill="#38BDF8" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">RollingFile Log</text>
+  <text x="113" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">MuleSoft Runtime</text>
+  <path d="M211 65 L247 65" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="247" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00C2A8" stroke-width="1.6"/>
+  <text x="344" y="60" fill="#2DD4BF" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">/opt/mule/logs</text>
+  <text x="344" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Async / Transport</text>
+  <path d="M442 65 L478 65" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="478" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#FF6A00" stroke-width="1.6"/>
+  <text x="575" y="60" fill="#FB923C" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Universal Forwarder</text>
+  <text x="575" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Splunk Ingestion</text>
+  <path d="M673 65 L709 65" stroke="#FF6A00" stroke-width="2"/>
+  <rect x="709" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#10B981" stroke-width="1.6"/>
+  <text x="806" y="60" fill="#34D399" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Splunk TCP :9997</text>
+  <text x="806" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Search &amp; Alerts</text>
+</svg>
+  <p><strong>When to use it:</strong> On-Premises Linux/Windows Mule servers or custom Kubernetes RTF deployments where outbound HTTP HEC is blocked and ops teams manage Splunk agents on host VMs.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+    <tbody><tr><td><ul><li>Spools logs locally to disk if Splunk Indexers go down temporarily</li><li>Zero Java library or pom.xml dependency changes required in Mule apps</li><li>Captures runtime system logs (mule_ee.log) alongside app logs</li></ul></td><td><ul><li>Not supported on CloudHub 1.0/2.0 SaaS workers (no OS agent install)</li><li>Requires ops team to maintain inputs.conf, outputs.conf, and port 9997</li></ul></td></tr></tbody>
+  </table></div>
+</div><div role="tabpanel" class="setup-tabpanel" id="panel-log4j2" aria-labelledby="btn-tab-log4j2" hidden>
+  <h3>Method 3: Log4j2 Splunk Appender</h3>
+  <p><strong>Best For: Zero-Code Flow Changes Across All Apps</strong> · <code>Difficulty: Low-Medium</code> · <strong>CloudHub:</strong> Yes · <strong>RTF:</strong> Yes · <strong>On-Prem:</strong> Yes</p>
+  <svg viewBox="0 0 920 130" width="100%" height="auto" role="img" aria-label="Mule &lt;logger&gt; to Splunk Search flow" style="background:#0B1120;border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin:12px 0;">
+  <rect x="16" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00A3E0" stroke-width="1.6"/>
+  <text x="113" y="60" fill="#38BDF8" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Mule &lt;logger&gt;</text>
+  <text x="113" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">MuleSoft Runtime</text>
+  <path d="M211 65 L247 65" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="247" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00C2A8" stroke-width="1.6"/>
+  <text x="344" y="60" fill="#2DD4BF" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Log4j2 SplunkHttp</text>
+  <text x="344" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Async / Transport</text>
+  <path d="M442 65 L478 65" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="478" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#FF6A00" stroke-width="1.6"/>
+  <text x="575" y="60" fill="#FB923C" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">JSON Batch HTTPS</text>
+  <text x="575" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Splunk Ingestion</text>
+  <path d="M673 65 L709 65" stroke="#FF6A00" stroke-width="2"/>
+  <rect x="709" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#10B981" stroke-width="1.6"/>
+  <text x="806" y="60" fill="#34D399" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Splunk Search</text>
+  <text x="806" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Search &amp; Alerts</text>
+</svg>
+  <p><strong>When to use it:</strong> Standardizing enterprise logging across 50+ microservices so developers simply drop standard &lt;logger&gt; components in Mule flows without calling HTTP endpoints manually.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+    <tbody><tr><td><ul><li>Developers never build Splunk payloads inside business flows</li><li>Non-blocking AsyncRoot keeps API p95 latency fast</li><li>Works uniformly across Studio local, CloudHub, RTF, and On-Prem</li></ul></td><td><ul><li>Requires enabling &#x27;Disable CloudHub Logs&#x27; in Runtime Manager</li><li>Needs splunk-library-javalogging JAR bundled in every Mule deployable</li></ul></td></tr></tbody>
+  </table></div>
+</div><div role="tabpanel" class="setup-tabpanel" id="panel-http" aria-labelledby="btn-tab-http" hidden>
+  <h3>Method 4: HTTP Request / Connector</h3>
+  <p><strong>Best For: Business Audit Events &amp; Custom Dead-Letter Logs</strong> · <code>Difficulty: Low</code> · <strong>CloudHub:</strong> Yes · <strong>RTF:</strong> Yes · <strong>On-Prem:</strong> Yes</p>
+  <svg viewBox="0 0 920 130" width="100%" height="auto" role="img" aria-label="Async + Try Scope to Audit Dashboard flow" style="background:#0B1120;border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin:12px 0;">
+  <rect x="16" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00A3E0" stroke-width="1.6"/>
+  <text x="113" y="60" fill="#38BDF8" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Async + Try Scope</text>
+  <text x="113" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">MuleSoft Runtime</text>
+  <path d="M211 65 L247 65" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="247" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00C2A8" stroke-width="1.6"/>
+  <text x="344" y="60" fill="#2DD4BF" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">DW JSON Masking</text>
+  <text x="344" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Async / Transport</text>
+  <path d="M442 65 L478 65" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="478" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#FF6A00" stroke-width="1.6"/>
+  <text x="575" y="60" fill="#FB923C" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">HTTP POST :8088</text>
+  <text x="575" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Splunk Ingestion</text>
+  <path d="M673 65 L709 65" stroke="#FF6A00" stroke-width="2"/>
+  <rect x="709" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#10B981" stroke-width="1.6"/>
+  <text x="806" y="60" fill="#34D399" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Audit Dashboard</text>
+  <text x="806" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Search &amp; Alerts</text>
+</svg>
+  <p><strong>When to use it:</strong> Auditing high-value business milestones (e.g., payment settled, invoice rejected) without touching log4j2.xml, or when CloudHub Log4j2 forwarding is restricted.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+    <tbody><tr><td><ul><li>Zero log4j2.xml or Java JAR dependencies needed</li><li>Full DataWeave 2.0 control over JSON audit schema and PII masking</li><li>Can wrap in Async + Try + On Error Continue cleanly</li></ul></td><td><ul><li>Only sends explicit calls to the audit subflow (misses framework/JVM exceptions)</li><li>Requires configuring HTTP Request TLS &amp; timeout carefully</li></ul></td></tr></tbody>
+  </table></div>
+</div><div role="tabpanel" class="setup-tabpanel" id="panel-addon" aria-labelledby="btn-tab-addon" hidden>
+  <h3>Method 5: Splunk Add-on for MuleSoft</h3>
+  <p><strong>Best For: Platform Metrics + Exchange/CloudHub Telemetry</strong> · <code>Difficulty: Medium</code> · <strong>CloudHub:</strong> Yes · <strong>RTF:</strong> Partial · <strong>On-Prem:</strong> Partial</p>
+  <svg viewBox="0 0 920 130" width="100%" height="auto" role="img" aria-label="Anypoint APIs to Platform Metrics flow" style="background:#0B1120;border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin:12px 0;">
+  <rect x="16" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00A3E0" stroke-width="1.6"/>
+  <text x="113" y="60" fill="#38BDF8" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Anypoint APIs</text>
+  <text x="113" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">MuleSoft Runtime</text>
+  <path d="M211 65 L247 65" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="247" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00C2A8" stroke-width="1.6"/>
+  <text x="344" y="60" fill="#2DD4BF" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Splunk Add-on</text>
+  <text x="344" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Async / Transport</text>
+  <path d="M442 65 L478 65" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="478" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#FF6A00" stroke-width="1.6"/>
+  <text x="575" y="60" fill="#FB923C" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Scheduled Pull</text>
+  <text x="575" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Splunk Ingestion</text>
+  <path d="M673 65 L709 65" stroke="#FF6A00" stroke-width="2"/>
+  <rect x="709" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#10B981" stroke-width="1.6"/>
+  <text x="806" y="60" fill="#34D399" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Platform Metrics</text>
+  <text x="806" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Search &amp; Alerts</text>
+</svg>
+  <p><strong>When to use it:</strong> Pulling Anypoint Platform metadata, Exchange API stats, API Manager analytics, and Runtime Manager alerts into Splunk via scheduled REST polling.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+    <tbody><tr><td><ul><li>Brings API Manager &amp; Runtime health metrics into Splunk automatically</li><li>No changes required inside individual Mule application XML</li></ul></td><td><ul><li>Polling-based (delay of 1-5 mins), not real-time transaction logging</li><li>Still pair with HEC for granular flow-level correlationId logs</li></ul></td></tr></tbody>
+  </table></div>
+</div><div role="tabpanel" class="setup-tabpanel" id="panel-file" aria-labelledby="btn-tab-file" hidden>
+  <h3>Method 6: File-Based -&gt; Forwarder</h3>
+  <p><strong>Best For: Regulated Air-Gapped / High-Compliance Networks</strong> · <code>Difficulty: Medium</code> · <strong>CloudHub:</strong> No · <strong>RTF:</strong> Yes (PVC) · <strong>On-Prem:</strong> Yes</p>
+  <svg viewBox="0 0 920 130" width="100%" height="auto" role="img" aria-label="JSON FileAppender to Splunk Indexer flow" style="background:#0B1120;border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin:12px 0;">
+  <rect x="16" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00A3E0" stroke-width="1.6"/>
+  <text x="113" y="60" fill="#38BDF8" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">JSON FileAppender</text>
+  <text x="113" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">MuleSoft Runtime</text>
+  <path d="M211 65 L247 65" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="247" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00C2A8" stroke-width="1.6"/>
+  <text x="344" y="60" fill="#2DD4BF" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Log Rotate 10MB</text>
+  <text x="344" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Async / Transport</text>
+  <path d="M442 65 L478 65" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="478" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#FF6A00" stroke-width="1.6"/>
+  <text x="575" y="60" fill="#FB923C" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Forwarder Tail</text>
+  <text x="575" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Splunk Ingestion</text>
+  <path d="M673 65 L709 65" stroke="#FF6A00" stroke-width="2"/>
+  <rect x="709" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#10B981" stroke-width="1.6"/>
+  <text x="806" y="60" fill="#34D399" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Splunk Indexer</text>
+  <text x="806" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Search &amp; Alerts</text>
+</svg>
+  <p><strong>When to use it:</strong> Banking, defense, or air-gapped data centers where Mule apps are prohibited from making outbound telemetry HTTP calls directly.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+    <tbody><tr><td><ul><li>100% decoupled from Splunk uptime — disk acts as durable buffer</li><li>Easy to inspect raw JSON files directly on the server during outages</li></ul></td><td><ul><li>Disk I/O overhead and log rotation sizing must be tuned</li><li>Impossible on CloudHub 1.0/2.0 shared SaaS workers</li></ul></td></tr></tbody>
+  </table></div>
+</div><div role="tabpanel" class="setup-tabpanel" id="panel-am" aria-labelledby="btn-tab-am" hidden>
+  <h3>Method 7: Anypoint Monitoring Export</h3>
+  <p><strong>Best For: Titanium License / Unified Observability Teams</strong> · <code>Difficulty: Medium-High</code> · <strong>CloudHub:</strong> Yes · <strong>RTF:</strong> Yes · <strong>On-Prem:</strong> Yes</p>
+  <svg viewBox="0 0 920 130" width="100%" height="auto" role="img" aria-label="Anypoint Monitoring to Central SIEM flow" style="background:#0B1120;border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin:12px 0;">
+  <rect x="16" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00A3E0" stroke-width="1.6"/>
+  <text x="113" y="60" fill="#38BDF8" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Anypoint Monitoring</text>
+  <text x="113" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">MuleSoft Runtime</text>
+  <path d="M211 65 L247 65" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="247" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00C2A8" stroke-width="1.6"/>
+  <text x="344" y="60" fill="#2DD4BF" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Log Exporter / API</text>
+  <text x="344" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Async / Transport</text>
+  <path d="M442 65 L478 65" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="478" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#FF6A00" stroke-width="1.6"/>
+  <text x="575" y="60" fill="#FB923C" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Splunk HEC / S3</text>
+  <text x="575" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Splunk Ingestion</text>
+  <path d="M673 65 L709 65" stroke="#FF6A00" stroke-width="2"/>
+  <rect x="709" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#10B981" stroke-width="1.6"/>
+  <text x="806" y="60" fill="#34D399" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Central SIEM</text>
+  <text x="806" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Search &amp; Alerts</text>
+</svg>
+  <p><strong>When to use it:</strong> Organizations with Anypoint Titanium or Log Exporter features that want CloudHub-managed log shipping without manually editing every app&#x27;s log4j2.xml.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+    <tbody><tr><td><ul><li>Managed at platform/environment level rather than per-POM edits</li><li>Keeps Anypoint Monitoring visualizations active alongside Splunk</li></ul></td><td><ul><li>Requires higher MuleSoft licensing tier (Titanium / Log Exporter)</li><li>Slightly higher ingestion delay than direct App-to-HEC push</li></ul></td></tr></tbody>
+  </table></div>
+</div><div role="tabpanel" class="setup-tabpanel" id="panel-mq" aria-labelledby="btn-tab-mq" hidden>
+  <h3>Method 8: Anypoint MQ / ELK Migration</h3>
+  <p><strong>Best For: High-Volume Audit Pipelines &amp; ELK -&gt; Splunk Migrations</strong> · <code>Difficulty: High</code> · <strong>CloudHub:</strong> Yes · <strong>RTF:</strong> Yes · <strong>On-Prem:</strong> Yes</p>
+  <svg viewBox="0 0 920 130" width="100%" height="auto" role="img" aria-label="API / Anypoint MQ to Compliance Archive flow" style="background:#0B1120;border:1px solid rgba(255,255,255,0.1);border-radius:10px;margin:12px 0;">
+  <rect x="16" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00A3E0" stroke-width="1.6"/>
+  <text x="113" y="60" fill="#38BDF8" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">API / Anypoint MQ</text>
+  <text x="113" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">MuleSoft Runtime</text>
+  <path d="M211 65 L247 65" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="247" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#00C2A8" stroke-width="1.6"/>
+  <text x="344" y="60" fill="#2DD4BF" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Logger Worker</text>
+  <text x="344" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Async / Transport</text>
+  <path d="M442 65 L478 65" stroke="#38BDF8" stroke-width="2"/>
+  <rect x="478" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#FF6A00" stroke-width="1.6"/>
+  <text x="575" y="60" fill="#FB923C" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Splunk HEC / Sink</text>
+  <text x="575" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Splunk Ingestion</text>
+  <path d="M673 65 L709 65" stroke="#FF6A00" stroke-width="2"/>
+  <rect x="709" y="25" width="195" height="80" rx="10" fill="#121F38" stroke="#10B981" stroke-width="1.6"/>
+  <text x="806" y="60" fill="#34D399" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle">Compliance Archive</text>
+  <text x="806" y="82" fill="#94A3B8" font-family="JetBrains Mono,monospace" font-size="11" text-anchor="middle">Search &amp; Alerts</text>
+</svg>
+  <p><strong>When to use it:</strong> Migrating from Logstash/ELK to Splunk, or decoupling massive audit payloads via Anypoint MQ -&gt; dedicated Logger Worker -&gt; Splunk HEC.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
+    <tbody><tr><td><ul><li>Guaranteed durable queue buffering during Splunk maintenance windows</li><li>Clean migration path from Logstash HTTP output to Splunk HEC</li></ul></td><td><ul><li>Consumes extra vCores and Anypoint MQ messages for dedicated logger consumer</li><li>Overkill for standard application logging unless compliance mandates durability</li></ul></td></tr></tbody>
+  </table></div>
+</div>
+          </div>
+
+          <!-- SECTION 5 -->
+          <h2 id="setup-hec-log4j2">5. End-to-End Setup: Method 1 (Splunk HEC + Log4j2) — Step by Step</h2>
+          <p>This is the <strong>industry-standard approach</strong> used in 90% of real CloudHub 1.0, CloudHub 2.0, and RTF projects. Follow these 10 exact steps.</p>
+
+          <h3>Step 1: Create an Index in Splunk</h3>
+          <ol>
+            <li>Log in to Splunk Web as an Admin and go to <strong>Settings → Indexes → New Index</strong>.</li>
+            <li>Set <strong>Index Name</strong> to <code>mulesoft_prod</code> (create separate <code>mulesoft_dev</code> and <code>mulesoft_qa</code> indexes so dev debug logs never pollute prod).</li>
+            <li>Select <strong>Events</strong> data type, set retention (e.g., 90 days searchable), App: <strong>Search &amp; Reporting</strong>, and click <strong>Save</strong>.</li>
+          </ol>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/splunk-create-index.png" alt="Splunk Web UI Create New Index form configured for mulesoft_prod" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 6: Creating a dedicated mulesoft_prod index in Splunk Web UI.</figcaption>
+</figure>
+
+          <h3>Step 2 &amp; Step 3: Enable HEC, Create Token &amp; Note Connection Values</h3>
+          <ol>
+            <li>Go to <strong>Settings → Data Inputs → HTTP Event Collector</strong>.</li>
+            <li>Click <strong>Global Settings</strong> → set <strong>All Tokens: Enabled</strong>, keep Default Source Type <code>_json</code>, check <strong>Enable SSL</strong>, verify HTTP Port Number is <code>8088</code>, and Save.</li>
+            <li>Click <strong>New Token</strong> → Name: <code>mulesoft-cloudhub-prod</code> → Next.</li>
+            <li>Under Input Settings, set Source Type to <strong>Select → Structured → <code>_json</code></strong> and select <code>mulesoft_prod</code> under Allowed Indexes → Review → Submit.</li>
+            <li>Copy your generated <strong>Token Value</strong>, <strong>HEC URL</strong> (e.g. <code>https://http-inputs-corp.splunkcloud.com:8088</code>), and <strong>Index</strong> (<code>mulesoft_prod</code>).</li>
+          </ol>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/hec-token-setup.png" alt="Splunk HTTP Event Collector token created screen showing endpoint URL and masked token" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 7: Splunk HEC Token created with _json sourcetype and mulesoft_prod index.</figcaption>
+</figure>
+
+          <h3>Step 4: Configure <code>src/main/resources/log4j2.xml</code> in MuleSoft</h3>
+          <p>Replace your default <code>log4j2.xml</code> with this production-ready file. It combines Console, RollingFile, and an asynchronous <code>SplunkHttp</code> appender outputting valid single-line JSON with <code>correlationId</code>, <code>flowName</code>, <code>level</code>, and escaped stack traces (<code>%enc{%throwable}{JSON}</code>).</p>
+          <pre><code>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;Configuration status="WARN" packages="com.splunk.logging,org.apache.logging.log4j"&gt;
+  &lt;Appenders&gt;
+    &lt;!-- 1. Console Appender (Studio Local &amp; Container Stdout) --&gt;
+    &lt;Console name="Console" target="SYSTEM_OUT"&gt;
+      &lt;PatternLayout pattern="%-5p %d [%t] [processor: %X{processorPath}; event: %X{correlationId}] %c: %m%n"/&gt;
+    &lt;/Console&gt;
+
+    &lt;!-- 2. RollingFile Appender (Required if using Splunk Universal Forwarder / On-Prem) --&gt;
+    &lt;RollingFile name="file"
+                 fileName="${sys:mule.home}${sys:file.separator}logs${sys:file.separator}${sys:app.name}.log"
+                 filePattern="${sys:mule.home}${sys:file.separator}logs${sys:file.separator}${sys:app.name}-%i.log"&gt;
+      &lt;PatternLayout pattern="{&amp;quot;timestamp&amp;quot;:&amp;quot;%d{yyyy-MM-dd'T'HH:mm:ss.SSSZ}&amp;quot;,&amp;quot;level&amp;quot;:&amp;quot;%p&amp;quot;,&amp;quot;thread&amp;quot;:&amp;quot;%t&amp;quot;,&amp;quot;appName&amp;quot;:&amp;quot;${sys:app.name}&amp;quot;,&amp;quot;env&amp;quot;:&amp;quot;${sys:mule.env:-local}&amp;quot;,&amp;quot;correlationId&amp;quot;:&amp;quot;%X{correlationId}&amp;quot;,&amp;quot;logger&amp;quot;:&amp;quot;%c{1}&amp;quot;,&amp;quot;message&amp;quot;:&amp;quot;%enc{%m}{JSON}&amp;quot;,&amp;quot;exception&amp;quot;:&amp;quot;%enc{%throwable}{JSON}&amp;quot;}%n"/&gt;
+      &lt;SizeBasedTriggeringPolicy size="10 MB"/&gt;
+      &lt;DefaultRolloverStrategy max="10"/&gt;
+    &lt;/RollingFile&gt;
+
+    &lt;!-- 3. Splunk HTTP Event Collector (HEC) Appender (Recommended) --&gt;
+    &lt;SplunkHttp name="SplunkHEC"
+                url="${sys:splunk.hec.url}"
+                token="${sys:splunk.hec.token}"
+                host="${sys:app.name}-${sys:mule.env:-dev}"
+                index="${sys:splunk.index:-mulesoft_prod}"
+                source="${sys:app.name}"
+                sourcetype="_json"
+                batch_size_count="20"
+                batch_size_bytes="65536"
+                batch_interval="2000"
+                retries_on_error="3"
+                disableCertificateValidation="false"&gt;
+      &lt;PatternLayout pattern="{&amp;quot;timestamp&amp;quot;:&amp;quot;%d{yyyy-MM-dd'T'HH:mm:ss.SSSZ}&amp;quot;,&amp;quot;level&amp;quot;:&amp;quot;%p&amp;quot;,&amp;quot;appName&amp;quot;:&amp;quot;${sys:app.name}&amp;quot;,&amp;quot;env&amp;quot;:&amp;quot;${sys:mule.env:-dev}&amp;quot;,&amp;quot;correlationId&amp;quot;:&amp;quot;%X{correlationId}&amp;quot;,&amp;quot;flowName&amp;quot;:&amp;quot;%X{processorPath}&amp;quot;,&amp;quot;logger&amp;quot;:&amp;quot;%c{1}&amp;quot;,&amp;quot;message&amp;quot;:&amp;quot;%enc{%m}{JSON}&amp;quot;,&amp;quot;exception&amp;quot;:&amp;quot;%enc{%throwable}{JSON}&amp;quot;}%n"/&gt;
+    &lt;/SplunkHttp&gt;
+  &lt;/Appenders&gt;
+
+  &lt;Loggers&gt;
+    &lt;AsyncLogger name="org.mule.service.http" level="WARN"/&gt;
+    &lt;AsyncLogger name="org.mule.extension.http" level="WARN"/&gt;
+    &lt;AsyncLogger name="com.mulesoft.extension" level="INFO"/&gt;
+
+    &lt;!-- Non-blocking AsyncRoot prevents Splunk latency from slowing API threads --&gt;
+    &lt;AsyncRoot level="INFO"&gt;
+      &lt;AppenderRef ref="Console"/&gt;
+      &lt;AppenderRef ref="file"/&gt;
+      &lt;AppenderRef ref="SplunkHEC"/&gt;
+    &lt;/AsyncRoot&gt;
+  &lt;/Loggers&gt;
+&lt;/Configuration&gt;</code></pre>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/studio-log4j2.png" alt="Anypoint Studio IDE showing log4j2.xml configured with SplunkHttp appender" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 8: Production log4j2.xml open inside Anypoint Studio with SplunkHttp HEC properties.</figcaption>
+</figure>
+
+          <h3>Step 5: Add Required Dependencies &amp; Splunk Repo in <code>pom.xml</code></h3>
+          <p>Without <code>splunk-library-javalogging</code> on your application classpath, Log4j2 cannot instantiate <code>SplunkHttp</code> and will silently fail on startup. Add both the dependency and Splunk's Artifactory repository to <code>pom.xml</code>:</p>
+          <pre><code>&lt;!-- 1. Add inside &lt;dependencies&gt; in pom.xml --&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.splunk.logging&lt;/groupId&gt;
+  &lt;artifactId&gt;splunk-library-javalogging&lt;/artifactId&gt;
+  &lt;version&gt;1.11.8&lt;/version&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.mulesoft.modules&lt;/groupId&gt;
+  &lt;artifactId&gt;mule-secure-configuration-property-module&lt;/artifactId&gt;
+  &lt;version&gt;1.2.7&lt;/version&gt;
+  &lt;classifier&gt;mule-plugin&lt;/classifier&gt;
+&lt;/dependency&gt;
+
+&lt;!-- 2. Add inside &lt;repositories&gt; in pom.xml so Maven downloads Splunk library --&gt;
+&lt;repository&gt;
+  &lt;id&gt;splunk-artifactory&lt;/id&gt;
+  &lt;name&gt;Splunk Releases&lt;/name&gt;
+  &lt;url&gt;https://splunk.jfrog.io/splunk/ext-releases-local&lt;/url&gt;
+&lt;/repository&gt;</code></pre>
+
+          <h3>Step 6: Store HEC Token in Secure Properties</h3>
+          <p>Encrypt your HEC token with Mule Secure Properties Tool before putting it in YAML, or supply it as a masked deployment property in Runtime Manager:</p>
+          <pre><code># src/main/resources/config/config-prod.yaml
+mule:
+  env: "prod"
+
+splunk:
+  index: "mulesoft_prod"
+  hec:
+    url: "https://http-inputs-corp.splunkcloud.com:8088"
+    # Encrypt using Mule Secure Properties Tool (AES-256-CBC) — NEVER commit plaintext!
+    token: "![9xK2mP7vQ4sL8nR1tW6zB3yC5jH0dF2gA8eN4pM1qT7uV9wX]"
+
+# In global.xml (Reference securely)
+# &lt;secure-properties:config name="Secure_Properties_Config" file="config/config-${mule.env}.yaml" key="${secure.key}"/&gt;
+# CloudHub Runtime Properties: pass splunk.hec.url, splunk.hec.token, splunk.index, mule.env, secure.key</code></pre>
+
+          <h3>Step 7: Add Structured Logger Components in Your Mule Flow</h3>
+          <p>Use DataWeave JSON inside your <strong>Entry</strong>, <strong>Exit</strong>, and <strong>Error</strong> loggers so Splunk auto-extracts <code>stage</code>, <code>orderId</code>, <code>statusCode</code>, and <code>responseTimeMs</code> without complex regexes:</p>
+          <pre><code>&lt;flow name="orders-papi-create-order-flow"&gt;
+  &lt;http:listener config-ref="HTTP_Listener_config" path="/api/v1/orders" allowedMethods="POST"/&gt;
+  &lt;set-variable variableName="startTimeMs" value="#[now() as Number {unit: 'milliseconds'}]"/&gt;
+  &lt;set-variable variableName="orderId" value="#[payload.orderId default 'N/A']"/&gt;
+
+  &lt;!-- 1. ENTRY LOG (Metadata only — never dump raw PII payload) --&gt;
+  &lt;logger level="INFO" category="com.corp.orders.audit"
+          message="#[output application/json --- {
+            stage: 'API_ENTRY',
+            orderId: vars.orderId,
+            method: attributes.method,
+            path: attributes.requestPath,
+            clientId: attributes.headers['client_id'] default 'unknown'
+          }]"/&gt;
+
+  &lt;flow-ref name="call-erp-sap-sapi-subflow"/&gt;
+
+  &lt;!-- 2. EXIT LOG WITH LATENCY &amp; BUSINESS KEY --&gt;
+  &lt;logger level="INFO" category="com.corp.orders.audit"
+          message="#[output application/json --- {
+            stage: 'API_EXIT',
+            orderId: vars.orderId,
+            statusCode: 201,
+            responseTimeMs: (now() as Number {unit: 'milliseconds'}) - vars.startTimeMs
+          }]"/&gt;
+
+  &lt;error-handler&gt;
+    &lt;on-error-propagate type="ANY"&gt;
+      &lt;!-- 3. ERROR LOG FOR SPLUNK ALERTS --&gt;
+      &lt;logger level="ERROR" category="com.corp.orders.audit"
+              message="#[output application/json --- {
+                stage: 'API_ERROR',
+                orderId: vars.orderId,
+                errorType: (error.errorType.namespace default 'MULE') ++ ':' ++ (error.errorType.identifier default 'UNKNOWN'),
+                errorMessage: error.description,
+                responseTimeMs: (now() as Number {unit: 'milliseconds'}) - vars.startTimeMs
+              }]"/&gt;
+    &lt;/on-error-propagate&gt;
+  &lt;/error-handler&gt;
+&lt;/flow&gt;</code></pre>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/studio-logger-flow.png" alt="Anypoint Studio canvas showing Mule 4 flow with Entry Logger, Exit Logger, and Error Logger" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 9: Mule 4 flow with structured JSON Entry, Exit, and Error Logger processors.</figcaption>
+</figure>
+
+          <h3>Step 8: Deploy to CloudHub / Local &amp; Test</h3>
+          <ul>
+            <li><strong>Local Anypoint Studio Test:</strong> Open Run Configurations → VM Arguments and pass <code>-Dsplunk.hec.url=https://your-hec:8088 -Dsplunk.hec.token=YOUR_TOKEN -Dsplunk.index=mulesoft_dev -Dmule.env=local</code>.</li>
+            <li><strong>CloudHub 1.0 / 2.0 CRITICAL STEP:</strong> In Anypoint Runtime Manager → your app → <strong>Settings → Logging</strong>, check <strong>Disable CloudHub Logs</strong> and add properties <code>splunk.hec.url</code>, <code>splunk.hec.token</code>, <code>splunk.index</code>, <code>app.name</code>, and <code>mule.env</code>.</li>
+            <li><strong>Direct HEC Connectivity Check:</strong> Run this <code>curl</code> command before debugging Mule XML to prove network + token auth work:</li>
+          </ul>
+          <pre><code># Test Splunk HEC endpoint connectivity &amp; token validity directly from terminal
+curl -X POST "https://http-inputs-corp.splunkcloud.com:8088/services/collector/event" \
+  -H "Authorization: Splunk YOUR_HEC_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "index": "mulesoft_prod",
+    "sourcetype": "_json",
+    "host": "orders-papi-prod",
+    "event": {
+      "level": "INFO",
+      "correlationId": "corr-test-1001",
+      "stage": "HEC_HEALTH_CHECK",
+      "message": "MuleSoft to Splunk HEC connectivity verified"
+    }
+  }'
+# Expected output: {"text":"Success","code":0}</code></pre>
+
+          <h3>Step 9: Verify Logs in Splunk Using SPL Queries</h3>
+          <p>Wait 3–5 seconds for Log4j2 batch flush, then open Splunk Search &amp; Reporting and run:</p>
+          <pre><code>index=mulesoft_prod | head 20</code></pre>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/splunk-search-spl.png" alt="Splunk Search UI running SPL query filtered by correlationId showing JSON trace rows" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 10: Tracing a transaction end-to-end across XAPI, PAPI, and SAPI in Splunk Search.</figcaption>
+</figure>
+
+          <h3>Step 10: Save Dashboards &amp; Slack Alerts</h3>
+          <p>Save your error-count SPL query as an Alert running every 5 minutes (<code>err_count &gt; 50</code>) triggering a Slack webhook, and add panels for Request Volume, Error Rate %, and p95 Response Time to your <strong>MuleSoft Prod API Health</strong> dashboard (see Section 10 for exact steps).</p>
+
+          <!-- SECTION 6 -->
+          <h2 id="setup-universal-forwarder">6. End-to-End Setup: Method 2 (Splunk Universal Forwarder)</h2>
+          <p>Use this method for <strong>On-Premises Mule Standalone servers</strong> or <strong>Kubernetes Runtime Fabric</strong> sidecars where Mule writes JSON logs to disk via <code>RollingFile</code> and a lightweight Splunk Universal Forwarder tails those files to Splunk Indexers over TCP port <code>9997</code>.</p>
+          <ol>
+            <li><strong>Install Forwarder:</strong> Download and install the Splunk Universal Forwarder package (<code>.rpm</code>, <code>.deb</code>, or <code>.tgz</code>) onto the Mule runtime server under <code>/opt/splunkforwarder</code>.</li>
+            <li><strong>Configure <code>inputs.conf</code></strong> to monitor your Mule app log directory:</li>
+          </ol>
+          <pre><code># /opt/splunkforwarder/etc/system/local/inputs.conf
+[monitor:///opt/mule/logs/*-prod.log]
+disabled = false
+index = mulesoft_prod
+sourcetype = _json
+crcSalt = &lt;SOURCE&gt;
+
+[monitor:///opt/mule/logs/mule_ee.log]
+disabled = false
+index = mulesoft_runtime
+sourcetype = mule:ee</code></pre>
+          <ol start="3">
+            <li><strong>Configure <code>outputs.conf</code></strong> pointing to your Splunk Indexer cluster:</li>
+          </ol>
+          <pre><code># /opt/splunkforwarder/etc/system/local/outputs.conf
+[tcpout]
+defaultGroup = corp_splunk_indexers
+
+[tcpout:corp_splunk_indexers]
+server = splunk-idx-01.corp.internal:9997, splunk-idx-02.corp.internal:9997
+useACK = true
+compressed = true
+sslCertPath = /opt/splunkforwarder/etc/auth/server.pem</code></pre>
+          <ol start="4">
+            <li><strong>Configure <code>props.conf</code></strong> on the Indexer/Heavy Forwarder so Splunk cleanly splits and parses JSON lines:</li>
+          </ol>
+          <pre><code># /opt/splunkforwarder/etc/system/local/props.conf (on Indexer / Heavy Forwarder)
+[source::.../opt/mule/logs/*-prod.log]
+SHOULD_LINEMERGE = false
+KV_MODE = json
+TIME_PREFIX = "timestamp":"
+TIME_FORMAT = %Y-%m-%dT%H:%M:%S.%3N%z
+TRUNCATE = 10000</code></pre>
+          <ol start="5">
+            <li><strong>Restart &amp; Verify Forwarding:</strong></li>
+          </ol>
+          <pre><code># Restart Universal Forwarder and verify active connection to Indexer
+sudo /opt/splunkforwarder/bin/splunk restart
+sudo /opt/splunkforwarder/bin/splunk list forward-server
+sudo /opt/splunkforwarder/bin/splunk list monitor</code></pre>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/universal-forwarder-linux.png" alt="Linux SSH terminal showing Splunk Universal Forwarder inputs.conf, outputs.conf, props.conf, and disk-to-indexer flow" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 11: Splunk Universal Forwarder configuration and file-forwarding flow on a Mule On-Prem host.</figcaption>
+</figure>
+
+          <!-- SECTION 7 -->
+          <h2 id="setup-http-connector">7. End-to-End Setup: Method 4 (HTTP Request Connector to HEC)</h2>
+          <p>When you want to send explicit business audit events directly to Splunk HEC from a Mule flow (without modifying <code>log4j2.xml</code> or adding Java dependencies), build a reusable audit subflow using the standard <strong>HTTP Request connector</strong>.</p>
+          <p><strong>Golden Rule:</strong> Always wrap the HTTP call inside an <strong><code>Async</code></strong> scope containing a <strong><code>Try</code></strong> scope with an <strong><code>On Error Continue</code></strong> error handler. That guarantees a Splunk outage or slow firewall never fails a customer's business transaction.</p>
+          <pre><code>&lt;!-- HTTP Request Configuration (global.xml) --&gt;
+&lt;http:request-config name="Splunk_HEC_HTTP_Request_Config"&gt;
+  &lt;http:request-connection protocol="HTTPS" host="${splunk.hec.host}" port="8088" connectionIdleTimeout="10000"&gt;
+    &lt;tls:context&gt;
+      &lt;tls:trust-store path="certs/splunk-truststore.jks" password="${secure::tls.truststore.password}"/&gt;
+    &lt;/tls:context&gt;
+  &lt;/http:request-connection&gt;
+&lt;/http:request-config&gt;
+
+&lt;!-- Non-Blocking Audit Logging Subflow (Zero Impact on Business API) --&gt;
+&lt;sub-flow name="send-log-to-splunk-hec-subflow"&gt;
+  &lt;async name="Async_Splunk_HEC_Push"&gt;
+    &lt;try doc:name="Try_Splunk_HTTP_Call"&gt;
+      &lt;ee:transform doc:name="Build Splunk HEC JSON Envelope"&gt;
+        &lt;ee:message&gt;
+          &lt;ee:set-payload&gt;&lt;![CDATA[%dw 2.0
+output application/json
+---
+{
+  time: (now() as Number {unit: "milliseconds"}) / 1000,
+  host: app.name,
+  source: flow.name,
+  sourcetype: "_json",
+  index: p('splunk.index'),
+  event: {
+    timestamp: now() as String {format: "yyyy-MM-dd'T'HH:mm:ss.SSSZ"},
+    level: vars.logLevel default "INFO",
+    appName: app.name,
+    env: p('mule.env'),
+    correlationId: correlationId,
+    businessKey: vars.orderId default "N/A",
+    statusCode: vars.httpStatus default 200,
+    responseTimeMs: vars.responseTimeMs default 0,
+    message: vars.logMessage default "Audit event"
+  }
+}]]&gt;&lt;/ee:set-payload&gt;
+        &lt;/ee:message&gt;
+      &lt;/ee:transform&gt;
+
+      &lt;http:request method="POST"
+                    config-ref="Splunk_HEC_HTTP_Request_Config"
+                    path="/services/collector/event"
+                    responseTimeout="3000"&gt;
+        &lt;http:headers&gt;&lt;![CDATA[#[{
+          "Authorization": "Splunk " ++ p('secure::splunk.hec.token'),
+          "Content-Type": "application/json"
+        }]]]&gt;&lt;/http:headers&gt;
+      &lt;/http:request&gt;
+
+      &lt;error-handler&gt;
+        &lt;!-- CRITICAL: Never let Splunk downtime fail the main customer transaction --&gt;
+        &lt;on-error-continue type="ANY" enableNotifications="false" logException="false"&gt;
+          &lt;logger level="WARN" message="#['Splunk HEC push failed for correlationId=' ++ correlationId ++ ' reason=' ++ (error.description default 'timeout')]"/&gt;
+        &lt;/on-error-continue&gt;
+      &lt;/error-handler&gt;
+    &lt;/try&gt;
+  &lt;/async&gt;
+&lt;/sub-flow&gt;</code></pre>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/http-hec-mule-flow.png" alt="Anypoint Studio flow showing Async Scope, Try Scope, Transform Message, HTTP Request POST to Splunk HEC, and On Error Continue" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 12: Non-blocking Mule 4 HTTP Request audit subflow with On Error Continue isolation.</figcaption>
+</figure>
+
+          <!-- SECTION 8 -->
+          <h2 id="best-practices">8. What to Log in Splunk — Best Practices &amp; PII Masking</h2>
+          <p>Logging everything indiscriminately breaks compliance (GDPR/PCI-DSS) and explodes your daily Splunk license bill. Follow these rules in every MuleSoft project:</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Log Level / Category</th><th scope="col">What to Log (YES)</th><th scope="col">What NOT to Log (NO)</th></tr></thead>
+              <tbody>
+                <tr><td><strong>INFO</strong></td><td><code>correlationId</code>, <code>appName</code>, <code>env</code>, <code>flowName</code>, business keys (<code>orderId</code>), HTTP status, <code>responseTimeMs</code></td><td>Raw <code>#[payload]</code> on every call, huge Base64 files, binary attachments</td></tr>
+                <tr><td><strong>DEBUG</strong></td><td>Temporary non-sensitive diagnostic steps during incident triage in Dev/QA</td><td>Leaving <code>DEBUG</code> or <code>org.mule.service.http</code> wire logging ON in Prod</td></tr>
+                <tr><td><strong>WARN</strong></td><td>Retries attempted, fallback cache used, non-fatal Splunk HEC push timeout</td><td>Expected validation errors that overwhelm alert noise</td></tr>
+                <tr><td><strong>ERROR</strong></td><td><code>errorType</code>, <code>errorMessage</code>, <code>correlationId</code>, failed target system, sanitized stack trace</td><td>Passwords, OAuth client secrets, Bearer JWTs, SSNs, or Credit Card PANs</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>DataWeave 2.0 PII Masking Helper</h3>
+          <p>Put this function inside a shared DataWeave module (<code>dw/MaskingUtils.dwl</code>) and call <code>maskSensitive(payload)</code> whenever audit compliance requires payload logging:</p>
+          <pre><code>%dw 2.0
+// DataWeave 2.0 Reusable PII &amp; Secret Masking Function before Splunk Logging
+fun maskSensitive(data: Any) =
+  data match {
+    case obj is Object -&gt; obj mapObject ((val, key) -&gt;
+      if (["password", "client_secret", "token", "accessToken", "ssn", "cvv"] contains (key as String))
+        (key): "*****"
+      else if (["cardNumber", "accountNumber"] contains (key as String))
+        (key): "************" ++ ((val as String)[-4 to -1] default "XXXX")
+      else if ((key as String) == "email" and (val is String))
+        (key): (val[0] default "*") ++ "***@" ++ (splitBy(val, "@")[1] default "redacted.com")
+      else
+        (key): maskSensitive(val)
+    )
+    case arr is Array -&gt; arr map maskSensitive($)
+    else -&gt; data
+  }</code></pre>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/good-vs-bad-log-masking.png" alt="Comparison of BAD unmasked Splunk log exposing passwords and credit cards vs GOOD masked structured JSON log" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 13: Never log raw secrets or PAN numbers — mask PII and stamp correlationId before logging.</figcaption>
+</figure>
+
+          <!-- SECTION 9 -->
+          <h2 id="spl-queries">9. 16 Ready-to-Use Splunk SPL Queries for MuleSoft</h2>
+          <p>Bookmark or copy these 16 production-tested SPL queries into your team runbook:</p>
+          <h3>1. Trace Full End-to-End Transaction by correlationId</h3>
+<pre><code>index=mulesoft_prod correlationId="corr-9841-a2f" | sort _time | table _time, env, appName, flowName, level, statusCode, responseTimeMs, message</code></pre>
+<h3>2. Find All Production Errors Across All Mule Apps</h3>
+<pre><code>index=mulesoft_prod level=ERROR | table _time, appName, flowName, correlationId, errorType, errorMessage | sort -_time</code></pre>
+<h3>3. Count Errors by MuleSoft Application (Last 24h)</h3>
+<pre><code>index=mulesoft_prod level=ERROR earliest=-24h | stats count as error_count by appName, errorType | sort -error_count</code></pre>
+<h3>4. Find Slow API Calls (&gt; 3000ms SLA Breach)</h3>
+<pre><code>index=mulesoft_prod stage="API_EXIT" responseTimeMs&gt;3000 | table _time, appName, flowName, correlationId, responseTimeMs | sort -responseTimeMs</code></pre>
+<h3>5. Calculate Average, p95, and Max Latency per API</h3>
+<pre><code>index=mulesoft_prod stage="API_EXIT" | stats count as total_calls, round(avg(responseTimeMs),1) as avg_ms, round(perc95(responseTimeMs),1) as p95_ms, max(responseTimeMs) as max_ms by appName | sort -p95_ms</code></pre>
+<h3>6. Find All HTTP 500 / 502 / 504 Server Failures</h3>
+<pre><code>index=mulesoft_prod (statusCode&gt;=500 OR "HTTP:INTERNAL_SERVER_ERROR" OR "HTTP:BAD_GATEWAY") | table _time, appName, correlationId, statusCode, errorMessage</code></pre>
+<h3>7. Error Rate Percentage per API (Health KPI)</h3>
+<pre><code>index=mulesoft_prod (stage="API_EXIT" OR stage="API_ERROR") | stats count(eval(level=="ERROR")) as errors, count as total by appName | eval error_rate_pct=round((errors/total)*100,2) | sort -error_rate_pct</code></pre>
+<h3>8. Hourly API Error Trend Chart (Dashboard Timechart)</h3>
+<pre><code>index=mulesoft_prod level=ERROR | timechart span=1h count by appName</code></pre>
+<h3>9. Throughput Requests per Minute Across Layers (XAPI / PAPI / SAPI)</h3>
+<pre><code>index=mulesoft_prod stage="API_ENTRY" | timechart span=5m count by appName</code></pre>
+<h3>10. Detect OutOfMemory / Metaspace / Thread Pool Exhaustion</h3>
+<pre><code>index=mulesoft* ("OutOfMemoryError" OR "RejectedExecutionException" OR "Too many open files" OR "CPU_LITE") | table _time, host, appName, message</code></pre>
+<h3>11. Track Specific Business Key (Order ID / Customer ID)</h3>
+<pre><code>index=mulesoft_prod ("ORD-889210" OR orderId="ORD-889210") | sort _time | table _time, appName, stage, statusCode, message</code></pre>
+<h3>12. Identify Top Downstream Connectivity Timeouts (SAP / Salesforce / DB)</h3>
+<pre><code>index=mulesoft_prod level=ERROR ("SAP:CONNECTIVITY" OR "SALESFORCE:TIMEOUT" OR "DB:CONNECTIVITY" OR "HTTP:TIMEOUT") | stats count by appName, errorType</code></pre>
+<h3>13. Alert Query — High Error Spike (&gt; 50 Errors in 5 Mins)</h3>
+<pre><code>index=mulesoft_prod level=ERROR earliest=-5m | stats count as err_count, values(errorType) as error_types, latest(correlationId) as sample_correlationId by appName | where err_count &gt; 50</code></pre>
+<h3>14. Alert Query — Latency SLA Degradation (Avg &gt; 5000ms in 5 Mins)</h3>
+<pre><code>index=mulesoft_prod stage="API_EXIT" earliest=-5m | stats avg(responseTimeMs) as avg_ms, count as calls by appName | where avg_ms &gt; 5000 AND calls &gt;= 10</code></pre>
+<h3>15. Audit Who Called Sensitive APIs (Client ID Tracking)</h3>
+<pre><code>index=mulesoft_prod stage="API_ENTRY" path="/api/v1/payments*" | stats count by clientId, method, path | sort -count</code></pre>
+<h3>16. Verify Splunk Daily Log Ingestion Volume by App (License Cost Control)</h3>
+<pre><code>index=mulesoft_prod earliest=-24h | eval event_bytes=len(_raw) | stats count as events, round(sum(event_bytes)/1024/1024,2) as mb_ingested by appName | sort -mb_ingested</code></pre>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/splunk-search-spl.png" alt="Splunk Search screen filtering MuleSoft logs using SPL query" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 14: Running SPL correlation and latency queries in Splunk Search &amp; Reporting.</figcaption>
+</figure>
+
+          <!-- SECTION 10 -->
+          <h2 id="dashboards-alerts">10. Splunk Dashboards &amp; Slack Alerts Setup</h2>
+          <p>Turn your SPL searches into automated visibility so your team spots outages in 2 minutes instead of hearing from customers:</p>
+          <ul>
+            <li><strong>API Health Dashboard:</strong> Create a Dashboard Studio / Classic dashboard with 4 panels using Queries #5 (p95 Latency), #7 (Error Rate %), #8 (Hourly Error Trend), and #9 (Throughput by API).</li>
+            <li><strong>Error Dashboard:</strong> Filter specifically by <code>level=ERROR</code>, grouping by <code>appName</code> and <code>errorType</code> with a drilldown click that opens Query #1 for any clicked <code>correlationId</code>.</li>
+            <li><strong>Alert 1 — Error Spike (&gt; 50 errors in 5 mins):</strong> Run Query #13 every 5 minutes (<code>*/5 * * * *</code>). Set <em>Trigger when Number of Results &gt; 50</em>, throttle for 15 minutes per <code>appName</code>, and add a Slack Webhook action posting to <code>#mulesoft-prod-alerts</code>.</li>
+            <li><strong>Alert 2 — Latency SLA Breach (&gt; 5000ms):</strong> Run Query #14 every 5 minutes. Trigger when average response time crosses <code>5000 ms</code> across at least 10 calls.</li>
+          </ul>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/splunk-alert-slack.png" alt="Splunk Alert configuration modal for &gt;50 errors in 5 minutes paired with Slack #mulesoft-prod-alerts notification" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 15: Automated Splunk Alert triggering a real-time Slack notification with failing correlationId.</figcaption>
+</figure>
+
+          <!-- SECTION 11 -->
+          <h2 id="troubleshooting">11. Troubleshooting Common MuleSoft + Splunk Issues</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Problem</th><th scope="col">Root Cause</th><th scope="col">Solution</th></tr></thead>
+              <tbody><tr><td><strong>HEC returns HTTP 403 Invalid Token</strong></td><td>Wrong token, disabled token, or missing &#x27;Splunk &#x27; prefix in Authorization header</td><td>Confirm token is Enabled in Splunk HEC Global Settings, uses Authorization: Splunk &lt;token&gt;, and matches index permissions.</td></tr><tr><td><strong>No logs in Splunk from CloudHub 1.0 / 2.0</strong></td><td>CloudHub default logging overrides custom log4j2.xml</td><td>Go to Runtime Manager -&gt; App Settings -&gt; Logging tab and enable &#x27;Disable CloudHub Logs&#x27;, then redeploy.</td></tr><tr><td><strong>PKIX path building failed (SSL Handshake Error)</strong></td><td>Internal/self-signed Splunk CA not trusted by Mule JVM</td><td>Import Splunk Root + Intermediate CA certs into src/main/resources/certs/truststore.jks and reference it in TLS/HEC config.</td></tr><tr><td><strong>Logs show as single giant string instead of JSON fields</strong></td><td>Wrong sourcetype or unescaped quotes in log message</td><td>Set sourcetype=_json on HEC token, use %enc{%m}{JSON} in Log4j2 PatternLayout, and set KV_MODE=json in props.conf.</td></tr><tr><td><strong>Splunk daily license quota / cost spikes</strong></td><td>Developers logging full #[payload] on INFO or leaving DEBUG enabled</td><td>Log only metadata + business keys at INFO, apply DataWeave PII/size truncation, and keep HTTP wire logging at WARN.</td></tr><tr><td><strong>correlationId is empty or blank in Splunk</strong></td><td>PatternLayout missing %X{correlationId} or async flow dropped MDC</td><td>Include %X{correlationId} in PatternLayout and propagate X-Correlation-ID header across HTTP/MQ calls.</td></tr><tr><td><strong>Logs arrive with wrong timestamps / 5-hour offset</strong></td><td>Missing timezone or Splunk failing to extract event timestamp</td><td>Always log ISO-8601 UTC (%d{yyyy-MM-dd&#x27;T&#x27;HH:mm:ss.SSSZ}) and define TIME_FORMAT in props.conf.</td></tr></tbody>
+            </table>
+          </div>
+          <details class="qa"><summary>HEC returns HTTP 403 Invalid Token</summary><div><p><strong>Root Cause:</strong> Wrong token, disabled token, or missing &#x27;Splunk &#x27; prefix in Authorization header</p><p><strong>Production Fix:</strong> Confirm token is Enabled in Splunk HEC Global Settings, uses Authorization: Splunk &lt;token&gt;, and matches index permissions.</p></div></details>
+<details class="qa"><summary>No logs in Splunk from CloudHub 1.0 / 2.0</summary><div><p><strong>Root Cause:</strong> CloudHub default logging overrides custom log4j2.xml</p><p><strong>Production Fix:</strong> Go to Runtime Manager -&gt; App Settings -&gt; Logging tab and enable &#x27;Disable CloudHub Logs&#x27;, then redeploy.</p></div></details>
+<details class="qa"><summary>PKIX path building failed (SSL Handshake Error)</summary><div><p><strong>Root Cause:</strong> Internal/self-signed Splunk CA not trusted by Mule JVM</p><p><strong>Production Fix:</strong> Import Splunk Root + Intermediate CA certs into src/main/resources/certs/truststore.jks and reference it in TLS/HEC config.</p></div></details>
+<details class="qa"><summary>Logs show as single giant string instead of JSON fields</summary><div><p><strong>Root Cause:</strong> Wrong sourcetype or unescaped quotes in log message</p><p><strong>Production Fix:</strong> Set sourcetype=_json on HEC token, use %enc{%m}{JSON} in Log4j2 PatternLayout, and set KV_MODE=json in props.conf.</p></div></details>
+<details class="qa"><summary>Splunk daily license quota / cost spikes</summary><div><p><strong>Root Cause:</strong> Developers logging full #[payload] on INFO or leaving DEBUG enabled</p><p><strong>Production Fix:</strong> Log only metadata + business keys at INFO, apply DataWeave PII/size truncation, and keep HTTP wire logging at WARN.</p></div></details>
+<details class="qa"><summary>correlationId is empty or blank in Splunk</summary><div><p><strong>Root Cause:</strong> PatternLayout missing %X{correlationId} or async flow dropped MDC</p><p><strong>Production Fix:</strong> Include %X{correlationId} in PatternLayout and propagate X-Correlation-ID header across HTTP/MQ calls.</p></div></details>
+<details class="qa"><summary>Logs arrive with wrong timestamps / 5-hour offset</summary><div><p><strong>Root Cause:</strong> Missing timezone or Splunk failing to extract event timestamp</p><p><strong>Production Fix:</strong> Always log ISO-8601 UTC (%d{yyyy-MM-dd&#x27;T&#x27;HH:mm:ss.SSSZ}) and define TIME_FORMAT in props.conf.</p></div></details>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/troubleshooting-split.png" alt="Split debugging workstation showing Splunk HEC 403/PKIX error alongside CloudHub Disable CloudHub Logs setting" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 16: Diagnosing HEC 403 tokens, SSL PKIX truststore errors, and the CloudHub logging toggle.</figcaption>
+</figure>
+
+          <!-- SECTION 12 -->
+          <h2 id="interview-qa">12. 15 Real-Time MuleSoft + Splunk Interview Q&amp;As</h2>
+          <p>Click any question below to reveal the concise, senior-level answer interviewers expect:</p>
+          <details class="qa"><summary>1. Why do real projects send MuleSoft logs to Splunk when CloudHub already has built-in logs?</summary><div><p>CloudHub logs are limited by size and retention (typically capped at 100 MB or 30 days per app/worker) and are isolated per application. In production, a single business transaction hops across Experience, Process, and System APIs. Splunk centralizes logs from all Mule apps and environments into one searchable index with months/years of retention, instant SPL alerting (Slack/PagerDuty), and cross-API tracing by correlationId.</p></div></details>
+<details class="qa"><summary>2. What happens if you configure log4j2.xml for Splunk HEC on CloudHub 1.0/2.0 without disabling CloudHub Logs?</summary><div><p>Your custom log4j2.xml appenders will not forward logs to Splunk properly because Anypoint Runtime Manager overrides custom appenders unless you explicitly check &#x27;Disable CloudHub Logs&#x27; in Runtime Manager -&gt; Settings -&gt; Logging (or configure the CloudHub log forwarding exception with MuleSoft Support). Checking that flag hands control back to your log4j2.xml.</p></div></details>
+<details class="qa"><summary>3. Why must we use AsyncRoot / AsyncLogger in log4j2.xml when connecting to Splunk HEC?</summary><div><p>HTTP calls to Splunk HEC happen over the network. If you use synchronous Root loggers and Splunk slows down or drops packets, Mule worker threads block while waiting to write log events, directly increasing API response times or causing thread starvation. Wrapping the SplunkHttp appender in AsyncRoot uses an in-memory buffer so API processing never blocks on logging.</p></div></details>
+<details class="qa"><summary>4. How do you trace one failed customer request across 4 Mule APIs in Splunk?</summary><div><p>Generate or accept an X-Correlation-ID header at the Experience API edge, pass it downstream in HTTP Request headers and Anypoint MQ message properties to Process and System APIs, include correlationId=%X{correlationId} in every Log4j2 JSON event, and run `index=mulesoft_prod correlationId=&quot;&lt;id&gt;&quot; | sort _time` in Splunk to see the exact chronological hop-by-hop failure.</p></div></details>
+<details class="qa"><summary>5. What is the difference between Splunk HEC and Splunk Universal Forwarder for MuleSoft?</summary><div><p>Splunk HEC (HTTP Event Collector) pushes JSON log events directly over HTTPS port 8088 — it works everywhere including CloudHub 1.0, CloudHub 2.0, RTF, and On-Premises because no local disk access is required. Splunk Universal Forwarder runs as an OS/sidecar agent that tails log files from disk (/opt/mule/logs/*.log) and pushes over TCP 9997 — ideal for On-Premises servers or Runtime Fabric sidecars, not CloudHub SaaS.</p></div></details>
+<details class="qa"><summary>6. How do you handle self-signed or internal corporate SSL certificates on Splunk HEC?</summary><div><p>Export your corporate Root/Intermediate CA certificate (.cer/.pem), import it into a JKS/PKCS12 truststore inside src/main/resources/certs/truststore.jks using keytool, and either configure truststore properties on the SplunkHttp appender (or Mule HTTP Request TLS context) or pass -Djavax.net.ssl.trustStore args. Never disable certificate verification in production.</p></div></details>
+<details class="qa"><summary>7. What is disableCertificateValidation on SplunkHttp and should you ever use it in Prod?</summary><div><p>disableCertificateValidation=&quot;true&quot; skips TLS certificate chain validation when Log4j2 connects to Splunk HEC. It is useful strictly for 10-minute local Studio POCs against a dev Splunk container, never in QA or Production because it exposes log traffic (and your HEC token header) to man-in-the-middle interception.</p></div></details>
+<details class="qa"><summary>8. How do you ensure a Splunk outage does not fail your MuleSoft business APIs?</summary><div><p>With Log4j2 AsyncRoot, configure batch sizes, short connect/read timeouts, and non-blocking queues so dropped Splunk packets only emit internal Log4j2 status warnings. With Method 4 (HTTP Request connector to HEC), wrap the audit subflow inside an Async scope containing a Try scope with an On Error Continue handler that catches all errors.</p></div></details>
+<details class="qa"><summary>9. How do you prevent sensitive customer PII, passwords, or JWTs from reaching Splunk?</summary><div><p>Never log #[payload] blindly on entry/exit. Log metadata (correlationId, businessId, statusCode, responseTimeMs), apply a DataWeave 2.0 recursive PII masking function to redact fields like password, ssn, cardNumber, and authorization, and configure Log4j2 regex filters or Splunk SEDCMD rules as a defense-in-depth layer.</p></div></details>
+<details class="qa"><summary>10. How should you store the Splunk HEC token cleanly across Dev, QA, and Prod?</summary><div><p>Store splunk.hec.token encrypted inside environment YAML files (config-prod.yaml) using Mule Secure Properties, or pass it as a masked CloudHub Runtime Property at deploy time (e.g., via Maven/CI/CD secrets). Reference it via ${sys:splunk.hec.token} in log4j2.xml or ${secure::splunk.hec.token} in Mule XML — never commit plaintext tokens to Git.</p></div></details>
+<details class="qa"><summary>11. Why does Splunk charge more when MuleSoft logs stack traces and raw payloads in INFO level?</summary><div><p>Splunk Enterprise and Splunk Cloud licensing is primarily volume-based (GB indexed per day) or workload-based. Logging 50KB full JSON/XML payloads on every INFO step across millions of calls explodes daily ingest volume and triggers license warnings. Log concise structured JSON summaries at INFO and reserve detailed diagnostics for ERROR or temporary DEBUG windows.</p></div></details>
+<details class="qa"><summary>12. What is the purpose of Anypoint Monitoring vs Splunk in enterprises that use both?</summary><div><p>Anypoint Monitoring gives Mule-specific operational telemetry (JVM heap, CPU, vCore utilization, Mule processor timings, API Manager analytics) out of the box. Splunk acts as the enterprise-wide SIEM and centralized log platform correlating MuleSoft events alongside Salesforce, AWS, databases, firewalls, and frontends for compliance and incident response.</p></div></details>
+<details class="qa"><summary>13. How do you parse multi-line Java stack traces cleanly in Splunk?</summary><div><p>Use structured JSON logging in log4j2.xml (one JSON object per log event, escaping newlines inside an exception field) with sourcetype=_json so every multi-line exception stays inside a single event. If using plain text files with a Universal Forwarder, configure SHOULD_LINEMERGE = true and BREAK_ONLY_BEFORE_DATE = true in props.conf.</p></div></details>
+<details class="qa"><summary>14. If you log via a DataWeave JSON pattern in log4j2.xml, what fields are mandatory for production dashboards?</summary><div><p>Include timestamp (ISO-8601 UTC), level, appName, env (dev/qa/prod), flowName, correlationId, transactionId/businessKey, httpStatus, responseTimeMs, and message/errorCode. Consistent field names across all APIs let one unified Splunk dashboard work across 50+ Mule microservices.</p></div></details>
+<details class="qa"><summary>15. How would you handle a CloudHub to Splunk migration if your project is moving from ELK Stack (Logstash/Kibana)?</summary><div><p>Keep the same structured JSON Logger + correlationId contract in your Mule flows; swap the Log4j2 socket/HTTP appender target (or Fluentd/Logstash output plugin) to point to Splunk HEC :8088 with index=mulesoft_prod and sourcetype=_json, then translate Kibana saved searches into Splunk SPL alerts.</p></div></details>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/interview-whiteboard.png" alt="Architect whiteboard diagram of MuleSoft to Splunk non-blocking async architecture" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 17: Key whiteboard points interviewers check for MuleSoft + Splunk system design.</figcaption>
+</figure>
+
+          <!-- SECTION 13 -->
+          <h2 id="project-checklist">13. Final Project Checklist &amp; Summary</h2>
+          <div class="setup-checklist-box" data-slug="mulesoft-splunk-final">
+            <div class="setup-cl-top">
+              <strong>Go-Live Production Checklist (Click steps to track)</strong>
+              <span class="setup-cl-count">0 / 7 done</span>
+            </div>
+            <div class="setup-cl-bar" aria-hidden="true"><div class="setup-cl-fill"></div></div>
+            <ul class="setup-cl-list">
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Separate indexes created per environment (<code>mulesoft_dev</code>, <code>mulesoft_qa</code>, <code>mulesoft_prod</code>)</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span><code>log4j2.xml</code> uses <code>AsyncRoot</code> + JSON <code>PatternLayout</code> + <code>correlationId</code></span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span><code>splunk.hec.token</code> stored encrypted in Secure Properties / Runtime Manager</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span><strong>Disable CloudHub Logs</strong> enabled in Anypoint Runtime Manager</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>PII masking enforced; raw payloads excluded from <code>INFO</code> logs</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>API Health Dashboard &amp; <code>&gt;50 errors / 5m</code> Slack alert tested in QA</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span><code>X-Correlation-ID</code> trace verified end-to-end across XAPI → PAPI → SAPI</span></button></li>
+            </ul>
+          </div>
+
+          <p>
+            <button type="button" class="btn-download-cheat" id="download-splunk-cheat">Download Setup Checklist &amp; SPL Cheat Sheet (.md)</button>
+          </p>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-splunk/final-success-dashboard.png" alt="Production operations monitor showing 99.98% Splunk HEC ingestion and healthy CloudHub 2.0 workers" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 18: Production verified — 99.98% HEC delivery, 100% correlationId coverage, and alerts active.</figcaption>
+</figure>
+
+          <h2 id="related">Related MuleSoft Engineering Guides</h2>
+          <section class="related-topics-section" aria-label="Related guides">
+            <ul>
+              <li><a href="../mulesoft-opentelemetry-tracing-observability.html">OpenTelemetry in MuleSoft: Direct Telemetry Export &amp; Distributed Tracing</a></li>
+              <li><a href="../mulesoft-reusable-error-handler-plugin.html">Reusable MuleSoft Global Error Handler Plugin (Resiliency &amp; Logging)</a></li>
+              <li><a href="../mulesoft-secure-properties-encryption-guide.html">MuleSoft Secure Properties Tool: AES-256 Encryption Playbook</a></li>
+              <li><a href="agent-evals-observability-finops-opentelemetry.html">Testing, Observability &amp; FinOps for MuleSoft AI Agents</a></li>
+              <li><a href="../cloudhub-1-to-2-migration-guide.html">CloudHub 1.0 to CloudHub 2.0 Migration Guide</a></li>
+              <li><a href="anypoint-runtime-fabric-rtf-3-kubernetes-eks-setup.html">Anypoint Runtime Fabric (RTF 3.x) on Kubernetes (EKS/AKS)</a></li>
+            </ul>
+          </section>
+
+          <div class="pulse-cta-box" role="region" aria-label="Full MuleSoft Interview Guide CTA">
+            <div>
+              <h3>Want Full MuleSoft Interview Guide? Check Pulse by Niranjan</h3>
+              <p>Practice 320 real MuleSoft scenario Q&amp;As across 45 topic modules, run DataWeave 2.0 scripts live in your browser, and take timed mock interviews.</p>
+            </div>
+            <a class="btn-download-cheat" href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">Open Interview Guide ↗</a>
+          </div>
+        </div>
+
+        <aside class="helpful-box" data-slug="mulesoft-splunk-integration" aria-label="Article feedback">
+          <strong>Was this MuleSoft + Splunk setup guide helpful?</strong>
+          <div class="helpful-actions">
+            <button type="button" class="helpful-btn" data-vote="yes" aria-pressed="false">👍 Yes, solved my setup</button>
+            <button type="button" class="helpful-btn" data-vote="fix" aria-pressed="false">💡 Suggest improvement</button>
+          </div>
+          <p class="helpful-reply" hidden></p>
+        </aside>
+
+        <aside class="linkedin-cta" aria-label="Discuss on LinkedIn">
+          <p>Connecting MuleSoft to Splunk on CloudHub 2.0 or RTF? Drop your question on LinkedIn — I read every message.</p>
+          <a class="btn-li" href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">Comment on LinkedIn ↗</a>
+        </aside>
+
+        <nav class="post-nav" aria-label="More articles">
+          <a class="prev" href="../mulesoft-opentelemetry-tracing-observability.html"><span>← Previous Guide</span><strong>OpenTelemetry Distributed Tracing</strong></a>
+          <a class="next" href="../mulesoft-reusable-error-handler-plugin.html"><span>Next Guide →</span><strong>Reusable Error Handler Plugin</strong></a>
+        </nav>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <p>© 2026 Niranjan Potter · <a href="../index.html">MuleSoft Engineering Blog (mulesoft.niranjanpotter.dpdns.org)</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">320 Interview Q&amp;As &amp; Labs ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a></p>
+  <p>Independent community MuleSoft engineering content, not affiliated with Salesforce or MuleSoft.</p>
+</footer>
+
+<script>
+(function () {
+  var dlBtn = document.getElementById('download-splunk-cheat');
+  if (!dlBtn) return;
+  var md = "# MuleSoft + Splunk Production Setup & SPL Cheat Sheet\n1. Create Splunk Index: mulesoft_prod (Events, 90d+ retention)\n2. Create HEC Token (:8088, sourcetype=_json, default index=mulesoft_prod)\n3. Add splunk-library-javalogging (1.11.8) + Splunk repo in pom.xml\n4. Configure log4j2.xml with AsyncRoot + SplunkHttp + Console + RollingFile\n5. Encrypt splunk.hec.token via Mule Secure Properties (never hardcode)\n6. CloudHub Critical Step: Enable 'Disable CloudHub Logs' in Runtime Manager\n7. Propagate X-Correlation-ID & log JSON metadata (mask PII with DataWeave)\n8. Top SPL Query: index=mulesoft_prod correlationId=\"<id>\" | sort _time\n9. Alert Rule: index=mulesoft_prod level=ERROR earliest=-5m | stats count by appName | where count > 50\n";
+  dlBtn.addEventListener('click', function () {
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'mulesoft-splunk-integration-cheatsheet.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>
