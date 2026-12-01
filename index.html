@@ -29,81 +29,305 @@
   <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
   <style id="home-pro-polish">
     :root { --ease-pro: cubic-bezier(0.23, 1, 0.32, 1); }
+    .portal-topbar {
+      backdrop-filter: blur(14px);
+    }
+    [data-theme="dark"] .portal-topbar {
+      background: rgba(7, 11, 22, 0.86) !important;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    }
     .docs-hero-band {
-      background-image:
-        radial-gradient(640px circle at 18% 12%, rgba(56, 189, 248, 0.16), transparent 62%),
-        radial-gradient(520px circle at 84% 48%, rgba(0, 194, 168, 0.12), transparent 60%);
-      padding-top: 42px;
-      padding-bottom: 66px;
+      background:
+        radial-gradient(680px circle at 18% 8%, rgba(14, 165, 233, 0.18), transparent 60%),
+        radial-gradient(560px circle at 82% 42%, rgba(99, 102, 241, 0.14), transparent 58%),
+        linear-gradient(180deg, #070D1D 0%, #091328 100%) !important;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      padding-top: 44px !important;
+      padding-bottom: 72px !important;
+    }
+    .docs-hero-inner {
+      gap: 36px !important;
+      align-items: center !important;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem !important;
+      letter-spacing: 0.06em !important;
+      padding: 5px 12px !important;
+      background: rgba(14, 165, 233, 0.12) !important;
+      border: 1px solid rgba(56, 189, 248, 0.32) !important;
+      color: #7DD3FC !important;
+    }
+    .hero-kicker::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22C55E;
+      box-shadow: 0 0 10px #22C55E;
     }
     #portal-hero-h1 {
-      letter-spacing: -0.03em;
-      line-height: 1.1;
+      font-size: clamp(2.05rem, 3.6vw, 2.95rem) !important;
+      letter-spacing: -0.035em !important;
+      line-height: 1.08 !important;
       text-wrap: balance;
-      max-width: 26ch;
+      max-width: 22ch;
+      margin: 14px 0 14px !important;
+      color: #F8FAFC !important;
     }
     .portal-hero-sub {
-      max-width: 58ch;
-      line-height: 1.6;
-      opacity: 0.92;
+      max-width: 54ch;
+      font-size: 1.02rem !important;
+      line-height: 1.62 !important;
+      color: #CBD5E1 !important;
+      margin: 0 0 16px !important;
     }
-    .trust-strip {
-      display: inline-flex;
+    .portal-hero-sub a {
+      color: #38BDF8 !important;
+      text-decoration: none !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.4);
+      padding-bottom: 1px;
+    }
+    .portal-hero-sub a:hover { border-bottom-color: #38BDF8; }
+    .hero-meta-inline {
+      display: flex;
       flex-wrap: wrap;
-      gap: 10px 18px;
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(15, 23, 42, 0.42);
-      backdrop-filter: blur(8px);
+      align-items: center;
+      gap: 8px 16px;
+      font-size: 0.83rem;
+      color: #94A3B8;
+      margin: 0 0 22px;
+    }
+    .hero-meta-inline span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-meta-inline svg { color: #38BDF8; flex-shrink: 0; }
+    .docs-hero-actions { gap: 12px !important; }
+    .docs-cta-primary {
+      background: linear-gradient(135deg, #0EA5E9 0%, #2563EB 100%) !important;
+      border: 1px solid rgba(125, 211, 252, 0.35) !important;
+      box-shadow: 0 10px 26px -8px rgba(14, 165, 233, 0.55) !important;
+      border-radius: 10px !important;
+      padding: 11px 20px !important;
+      font-weight: 700 !important;
+    }
+    .docs-cta-secondary {
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      border-radius: 10px !important;
+      padding: 11px 18px !important;
+      color: #E2E8F0 !important;
+    }
+    .docs-cta-secondary:hover {
+      background: rgba(255, 255, 255, 0.09) !important;
+      border-color: rgba(148, 163, 184, 0.45) !important;
     }
     .docs-cta-primary, .docs-cta-secondary, .docs-panel-more {
       transition: transform 180ms var(--ease-pro), box-shadow 180ms var(--ease-pro), background-color 180ms var(--ease-pro), border-color 180ms var(--ease-pro);
     }
-    .docs-cta-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -8px rgba(2, 132, 199, 0.55); }
+    .docs-cta-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -8px rgba(14, 165, 233, 0.68) !important; }
     .docs-cta-primary:active, .docs-cta-secondary:active, .docs-panel-more:active { transform: scale(0.98); }
+
+    /* Live MuleSoft Architecture & Code Preview Card (replaces wireframe SVG) */
+    .hero-live-card {
+      width: 100%;
+      max-width: 470px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #0D1528 0%, #091020 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 24px 56px -18px rgba(2, 6, 23, 0.85),
+        0 0 0 1px rgba(56, 189, 248, 0.08);
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .hlc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 15px;
+      background: rgba(15, 23, 42, 0.72);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.76rem;
+      color: #CBD5E1;
+    }
+    .hlc-dots { display: inline-flex; gap: 6px; align-items: center; }
+    .hlc-dots i { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
+    .hlc-dots i:nth-child(1) { background: #EF4444; }
+    .hlc-dots i:nth-child(2) { background: #F59E0B; }
+    .hlc-dots i:nth-child(3) { background: #22C55E; }
+    .hlc-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #4ADE80;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .hlc-code {
+      margin: 0;
+      padding: 15px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      line-height: 1.62;
+      color: #E2E8F0;
+      background: transparent;
+      border: 0;
+      overflow-x: hidden;
+    }
+    .hlc-k { color: #7DD3FC; }
+    .hlc-s { color: #86EFAC; }
+    .hlc-c { color: #64748B; }
+    .hlc-f { color: #C4B5FD; }
+    .hlc-foot {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.52);
+    }
+    .hlc-stat {
+      padding: 10px 12px;
+      text-align: center;
+      border-right: 1px solid rgba(148, 163, 184, 0.1);
+    }
+    .hlc-stat:last-child { border-right: 0; }
+    .hlc-stat strong { display: block; font-size: 0.86rem; color: #F8FAFC; font-weight: 800; }
+    .hlc-stat span { font-size: 0.7rem; color: #94A3B8; }
+
+    /* Crisp Featured Panels (Works flawlessly in Light & Dark Mode) */
     .docs-panel {
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 16px 36px -14px rgba(2, 18, 46, 0.14);
-      transition: transform 200ms var(--ease-pro), box-shadow 200ms var(--ease-pro);
+      background: var(--surface) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 16px !important;
+      padding: 22px 24px !important;
+      box-shadow: 0 18px 40px -16px rgba(2, 18, 46, 0.14) !important;
+      transition: transform 200ms var(--ease-pro), box-shadow 200ms var(--ease-pro), border-color 200ms var(--ease-pro);
+    }
+    [data-theme="dark"] .docs-panel {
+      background: linear-gradient(180deg, #101A2F 0%, #0B1325 100%) !important;
+      border: 1px solid rgba(148, 163, 184, 0.2) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 22px 46px -18px rgba(0, 0, 0, 0.72) !important;
     }
     .docs-panel:hover {
       transform: translateY(-2px);
-      box-shadow: 0 22px 44px -14px rgba(2, 18, 46, 0.18);
+      border-color: rgba(56, 189, 248, 0.36) !important;
+    }
+    .docs-panel h2 {
+      font-size: 1.08rem !important;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .docs-panel-list {
+      gap: 2px !important;
+      margin: 0 0 16px !important;
+    }
+    .docs-panel-list li {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      padding: 8px 10px;
+      margin: 0 -10px;
+      border-radius: 9px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.09);
+      transition: background-color 150ms var(--ease-pro);
+    }
+    .docs-panel-list li:last-child { border-bottom: 0; }
+    .docs-panel-list li:hover { background: rgba(56, 189, 248, 0.08); }
+    .docs-panel-list li a {
+      flex: 1;
+      text-decoration: none !important;
+      color: var(--navy) !important;
+      font-weight: 600 !important;
+      font-size: 0.9rem !important;
+      line-height: 1.38;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    [data-theme="dark"] .docs-panel-list li a {
+      color: #E2E8F0 !important;
+    }
+    .docs-panel-list li:hover a { color: #0284C7 !important; }
+    [data-theme="dark"] .docs-panel-list li:hover a { color: #7DD3FC !important; }
+    .docs-panel-list li a::after {
+      content: "→";
+      font-size: 0.85rem;
+      opacity: 0.35;
+      flex-shrink: 0;
+      transition: transform 150ms var(--ease-pro), opacity 150ms var(--ease-pro);
+    }
+    .docs-panel-list li:hover a::after { opacity: 1; transform: translateX(3px); }
+    .docs-date-pill {
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 0.69rem !important;
+      font-weight: 700 !important;
+      padding: 3px 7px !important;
+      border-radius: 6px !important;
+      min-width: 66px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .docs-date-pill.pill-new {
+      background: rgba(16, 185, 129, 0.14) !important;
+      color: #10B981 !important;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+    .docs-date-pill.pill-ai {
+      background: rgba(139, 92, 246, 0.14) !important;
+      color: #A78BFA !important;
+      border: 1px solid rgba(139, 92, 246, 0.32);
+    }
+    .docs-panel-more {
+      border-radius: 9px !important;
+      padding: 0 14px !important;
+      font-size: 0.83rem !important;
+      border: 1px solid rgba(56, 189, 248, 0.32) !important;
+      background: rgba(56, 189, 248, 0.08) !important;
+    }
+    .docs-panel-more:hover {
+      background: rgba(56, 189, 248, 0.16) !important;
+      border-color: rgba(56, 189, 248, 0.55) !important;
     }
     .role-start-grid a {
       transition: transform 180ms var(--ease-pro), border-color 180ms var(--ease-pro), box-shadow 180ms var(--ease-pro);
     }
     .role-start-grid a:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 24px -12px rgba(2, 18, 46, 0.18);
+      box-shadow: 0 10px 24px -12px rgba(2, 18, 46, 0.25);
+    }
+    @media (max-width: 960px) {
+      .hero-live-card { max-width: 100%; }
     }
     @media (max-width: 720px) {
-      .portal-topbar-inner {
-        padding: 8px 14px !important;
-        gap: 8px !important;
-      }
+      .portal-topbar-inner { padding: 8px 14px !important; gap: 8px !important; }
       .portal-brand-pill { display: none !important; }
       .portal-topbar-search { order: 2; flex: 1 1 100% !important; min-width: 0 !important; }
       .portal-topbar-search .portal-search-input { padding: 8px 12px !important; font-size: 0.88rem !important; }
       .portal-nav {
-        order: 3;
-        width: 100%;
-        flex-wrap: nowrap !important;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        gap: 6px !important;
-        padding-bottom: 2px;
+        order: 3; width: 100%; flex-wrap: nowrap !important;
+        overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+        gap: 6px !important; padding-bottom: 2px;
       }
       .portal-nav::-webkit-scrollbar { display: none; }
       .portal-nav a, .portal-nav button { white-space: nowrap; flex-shrink: 0; font-size: 0.82rem !important; padding: 6px 10px !important; }
-      .docs-hero-band { padding-top: 22px !important; padding-bottom: 40px !important; }
-      #portal-hero-h1 { font-size: 1.78rem !important; line-height: 1.14 !important; }
-      .portal-hero-sub { font-size: 0.92rem !important; margin-bottom: 14px !important; }
-      .trust-strip { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px 10px !important; padding: 10px 12px !important; font-size: 0.78rem !important; }
-      .docs-hero-actions { gap: 8px !important; margin-top: 14px !important; }
-      .docs-hero-actions a { padding: 10px 14px !important; font-size: 0.88rem !important; }
+      .docs-hero-band { padding-top: 22px !important; padding-bottom: 42px !important; }
+      #portal-hero-h1 { font-size: 1.78rem !important; line-height: 1.12 !important; }
+      .portal-hero-sub { font-size: 0.92rem !important; margin-bottom: 12px !important; }
+      .hero-meta-inline { font-size: 0.78rem; gap: 6px 12px; margin-bottom: 16px; }
+      .docs-hero-actions { gap: 8px !important; }
+      .docs-hero-actions a { padding: 10px 14px !important; font-size: 0.86rem !important; }
+      .hero-live-card { display: none; }
     }
   </style>
 </head>
@@ -119,7 +343,7 @@
     </a>
     <div class="portal-topbar-search">
       <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
-      <input id="portal-global-search" class="portal-search-input" type="search" data-root="index.html" placeholder="Search 45 guides (IDP, dw CLI, Bitbucket, Splunk...)">
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="index.html" placeholder="Search 45 guides...">
       <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
     </div>
     <nav class="portal-nav" aria-label="Main">
@@ -138,11 +362,10 @@
       <span class="hero-kicker">MuleSoft Engineering Docs &amp; Playbooks · Updated Dec 2026</span>
       <h1 id="portal-hero-h1">45 End-to-End MuleSoft Setup Guides — Built for Production</h1>
       <p class="portal-hero-sub">Zero-to-production <strong>Mule 4.9 LTS &amp; 4.13 Edge</strong> playbooks with Real Anypoint View mockups, copy-paste XML/YAML/Maven configs, and live <code>curl</code> verification. Prepping for interviews? Open our <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">320 MuleSoft Interview Q&amp;As &amp; Mock Labs ↗</a>.</p>
-      <div class="trust-strip" role="note" aria-label="Portal highlights">
-        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Updated Dec 2026</span>
-        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> 45 Hands-On Guides</span>
-        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg> Mule 4.9 LTS &amp; 4.13 Edge</span>
-        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Interactive Flow Labs</span>
+      <div class="hero-meta-inline" role="note" aria-label="Portal highlights">
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg> Mule 4.9 LTS &amp; 4.13 Edge</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Copy-Paste XML, YAML &amp; curl</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Interactive Flow Labs</span>
       </div>
       <div class="docs-hero-actions">
         <a class="docs-cta-primary" href="#trending-track">Explore Latest Dec 2026 Guides →</a>
@@ -150,33 +373,27 @@
       </div>
     </div>
     <div class="docs-hero-visual" aria-hidden="true">
-      <svg viewBox="0 0 440 290" width="440" height="290" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="220" cy="145" r="118" stroke="#00A2DF" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="4 6"/>
-  <circle cx="220" cy="145" r="76" stroke="#00C2A8" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="3 5"/>
-  <path d="M96 86L220 145M344 86L220 145M84 198L220 145M356 202L220 145M220 34V145M220 256V145" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="4 4"/>
-  <rect x="34" y="54" width="124" height="58" rx="10" fill="#0B234A" stroke="#38BDF8" stroke-width="1.4"/>
-  <circle cx="56" cy="83" r="11" fill="#0176D3"/>
-  <path d="M51 83h10M56 78v10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="75" y="72" width="66" height="7" rx="3.5" fill="#E0F2FE"/>
-  <rect x="75" y="86" width="46" height="6" rx="3" fill="#7DD3FC" fill-opacity="0.7"/>
-  <rect x="282" y="54" width="124" height="58" rx="10" fill="#0B234A" stroke="#00C2A8" stroke-width="1.4"/>
-  <circle cx="304" cy="83" r="11" fill="#00C2A8"/>
-  <path d="M299 83l3.5 3.5L309 80" stroke="#001639" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="323" y="72" width="66" height="7" rx="3.5" fill="#CCFBF1"/>
-  <rect x="323" y="86" width="50" height="6" rx="3" fill="#5EEAD4" fill-opacity="0.7"/>
-  <rect x="30" y="172" width="126" height="58" rx="10" fill="#0B234A" stroke="#38BDF8" stroke-width="1.4"/>
-  <rect x="46" y="186" width="38" height="16" rx="4" fill="#166534"/>
-  <text x="53" y="198" fill="#DCFCE7" font-family="monospace" font-size="9" font-weight="700">GET</text>
-  <rect x="90" y="190" width="52" height="7" rx="3.5" fill="#E0F2FE"/>
-  <rect x="46" y="209" width="94" height="6" rx="3" fill="#7DD3FC" fill-opacity="0.65"/>
-  <rect x="284" y="172" width="126" height="58" rx="10" fill="#0B234A" stroke="#FF6A00" stroke-width="1.4"/>
-  <rect x="300" y="186" width="40" height="16" rx="4" fill="#7C2D12"/>
-  <text x="305" y="198" fill="#FFEDD5" font-family="monospace" font-size="9" font-weight="700">MCP</text>
-  <rect x="346" y="190" width="50" height="7" rx="3.5" fill="#FFEDD5"/>
-  <rect x="300" y="209" width="96" height="6" rx="3" fill="#FDBA74" fill-opacity="0.7"/>
-  <circle cx="220" cy="145" r="34" fill="#0176D3" stroke="#7DD3FC" stroke-width="2"/>
-  <path d="M207 156v-22l13 12 13-12v22h-5.5v-10.2l-7.5 7.2-7.5-7.2V156H207z" fill="#FFFFFF"/>
-</svg>
+      <div class="hero-live-card">
+        <div class="hlc-top">
+          <span class="hlc-dots"><i></i><i></i><i></i><span style="margin-left:6px;font-weight:600;">mule-4.13-production.dwl</span></span>
+          <span class="hlc-badge">● 200 OK · dw v2.12.3</span>
+        </div>
+        <pre class="hlc-code"><span class="hlc-c">// Native DataWeave 2.13 JWT + MuleSoft IDP</span>
+<span class="hlc-k">%dw</span> 2.13
+<span class="hlc-k">import</span> * <span class="hlc-k">from</span> dw::util::jwt::RSA
+<span class="hlc-k">output</span> application/json
+---
+{
+  token: <span class="hlc-f">JWT</span>({ alg: <span class="hlc-s">"RS256"</span> }, claims, rsaKey),
+  idpAction: <span class="hlc-s">"invoice-extract-v2"</span>,
+  runtime: <span class="hlc-s">"Mule 4.13.2 Edge · JDK 17"</span>
+}</pre>
+        <div class="hlc-foot">
+          <div class="hlc-stat"><strong>45 Guides</strong><span>Zero-to-Prod</span></div>
+          <div class="hlc-stat"><strong>4.9 &amp; 4.13</strong><span>LTS + Edge</span></div>
+          <div class="hlc-stat"><strong>100% Free</strong><span>No Sign-Up</span></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -187,22 +404,22 @@
       <div class="docs-panel">
         <h2>Latest Dec 2026 Production Setup Guides</h2>
         <ul class="docs-panel-list">
-          <li><span class="docs-date-pill">Dec 2026</span><a href="blog/mulesoft-idp-intelligent-document-processing-setup.html">MuleSoft IDP: Document Actions, REST API &amp; Mule 4 Setup</a></li>
-          <li><span class="docs-date-pill">Dec 2026</span><a href="blog/mulesoft-dataweave-cli-dw-setup-guide.html">DataWeave CLI (dw v2.12.3): Local Testing &amp; CI/CD Pipelines</a></li>
+          <li><span class="docs-date-pill pill-new">Dec 2026</span><a href="blog/mulesoft-idp-intelligent-document-processing-setup.html">MuleSoft IDP: Document Actions, REST API &amp; Mule 4 Setup</a></li>
+          <li><span class="docs-date-pill pill-new">Dec 2026</span><a href="blog/mulesoft-dataweave-cli-dw-setup-guide.html">DataWeave CLI (dw v2.12.3): Local Testing &amp; CI/CD Pipelines</a></li>
           <li><span class="docs-date-pill">Nov 2026</span><a href="blog/how-to-push-mulesoft-code-to-bitbucket.html">Push MuleSoft to Bitbucket: 2026 API Tokens &amp; Ed25519 SSH</a></li>
           <li><span class="docs-date-pill">Nov 2026</span><a href="blog/mulesoft-splunk-integration.html">Connect MuleSoft with Splunk: All 8 Ways, HEC &amp; Log4j2</a></li>
         </ul>
-        <a class="docs-panel-more" href="#trending-track">View all 17 trending guides</a>
+        <a class="docs-panel-more" href="#trending-track">View all 17 trending guides →</a>
       </div>
       <div class="docs-panel">
         <h2>Featured MuleSoft 4 &amp; Agentforce Architecture Tracks</h2>
         <ul class="docs-panel-list">
-          <li><span class="docs-date-pill">Agent AI</span><a href="blog/mulesoft-agent-fabric-end-to-end-guide.html">Agent Fabric: Registry, Broker &amp; Hyperforce mTLS</a></li>
-          <li><span class="docs-date-pill">Protocol</span><a href="blog/mulesoft-mcp-connector-server-client-setup.html">MCP Connector: Streamable HTTP Server &amp; Client</a></li>
+          <li><span class="docs-date-pill pill-ai">Agent AI</span><a href="blog/mulesoft-agent-fabric-end-to-end-guide.html">Agent Fabric: Registry, Broker &amp; Hyperforce mTLS</a></li>
+          <li><span class="docs-date-pill pill-ai">Protocol</span><a href="blog/mulesoft-mcp-connector-server-client-setup.html">MCP Connector: Streamable HTTP Server &amp; Client</a></li>
           <li><span class="docs-date-pill">Data 360</span><a href="blog/salesforce-data-cloud-zero-copy-vs-mulesoft-flow-composer.html">Data Cloud Zero Copy vs MuleSoft for Flow &amp; Composer</a></li>
           <li><span class="docs-date-pill">Urgent</span><a href="cloudhub-1-to-2-migration-guide.html">CloudHub 1.0 → 2.0 Migration (Oct 31 DLB TLS Cutoff)</a></li>
         </ul>
-        <a class="docs-panel-more" href="#flagship-track">Explore AI &amp; Core tracks</a>
+        <a class="docs-panel-more" href="#flagship-track">Explore AI &amp; Core tracks →</a>
       </div>
     </section>
 
