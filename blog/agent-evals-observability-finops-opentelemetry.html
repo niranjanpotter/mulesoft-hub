@@ -35,6 +35,7 @@
 </script>
 <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you test a MuleSoft AI agent in CI/CD when LLM outputs are non-deterministic?", "acceptedAnswer": {"@type": "Answer", "text": "Split testing into two distinct layers. Layer 1 (Every PR, deterministic MUnit 3): Use munit-tools:mock-when to mock the LLM/MCP response and deterministically assert everything your Mule code controls—PII redaction, JSON schema validation, tiered model selection, HTTP 429 fallback, loop termination at maxIterations , and SAP payload mapping. Layer 2 (Nightly & Pre-Release Golden Evals): Replay 50+ real scenarios against staging and evaluate behavioral invariants—exact MCP tool selection, extracted argument faithfulness, and rubric-based Groundedness scored by a pinned judge model at temperature: 0 ."}}, {"@type": "Question", "name": "How do you trace a single user turn end-to-end from Salesforce Agentforce through MuleSoft A2A/MCP flows to an LLM and SAP?", "acceptedAnswer": {"@type": "Answer", "text": "Standardize on W3C Trace Context ( traceparent and baggage ) plus OpenTelemetry. Agentforce or the ingress gateway generates the root trace-id ; Mule 4.9 LTS (with Anypoint Monitoring OpenTelemetry export enabled) extracts traceparent , creates child spans for orchestration, MCP tool calls, and SAP OData requests, and forwards traceparent through Anypoint Flex Gateway to the model proxy. Attaching OpenTelemetry gen_ai.* attributes ( gen_ai.request.model , gen_ai.usage.input_tokens , gen_ai.tool.name ) lets Grafana Tempo, Datadog, or Splunk render one unified latency and token-cost waterfall."}}, {"@type": "Question", "name": "What causes runaway cost loops in autonomous agents, and what three runtime controls stop them in MuleSoft?", "acceptedAnswer": {"@type": "Answer", "text": "Runaway loops typically occur when an MCP tool returns an ambiguous error or partial result and the reasoning model repeatedly retries with variations while appending verbose error payloads to the prompt history—causing quadratic token growth. Stop them with three layered controls: (1) a strict maxIterations counter (typically 3–5 turns) inside the Mule orchestration flow; (2) per-turn and conversation-level token ceilings enforced on Anypoint Flex Gateway; and (3) a persistent Object Store v2 / Flex Gateway Kill Switch triggered automatically when cost-center burn rate crosses an anomaly threshold."}}, {"@type": "Question", "name": "How does Tiered Model Routing reduce enterprise LLM spend without hurting accuracy on complex workflows?", "acceptedAnswer": {"@type": "Answer", "text": "In enterprise workloads, 70–80% of agent turns are structured intent classification, entity extraction, or single-tool status lookups where compact models (such as gpt-4o-mini or claude-3-5-haiku ) match frontier accuracy at roughly 1/15th the token price and half the latency. A Mule DataWeave router inspects intent category, tool count, and context complexity—sending routine lookups to the compact tier and escalating only multi-step policy reasoning or exception reconciliation to frontier models, typically cutting total LLM spend by 60–70%."}}, {"@type": "Question", "name": "Why should raw prompts and completions be excluded from default production OpenTelemetry spans, and how do you still debug hallucinations?", "acceptedAnswer": {"@type": "Answer", "text": "Observability backends (Grafana, Datadog, Splunk) are broadly accessible to engineering teams; exporting raw prompts into span attributes risks leaking customer PII, financial figures, or regulated health data across monitoring indexes. Instead, always export safe structural telemetry ( gen_ai.request.model , token counts, tool names, latency, cache status, guardrail rule IDs) on 100% of spans, and enable encrypted, PII-masked payload capture selectively in a restricted audit vault only for sampled error traces or offline evaluation replays."}}]}</script>
 </head>
 <body>
 <div class="read-progress-bar" aria-hidden="true"></div>
@@ -96,6 +97,11 @@
   <button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> <span class="btn-txt">Save Guide</span></button>
 </div>
 <!-- PORTAL:END:SHARE -->
+          <div class="quick-answer-box" role="note" aria-label="Quick answer">
+            <span class="quick-answer-head">⚡ Quick Answer</span>
+            <p>Classic assertions and HTTP status metrics fail on AI agents: Non-deterministic phrasing breaks exact assertEquals checks, while an HTTP 200 OK in APM masks hallucinated SAP order IDs, wrong MCP tool calls, and 9-step reasoning loops burning $2.10 per request.</p>
+          </div>
+
 <h2 id="tldr">TL;DR</h2>
           <ul>
             <li><strong>Classic assertions and HTTP status metrics fail on AI agents:</strong> Non-deterministic phrasing breaks exact <code>assertEquals</code> checks, while an HTTP <code>200 OK</code> in APM masks hallucinated SAP order IDs, wrong MCP tool calls, and 9-step reasoning loops burning $2.10 per request.</li>
@@ -148,7 +154,7 @@ Kill Switch E2E Probe   : PASS (&lt; 450 ms quarantine)</div>
 </figure>
 <!-- PORTAL:END:ANYPOINT_VIEW -->
 
-          <h2 id="what-and-why">What it is and why it matters</h2>
+          <h2 id="what-and-why">What Is It and Why Does It Matter in Production?</h2>
           <p>Building a MuleSoft AI agent or MCP tool server that works in a 5-minute demo takes an afternoon. Keeping that same agent accurate, observable, and financially predictable across 200,000 daily enterprise transactions is where most AI initiatives stall before production sign-off.</p>
 
           <h3>Why non-deterministic AI flows break classic testing and APM</h3>
@@ -875,7 +881,7 @@ X-RateLimit-Remaining-Tokens: 0
             <li>Automated 80% (degrade to mini model) and 100% (trip kill switch) daily wallet alerts wired to FinOps and SRE channels.</li>
           </ul>
 
-          <h2 id="interview">Interview questions</h2>
+          <h2 id="interview">What MuleSoft Interview Questions Should You Prepare?</h2>
           <details class="qa">
             <summary>1. How do you test a MuleSoft AI agent in CI/CD when LLM outputs are non-deterministic?</summary>
             <div>

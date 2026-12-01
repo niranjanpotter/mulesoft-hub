@@ -35,6 +35,7 @@
 </script>
 <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does MuleSoft recommend Streamable HTTP over the older HTTP+SSE MCP transport for CloudHub 2.0 and Runtime Fabric?", "acceptedAnswer": {"@type": "Answer", "text": "Legacy HTTP+SSE required opening a persistent GET /sse connection on one Mule replica and sending subsequent POST /message calls to that exact same replica's in-memory session state—which breaks across stateless L7 load balancers without sticky session pinning and gets dropped by enterprise firewalls. Streamable HTTP unifies request/response and optional streaming onto a single /mcp endpoint with explicit Mcp-Session-Id headers, enabling clean horizontal scaling and standard API gateway policy enforcement."}}, {"@type": "Question", "name": "How should error handling inside an <mcp:tool-listener> flow differ from a traditional REST System API?", "acceptedAnswer": {"@type": "Answer", "text": "In a REST API, returning HTTP 422 or HTTP 504 expects deterministic code to parse status codes. In MCP, unhandled transport 500s often crash or blind the agent run. Instead, let protocol/schema violations propagate as JSON-RPC MCP:INVALID_ARGUMENTS ( -32602 ), while catching recoverable business rule rejections or upstream timeouts in on-error-continue and returning a structured payload with isError: true , retryable boolean, and plain-language guidanceForAgent so the LLM can self-correct or escalate gracefully."}}, {"@type": "Question", "name": "Why shouldn't you auto-expose every System API endpoint 1:1 as an MCP tool?", "acceptedAnswer": {"@type": "Answer", "text": "LLMs degrade rapidly in tool-selection accuracy once exposed to 30+ fine-grained CRUD endpoints with overlapping names and complex join requirements, while each extra chained tool call adds 1–3 seconds of LLM reasoning latency and thousands of tokens. Best practice in Mule 4 is designing coarse-grained, task-oriented MCP tools (like Process APIs) that orchestrate multiple System API calls and DataWeave joins internally in milliseconds."}}, {"@type": "Question", "name": "How do you protect state-mutating MCP tools (like create-return-rma ) from duplicate execution and over-privileged actions?", "acceptedAnswer": {"@type": "Answer", "text": "Combine four controls: (1) require a caller-generated idempotencyKey in the JSON Schema backed by Object Store v2 deduplication, (2) enforce deterministic Mule <choice> guardrails (e.g., rejecting RMAs above $1,500 before calling the ERP), (3) propagate user-scoped OAuth 2.0 JWTs rather than static admin credentials, and (4) require human-in-the-loop confirmation in the upstream Agent Broker for irreversible writes."}}, {"@type": "Question", "name": "When would a Mule 4 application use <mcp:client-config> and <mcp:call-tool> instead of a standard HTTP Request connector?", "acceptedAnswer": {"@type": "Answer", "text": "Use the MCP Client operations whenever Mule orchestrates capabilities exposed by internal or partner MCP servers—such as dynamic tool catalogs discovered at runtime via <mcp:list-tools> , SaaS vendor MCP endpoints, or domain MCP servers cataloged in Agent Fabric. The connector handles JSON-RPC 2.0 session initialization, Mcp-Session-Id lifecycle, protocol version negotiation, and content-block parsing automatically."}}]}</script>
 </head>
 <body>
 <div class="read-progress-bar" aria-hidden="true"></div>
@@ -96,6 +97,11 @@
   <button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> <span class="btn-txt">Save Guide</span></button>
 </div>
 <!-- PORTAL:END:SHARE -->
+          <div class="quick-answer-box" role="note" aria-label="Quick answer">
+            <span class="quick-answer-head">⚡ Quick Answer</span>
+            <p>Official Mule 4 plugin: Add com.mulesoft.connectors:mule-mcp-connector:1.2.0 ( &lt;classifier&gt;mule-plugin&lt;/classifier&gt; ) with namespace xmlns:mcp=&quot;http://www.mulesoft.org/schema/mule/mcp&quot; to turn any Mule 4.9 application into a standards-compliant MCP server or client.</p>
+          </div>
+
 <h2 id="tldr">TL;DR</h2>
           <ul>
             <li><strong>Official Mule 4 plugin:</strong> Add <code>com.mulesoft.connectors:mule-mcp-connector:1.2.0</code> (<code>&lt;classifier&gt;mule-plugin&lt;/classifier&gt;</code>) with namespace <code>xmlns:mcp="http://www.mulesoft.org/schema/mule/mcp"</code> to turn any Mule 4.9 application into a standards-compliant MCP server or client.</li>
@@ -148,7 +154,7 @@
 </figure>
 <!-- PORTAL:END:ANYPOINT_VIEW -->
 
-          <h2 id="what-and-why">What it is and why it matters</h2>
+          <h2 id="what-and-why">What Is It and Why Does It Matter in Production?</h2>
           <p>Before the <strong>Model Context Protocol (MCP)</strong>, exposing an enterprise ERP or Order Management workflow to Claude, Cursor, Salesforce Agentforce, or custom LangGraph agents meant maintaining N×M bespoke tool wrappers, OpenAPI function-calling shims, and custom authentication glue. Worse, exposing raw System API OpenAPI specs directly to an LLM floods the model context window with dozens of low-level query parameters, internal status codes, and brittle pagination tokens.</p>
           <p>The <strong>MuleSoft MCP Connector</strong> (<code>mule-mcp-connector</code>) embeds JSON-RPC 2.0 MCP protocol framing, capability negotiation (<code>initialize</code>), tool discovery (<code>tools/list</code>), JSON Schema input validation, and structured tool execution (<code>tools/call</code>) directly into the Mule 4 reactive engine. Instead of writing throwaway Python sidecars that bypass your enterprise integration layer, you build coarse-grained, business-intent tools right inside Mule 4—reusing DataWeave 2.0 transformations, NetSuite/SAP/Salesforce connectors, connection pooling, MUnit tests, and Flex Gateway policies.</p>
 
@@ -953,7 +959,7 @@ curl -sS -X POST "http://localhost:8081/mcp" \
             <li>MCP Server registered in Anypoint Exchange Agent Registry with owner team and SLA metadata.</li>
           </ul>
 
-          <h2 id="interview">Interview questions</h2>
+          <h2 id="interview">What MuleSoft Interview Questions Should You Prepare?</h2>
           <details class="qa">
             <summary>1. Why does MuleSoft recommend Streamable HTTP over the older HTTP+SSE MCP transport for CloudHub 2.0 and Runtime Fabric?</summary>
             <div>

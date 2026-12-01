@@ -35,6 +35,7 @@
 </script>
 <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does request-per-minute (RPM) rate limiting fail for LLM APIs, and how does Flex Gateway track tokens on SSE streams?", "acceptedAnswer": {"@type": "Answer", "text": "An HTTP request to an LLM has non-uniform cost—one request can use 50 tokens while another uses 128k prompt tokens plus tens of thousands of reasoning and completion tokens (up to a 45,000x cost delta). Furthermore, pre-flight token estimation alone cannot know how many output or reasoning tokens the model will generate. Anypoint Flex Gateway solves this with a two-phase token limiter: pre-flight, it checks that the tenant's sliding window still has positive token budget (rejecting immediately with 429 if exhausted); on egress, if \"stream\": true is set, it injects \"stream_options\": {\"include_usage\": true} , streams SSE chunks without buffering the whole response, parses the terminal usage frame ( prompt_tokens + completion_tokens + reasoning_tokens ), and atomically decrements the shared Redis counter."}}, {"@type": "Question", "name": "Walk through the exact order of AI policies on Flex Gateway and what breaks if Semantic Cache runs before PII Masking or Prompt Guardrails.", "acceptedAnswer": {"@type": "Answer", "text": "The mandatory order is 1. Auth/JWT → 2. PII Masking → 3. Prompt Guardrails → 4. Semantic Cache → 5. Token Rate Limit & Key Injection . If Semantic Cache runs before PII Masking, raw SSNs, emails, and credit cards are sent to the embedding model API and stored inside vector cache entries—creating a severe compliance violation and risking cross-request PII leakage. If Semantic Cache runs before Prompt Guardrails, an attacker's jailbreak prompt generates embeddings (costing money) and could match or poison near-neighbor cache entries."}}, {"@type": "Question", "name": "When would you combine Flex Gateway's built-in Regex Prompt Guard with Amazon Bedrock Guardrails, Azure Content Safety, or Google Cloud Model Armor?", "acceptedAnswer": {"@type": "Answer", "text": "Defense-in-depth balances latency and semantic accuracy. Built-in Regex Prompt Guard executes in-process inside Envoy in <1ms at zero per-call cost, catching deterministic patterns (leaked internal secret prefixes, explicit jailbreak templates, base64 command wrappers). However, regexes cannot detect paraphrased social engineering or indirect prompt injections embedded inside retrieved RAG documents. Pairing Regex Guard (order 30) with an external ML classifier like Azure Prompt Shields, Bedrock Guardrails, or Google Cloud Model Armor (order 35) stops obvious attacks for free at the edge while applying deep semantic inspection only to traffic that passes Stage 3A."}}, {"@type": "Question", "name": "How do you prevent cross-tenant data leakage when enabling Semantic Caching on an Enterprise Model Proxy?", "acceptedAnswer": {"@type": "Answer", "text": "Vector cosine similarity only measures whether two questions mean the same thing—not whether two callers are authorized to see the same answer. To prevent leakage: (1) construct a composite TAG filter key containing tenant_id , RBAC scope/role, model , and a hash of the system prompt; (2) restrict caching to deterministic/low-temperature calls ( temperature <= 0.2 ); and (3) bypass semantic caching completely (via X-Bypass-Semantic-Cache: true or tool-message detection) whenever the conversation includes user-specific database records or MCP tool outputs."}}, {"@type": "Question", "name": "When should an enterprise choose Flex Gateway Connected Mode versus Local Mode for its AI Model Proxy?", "acceptedAnswer": {"@type": "Answer", "text": "Use Local Mode on developer laptops and ephemeral CI pipelines where declarative YAML files in Git provide sub-2-second hot reloads without needing Anypoint Platform control-plane registration. Use Connected Mode (via Kubernetes CRDs or Runtime Manager) in staging and production so central security teams gain unified Anypoint API Manager governance, SLA tier visibility, automated policy version rollouts, and centralized Anypoint Monitoring / OpenTelemetry metrics—while Envoy still enforces all traffic on the local data plane with zero runtime dependency on control-plane uptime."}}]}</script>
 </head>
 <body>
 <div class="read-progress-bar" aria-hidden="true"></div>
@@ -96,6 +97,11 @@
   <button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> <span class="btn-txt">Save Guide</span></button>
 </div>
 <!-- PORTAL:END:SHARE -->
+          <div class="quick-answer-box" role="note" aria-label="Quick answer">
+            <span class="quick-answer-head">⚡ Quick Answer</span>
+            <p>Classic HTTP API gateways are blind to LLM economics and threat vectors: A single POST /v1/chat/completions call can cost $0.0001 or $4.50+ depending on prompt, reasoning, and completion tokens; SSE streaming bypasses naive response buffers; and prompt injection lives inside natural language rather than SQL or XSS syntax.</p>
+          </div>
+
 <h2 id="tldr">TL;DR</h2>
           <ul>
             <li><strong>Classic HTTP API gateways are blind to LLM economics and threat vectors:</strong> A single <code>POST /v1/chat/completions</code> call can cost $0.0001 or $4.50+ depending on prompt, reasoning, and completion tokens; SSE streaming bypasses naive response buffers; and prompt injection lives inside natural language rather than SQL or XSS syntax.</li>
@@ -154,7 +160,7 @@ SSE Streaming Token Counting: ENABLED (request+completion+reasoning)</div>
 </figure>
 <!-- PORTAL:END:ANYPOINT_VIEW -->
 
-          <h2 id="what-and-why">What it is and why it matters</h2>
+          <h2 id="what-and-why">What Is It and Why Does It Matter in Production?</h2>
           <p>When enterprise teams move from isolated AI prototypes to dozens of MuleSoft integrations, Agentforce skills, and internal copilots calling frontier LLMs, letting microservices call <code>api.openai.com</code> or AWS Bedrock directly creates an immediate governance crisis. Static provider keys sprawl across repositories, one runaway agent loop exhausts the shared organization tier limit in minutes, and unredacted customer SSNs or PCI card numbers silently leave the enterprise boundary inside prompt context windows.</p>
 
           <h3>Why traditional HTTP API gateways fail in front of LLMs</h3>
@@ -897,7 +903,7 @@ helm upgrade --install enterprise-ai-proxy flex-gateway/flex-gateway \
             <li>Token consumption metrics exported by tenant and model tier to Anypoint Monitoring / OpenTelemetry for FinOps chargeback.</li>
           </ul>
 
-          <h2 id="interview">Interview questions</h2>
+          <h2 id="interview">What MuleSoft Interview Questions Should You Prepare?</h2>
           <details class="qa">
             <summary>1. Why does request-per-minute (RPM) rate limiting fail for LLM APIs, and how does Flex Gateway track tokens on SSE streams?</summary>
             <div>

@@ -35,6 +35,7 @@
 </script>
 <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you explain the difference between MCP and A2A to a CIO or Enterprise Architecture board?", "acceptedAnswer": {"@type": "Answer", "text": "MCP (Model Context Protocol) is how a single agent uses tools and data —like giving a mechanic a wrench and a diagnostic scanner with exact button inputs. A2A (Agent-to-Agent Protocol) is how independent specialist agents collaborate as peers —like a service advisor handing a complex transmission rebuild ticket to a master transmission specialist. With A2A, the coordinator states the goal and context without needing visibility into the specialist's private prompts, reasoning model, or internal MCP tools—enabling clean interoperability across Salesforce Agentforce, AWS Bedrock, Vertex AI, and MuleSoft."}}, {"@type": "Question", "name": "Why does referencing agent-card.json without ${app.home} work locally in Anypoint Studio/ACB on Windows or macOS but fail in CloudHub 2.0?", "acceptedAnswer": {"@type": "Answer", "text": "On a developer laptop, relative paths sometimes resolve accidentally against the IDE's working directory, and absolute paths like C:\\workspace\\... exist on the local disk. Inside CloudHub 2.0 or Runtime Fabric Kubernetes containers, the JVM working directory is not your project root—Mule unpacks your packaged JAR under /opt/mule/apps/<app-name>/ , where src/main/resources/ files sit at the root of ${app.home} . Using file=\"${app.home}/agent-card.json\" guarantees portable resolution across local Studio, CI MUnit runs, RTF, and CloudHub 2.0."}}, {"@type": "Question", "name": "Walk through how A2A handles a multi-turn human-in-the-loop clarification mid-delegation.", "acceptedAnswer": {"@type": "Answer", "text": "When Coordinator Agent A sends tasks/send ( id: \"task-9041\" , sessionId: \"sess-77\" ) to Specialist Agent B, and Agent B discovers a required business input is missing (such as a photo receipt ID or user approval for a restocking fee), Agent B persists its partial context and responds with status.state = \"input-required\" plus a prompt message. Coordinator A surfaces that question to the human user, collects the answer, and invokes tasks/send again with the exact same taskId . Agent B loads prior state from Object Store, completes execution, and transitions the task to completed with final artifacts ."}}, {"@type": "Question", "name": "How do you prevent infinite delegation loops and runaway LLM costs in a decentralized multi-agent mesh?", "acceptedAnswer": {"@type": "Answer", "text": "Combine four controls at the MuleSoft orchestration and Flex Gateway layers: (1) inject and increment an immutable X-A2A-Hop-Count header on every outbound delegation, rejecting requests exceeding a strict ceiling (typically 3–4 hops); (2) track visited agent IDs in a call-chain list to immediately block cyclic graphs ( A → B → A ); (3) propagate a decreasing deadline budget header so downstream agents abort before upstream timeouts; and (4) apply per-client SLA rate and token/request quotas in API Manager."}}, {"@type": "Question", "name": "When designing an A2A Specialist response, when should data go into status.message versus artifacts ?", "acceptedAnswer": {"@type": "Answer", "text": "Use status.message for conversational status updates, progress notes, error explanations, and input-required clarifying questions intended to guide dialogue. Place the durable, verifiable outputs of the task—such as an approved credit-memo JSON record, a generated PDF claim summary, or a risk-score vector—inside artifacts with typed data or file parts. Separating conversational wrapper text from structured artifacts lets upstream Mule flows and deterministic systems consume the output reliably without brittle regex parsing."}}]}</script>
 </head>
 <body>
 <div class="read-progress-bar" aria-hidden="true"></div>
@@ -96,6 +97,11 @@
   <button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> <span class="btn-txt">Save Guide</span></button>
 </div>
 <!-- PORTAL:END:SHARE -->
+          <div class="quick-answer-box" role="note" aria-label="Quick answer">
+            <span class="quick-answer-head">⚡ Quick Answer</span>
+            <p>MCP is vertical; A2A is horizontal: Model Context Protocol (MCP) connects an agent vertically to deterministic tools and data; Agent-to-Agent (A2A) connects autonomous, opaque peer agents horizontally so a coordinator can delegate open-ended goals without seeing a specialist&#x27;s private prompts, memory, or internal tools.</p>
+          </div>
+
 <h2 id="tldr">TL;DR</h2>
           <ul>
             <li><strong>MCP is vertical; A2A is horizontal:</strong> Model Context Protocol (MCP) connects an agent vertically to deterministic tools and data; <strong>Agent-to-Agent (A2A)</strong> connects autonomous, opaque peer agents horizontally so a coordinator can delegate open-ended goals without seeing a specialist's private prompts, memory, or internal tools.</li>
@@ -149,7 +155,7 @@ task_94102 (turn 2): input-required -&gt; working -&gt; completed
 </figure>
 <!-- PORTAL:END:ANYPOINT_VIEW -->
 
-          <h2 id="what-and-why">What it is and why it matters</h2>
+          <h2 id="what-and-why">What Is It and Why Does It Matter in Production?</h2>
           <p>No single enterprise runs on one AI vendor. Your CRM customer-service copilot lives in <strong>Salesforce Agentforce</strong>, your fraud-detection reasoning agent runs on <strong>AWS Bedrock</strong>, your supply-chain carrier optimizer runs on <strong>Google Vertex AI</strong>, and your back-office ERP dispute specialist runs in <strong>MuleSoft</strong> or Python <strong>LangGraph</strong>. Without an open wire protocol, connecting two agents forces engineers to write brittle custom REST wrappers that flatten multi-turn conversations, lose streaming progress, and leak internal prompt structures.</p>
           <p>The <strong>Agent-to-Agent (A2A) Protocol</strong> establishes an open HTTP + JSON-RPC 2.0 + Server-Sent Events (SSE) standard for opaque peer collaboration. Every compliant agent publishes a machine-readable discovery manifest at <code>GET /.well-known/agent.json</code> (its <strong>Agent Card</strong>) advertising its skills, input/output modalities, streaming support, and OAuth schemes—while keeping its internal chain-of-thought, RAG vector stores, and downstream MCP tools completely encapsulated.</p>
 
@@ -963,7 +969,7 @@ curl -sS -X POST "https://dispute-agent.acme-corp.com/" \
             <li>All internal and external A2A Agent Cards registered and versioned in Anypoint Exchange for cross-team discovery and governance.</li>
           </ul>
 
-          <h2 id="interview">Interview questions</h2>
+          <h2 id="interview">What MuleSoft Interview Questions Should You Prepare?</h2>
           <details class="qa">
             <summary>1. How do you explain the difference between MCP and A2A to a CIO or Enterprise Architecture board?</summary>
             <div>

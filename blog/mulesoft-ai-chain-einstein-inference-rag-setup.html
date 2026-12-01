@@ -35,6 +35,7 @@
 </script>
 <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When should an architect pick the MuleSoft Inference Connector over the MuleSoft AI Chain Connector or Einstein AI Connector?", "acceptedAnswer": {"@type": "Answer", "text": "Choose the MuleSoft Inference Connector when your Mule application only needs stateless LLM text generation, multimodal vision inspection, or native tool-calling against OpenAI-compatible APIs (Groq, Anthropic, Azure OpenAI, Ollama, vLLM) and you want a lightweight JAR without bundling document parsers or vector database SDKs. Choose the MuleSoft AI Chain Connector when you need document splitting, embeddings, conversational memory, and vector store integration ( pgvector , Pinecone, Milvus). Choose the Einstein AI Connector whenever compliance mandates routing prompts through the Salesforce Einstein Trust Layer for PII masking, toxicity scoring, and zero vendor data retention."}}, {"@type": "Question", "name": "What happens inside the Salesforce Einstein Trust Layer when Mule 4 invokes ms-einstein-ai:chat-answer-prompt ?", "acceptedAnswer": {"@type": "Answer", "text": "Before the prompt leaves Salesforce infrastructure, the Einstein Trust Layer scans the payload using pattern-based and ML entity recognizers to mask sensitive PII/PCI data (emails, SSNs, phone numbers, credit cards) with deterministic tokens (such as <PERSON_0> ), checks for prompt-injection signatures, and sends the masked prompt over an encrypted TLS tunnel to the foundation model under a strict Zero Data Retention contract (the LLM vendor never logs or trains on the payload). On return, the Trust Layer scores the output for toxicity/bias, demasks authorized placeholders, writes an immutable audit record to Data Cloud, and returns the response to Mule 4."}}, {"@type": "Question", "name": "Why does chunk overlap ( maxOverlapSizeInChars ) matter in RAG ingestion, and what happens if chunks are too small or too large?", "acceptedAnswer": {"@type": "Answer", "text": "Hard character splits without overlap routinely sever sentences mid-clause — separating a subject (\"For Tier-1 Private Spaces...\") in chunk N from its metric (\"...the RTO is 15 minutes\") in chunk N+1, causing neither vector to score high during cosine retrieval. Setting a 10–15% overlap (for example, 150 chars on 1000 -char segments) preserves cross-boundary context. Chunks that are too small (< 200 chars) lack semantic context and produce noisy embeddings, whereas chunks that are too large (> 4000 chars) dilute embedding specificity toward document averages and waste prompt tokens."}}, {"@type": "Question", "name": "How do you enforce multi-tenant or role-based access control (RBAC) in a MuleSoft pgvector RAG architecture?", "acceptedAnswer": {"@type": "Answer", "text": "Never enforce document access control after retrieval inside the LLM prompt (\"please don't tell non-HR users about salary chunks\"), because prompt injection easily bypasses instruction-only filters. Instead, stamp authoritative ACL attributes ( tenantId , department , classification ) into each chunk's PostgreSQL JSONB metadata column at ingestion time, extract the caller's verified roles from their API Manager validated JWT at query time, and pass those roles into ms-aichain:metadata-filter so unauthorized vectors are excluded inside the SQL query plan before reaching the LLM."}}, {"@type": "Question", "name": "Why is separating RAG ingestion and RAG query workloads recommended at enterprise scale on CloudHub 2.0?", "acceptedAnswer": {"@type": "Answer", "text": "Ingestion is throughput-oriented, bursty, and memory-intensive (parsing 50 MB PDFs, running hundreds of batch embedding calls), whereas /rag/ask is latency-sensitive and CPU-light (one query embedding + one indexed pgvector read + one network I/O wait on LLM generation). Deploying them as separate Mule apps lets you trigger ingestion asynchronously from S3/SharePoint events via Anypoint MQ with controlled concurrency and independent heap sizing while keeping query workers responsive with predictable p95 latency."}}]}</script>
 </head>
 <body>
 <div class="read-progress-bar" aria-hidden="true"></div>
@@ -96,6 +97,11 @@
   <button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> <span class="btn-txt">Save Guide</span></button>
 </div>
 <!-- PORTAL:END:SHARE -->
+          <div class="quick-answer-box" role="note" aria-label="Quick answer">
+            <span class="quick-answer-head">⚡ Quick Answer</span>
+            <p>Three purpose-built connectors in the MAC ecosystem ( mac-project.ai ): Use MuleSoft AI Chain Connector for document chunking, embeddings, and vector stores; Einstein AI Connector for regulated prompts routed through the Salesforce Einstein Trust Layer; and MuleSoft Inference Connector for slim, multi-provider chat, vision, and tool-calling (including Ollama/vLLM).</p>
+          </div>
+
 <h2 id="tldr">TL;DR</h2>
           <ul>
             <li><strong>Three purpose-built connectors in the MAC ecosystem (<code>mac-project.ai</code>):</strong> Use <strong>MuleSoft AI Chain Connector</strong> for document chunking, embeddings, and vector stores; <strong>Einstein AI Connector</strong> for regulated prompts routed through the Salesforce Einstein Trust Layer; and <strong>MuleSoft Inference Connector</strong> for slim, multi-provider chat, vision, and tool-calling (including Ollama/vLLM).</li>
@@ -149,7 +155,7 @@ Output: Cited answer + source docIds + tokenUsage</div>
 </figure>
 <!-- PORTAL:END:ANYPOINT_VIEW -->
 
-          <h2 id="what-and-why">What it is and why it matters</h2>
+          <h2 id="what-and-why">What Is It and Why Does It Matter in Production?</h2>
           <p>Enterprise integration teams building Retrieval-Augmented Generation (RAG) pipelines quickly hit an architectural fork: spin up a separate Python/LangChain stack (duplicating secrets, VPC peering, observability, and enterprise connectors), or execute AI orchestration natively inside <strong>Mule 4</strong> where S3, Salesforce, SAP, Snowflake, and RDBMS connectors already run under Anypoint governance.</p>
           <p>The <strong>MuleSoft AI Chain (MAC) Project (<code>mac-project.ai</code>)</strong> — originated in the MuleSoft ecosystem and supported across Anypoint Exchange — modularizes generative AI capabilities into three specialized Mule 4 plugins rather than forcing every microservice to bundle a monolithic JAR.</p>
 
@@ -870,7 +876,7 @@ var parsedLlm = do {
             <li>Token consumption (<code>promptTokens</code>, <code>completionTokens</code>) and serving engine logged per correlation ID for FinOps governance.</li>
           </ul>
 
-          <h2 id="interview">Interview questions</h2>
+          <h2 id="interview">What MuleSoft Interview Questions Should You Prepare?</h2>
           <details class="qa">
             <summary>1. When should an architect pick the MuleSoft Inference Connector over the MuleSoft AI Chain Connector or Einstein AI Connector?</summary>
             <div>

@@ -35,6 +35,7 @@
 </script>
 <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why shouldn't an enterprise rely solely on an LLM prompt inside LangGraph or Agentforce to enforce financial approval limits?", "acceptedAnswer": {"@type": "Answer", "text": "LLM reasoning is probabilistic and susceptible to indirect prompt injection—for example, malicious text embedded inside a customer dispute comment attempting to override instructions. In MuleSoft Agent Fabric, .agent scripts enforce preconditions ( require order.status ... ) and financial thresholds ( if recommendedCreditUsd > 2500 ) deterministically in the Mule runtime outside the LLM's control, guaranteeing compliance regardless of model output."}}, {"@type": "Question", "name": "How do MCP Bridge and A2A Bridge differ in MuleSoft Agent Fabric, and when do you use each?", "acceptedAnswer": {"@type": "Answer", "text": "MCP Bridge governs agent-to-tool interactions: it wraps deterministic APIs (OpenAPI/REST, SOAP, database/ERP System APIs) as stateless or session-scoped tools with strict JSON Schema inputs. A2A Bridge governs agent-to-agent collaboration: it connects autonomous peers (such as AWS Bedrock Agents and Salesforce Agentforce) that advertise skills via Agent Cards, maintain multi-turn task lifecycles ( SUBMITTED , WORKING , INPUT_REQUIRED , COMPLETED ), and negotiate modalities asynchronously."}}, {"@type": "Question", "name": "How do Automated Agent Scanners prevent \"shadow AI\" without blocking developer velocity?", "acceptedAnswer": {"@type": "Answer", "text": "Scanners continuously inspect cloud control planes (AWS Bedrock APIs, Vertex AI Reasoning Engines, Salesforce org metadata) using read-only roles and compare live deployments against Anypoint Exchange's Agent Registry. Unregistered agents are automatically cataloged in a Quarantined state—giving architects immediate visibility—while Flex Gateway policies only allow production Agent Brokers to route traffic to assets promoted to trustTier: verified ."}}, {"@type": "Question", "name": "How do you prevent confused-deputy privilege escalation when an Agent Broker calls downstream MCP servers and A2A agents?", "acceptedAnswer": {"@type": "Answer", "text": "Never configure the Agent Broker with a static service-account token that has broad ERP/CRM write privileges. Instead, validate the end-user JWT at Flex Gateway and perform OAuth 2.0 On-Behalf-Of (RFC 8693) token exchange on every MCP and A2A hop, preserving the caller's principal ( sub ), tenant ID, and narrowed scopes while stripping unneeded permissions."}}, {"@type": "Question", "name": "Walk through how Model Wallet and the Agent Kill Switch protect an enterprise during a runaway multi-agent incident.", "acceptedAnswer": {"@type": "Answer", "text": "First, hop-count and cycle-detection headers on the A2A Bridge cap call depth so two misconfigured agents cannot ping-pong indefinitely. Second, Flex Gateway meters prompt and completion tokens in real time against the agent's assigned Model Wallet , returning HTTP 429 if per-request or daily USD thresholds are breached. Third, if Agent Evals detect hallucination drift or SecOps spots anomalous mutations, tripping the Agent Kill Switch pushes a real-time policy state to Flex Gateway replicas, returning HTTP 503 in under a second without waiting for container redeployment."}}]}</script>
 </head>
 <body>
 <div class="read-progress-bar" aria-hidden="true"></div>
@@ -96,6 +97,11 @@
   <button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> <span class="btn-txt">Save Guide</span></button>
 </div>
 <!-- PORTAL:END:SHARE -->
+          <div class="quick-answer-box" role="note" aria-label="Quick answer">
+            <span class="quick-answer-head">⚡ Quick Answer</span>
+            <p>Cross-cloud AI control plane: MuleSoft Agent Fabric governs heterogeneous agents across Salesforce Agentforce, AWS Bedrock Agents, Google Vertex AI Agent Builder, Microsoft Copilot Studio, and custom Model Context Protocol (MCP) or Agent-to-Agent (A2A) runtimes.</p>
+          </div>
+
 <h2 id="tldr">TL;DR</h2>
           <ul>
             <li><strong>Cross-cloud AI control plane:</strong> MuleSoft Agent Fabric governs heterogeneous agents across Salesforce Agentforce, AWS Bedrock Agents, Google Vertex AI Agent Builder, Microsoft Copilot Studio, and custom Model Context Protocol (MCP) or Agent-to-Agent (A2A) runtimes.</li>
@@ -157,7 +163,7 @@ scanner: aws-bedrock-us-east-1 -&gt; 0 unapproved</div>
 </figure>
 <!-- PORTAL:END:ANYPOINT_VIEW -->
 
-          <h2 id="what-and-why">What it is and why it matters</h2>
+          <h2 id="what-and-why">What Is It and Why Does It Matter in Production?</h2>
           <p>In 2016, enterprise architects fought <em>API sprawl</em>—dozens of undocumented point-to-point microservices bypassing central gateways. In 2026, enterprises face a far riskier variant: <strong>agent sprawl</strong>. Customer support runs Salesforce Agentforce, supply chain runs AWS Bedrock Agents over ERP warehouses, data science deploys Vertex AI reasoning agents, and workplace productivity relies on Microsoft Copilot Studio. Without a unifying fabric, agents call raw APIs with over-privileged static keys, leak PII into external LLM context windows, trigger infinite agent-to-agent retry loops, and rack up five-figure token bills overnight.</p>
           <p><strong>MuleSoft Agent Fabric</strong> extends Anypoint Platform from API-led connectivity into agent-led orchestration. Rather than forcing every department onto a single agent framework, Agent Fabric sits between callers, orchestrator agents, specialist subagents, tools, and foundation models.</p>
 
@@ -904,7 +910,7 @@ spec:
             <li>Agent Kill Switch runbook tested in staging with verified sub-second <code>HTTP 503</code> containment.</li>
           </ul>
 
-          <h2 id="interview">Interview questions</h2>
+          <h2 id="interview">What MuleSoft Interview Questions Should You Prepare?</h2>
           <details class="qa">
             <summary>1. Why shouldn't an enterprise rely solely on an LLM prompt inside LangGraph or Agentforce to enforce financial approval limits?</summary>
             <div>
