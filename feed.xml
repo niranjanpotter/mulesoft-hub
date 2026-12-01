@@ -4,133 +4,168 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>38 free end-to-end MuleSoft setup guides covering Mule 4.13, DW 2.13 JWT, TLS 502, Maven 4.10.4, Vibes, ACB, Omni Gateway 1.15, RTF 3.x, Agent Fabric &amp; MCP.</description>
+    <description>43 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 26 Nov 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 30 Nov 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>How to Push MuleSoft Code to Bitbucket: Anypoint Studio, Git Bash &amp; 2026 API Tokens</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket.html</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket.html</guid>
+      <pubDate>Mon, 30 Nov 2026 16:00:00 +0000</pubDate>
+      <description>Full Bitbucket setup &amp; check-in guide: 2026 Scoped API Tokens (replacing retired App Passwords), SSH Ed25519 keys, MuleSoft .gitignore, Studio EGit, ACB, Pipelines &amp; fixes.</description>
+    </item>
+    <item>
+      <title>How to Connect MuleSoft with Splunk for Logs: All 8 Ways, HEC &amp; Log4j2 Setup</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration.html</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration.html</guid>
+      <pubDate>Mon, 30 Nov 2026 16:00:00 +0000</pubDate>
+      <description>Connect CloudHub, RTF, and On-Prem Mule apps to Splunk: Log4j2 HEC, Universal Forwarder, HTTP Request, 16 SPL queries, PII masking, Slack alerts &amp; 15 interview Q&amp;As.</description>
+    </item>
+    <item>
+      <title>MuleSoft vs Azure API Management (APIM): 15 POC Questions &amp; Matrix</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-vs-azure-api-management-poc.html</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-vs-azure-api-management-poc.html</guid>
+      <pubDate>Sat, 28 Nov 2026 16:00:00 +0000</pubDate>
+      <description>Complete MuleSoft vs Azure API Management (APIM) POC checklist: 15 questions to ask, DataWeave vs APIM policies, hybrid runtime, pricing, and architecture trade-offs.</description>
+    </item>
+    <item>
+      <title>MuleSoft for Flow: Integration — What It Does in Salesforce Flow</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide.html</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide.html</guid>
+      <pubDate>Sat, 28 Nov 2026 16:00:00 +0000</pubDate>
+      <description>What does MuleSoft for Flow: Integration let you do in a Salesforce Flow? Connect external systems with third-party connectors, Exchange APIs, and no-code actions.</description>
+    </item>
+    <item>
+      <title>Salesforce Connect (OData, GraphQL, SQL) vs MuleSoft External Systems</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-connect-vs-mulesoft-external-systems.html</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-connect-vs-mulesoft-external-systems.html</guid>
+      <pubDate>Sat, 28 Nov 2026 16:00:00 +0000</pubDate>
+      <description>Compare Salesforce Connect (OData, GraphQL, SQL adapters) vs MuleSoft API-Led integration for accessing external systems, large datasets, and row limits.</description>
+    </item>
     <item>
       <title>Mule 4.13 &amp; DataWeave 2.13: Native JWT &amp; JPMS Fix Guide</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mule-4-13-dataweave-2-13-jwt-jpms-upgrade-guide.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mule-4-13-dataweave-2-13-jwt-jpms-upgrade-guide.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Upgrade to Mule 4.13 Edge &amp; DataWeave 2.13: sign JWTs natively with dw::util::jwt::HMAC/RSA, fix Java 17 JPMS IllegalAccessException &amp; Studio 7.29.</description>
     </item>
     <item>
       <title>Fix CloudHub DLB 502 TLS Errors &amp; Maven 3.10.0 Builds</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/cloudhub-dlb-tls-502-maven-4-10-4-cicd-fixes.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/cloudhub-dlb-tls-502-maven-4-10-4-cicd-fixes.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Resolve 502 upstream errors after the Oct 31 CloudHub 1.0 DLB TLS cutoff, fix Maven 3.10.0 CI/CD builds with mule-maven-plugin 4.10.4 &amp; RTF TLS.</description>
     </item>
     <item>
       <title>MuleSoft Vibes (Agentforce Vibes) in Anypoint Code Builder: Complete Setup, Skills &amp; MCP Dev Workflows</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-vibes-agentforce-acb-dev-agent-setup.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-vibes-agentforce-acb-dev-agent-setup.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Configure MuleSoft Vibes (Agentforce Vibes) inside Anypoint Code Builder (ACB): link your Salesforce Agentforce org, run multi-step integration plans, author reusable skills, and connect MCP context.</description>
     </item>
     <item>
       <title>Anypoint Studio to Anypoint Code Builder (ACB) Migration: .vscode/launch.json, Maven &amp; Debug Playbook</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/anypoint-studio-to-acb-migration-launch-json-guide.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/anypoint-studio-to-acb-migration-launch-json-guide.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Migrate existing Mule 4 projects from Anypoint Studio (Eclipse) to Anypoint Code Builder (VS Code) cleanly: convert Run Config VM args to launch.json, fix Maven pom.xml errors, and debug Java 17 flows.</description>
     </item>
     <item>
       <title>MuleSoft Omni Gateway (Flex Gateway v1.14.5) Deep Dive: Custom Rust PDK (api.consumerUri), Redis Tuning &amp; AI Policies</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-flex-gateway-pdk-redis-guide.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-flex-gateway-pdk-redis-guide.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Configure MuleSoft Omni Gateway (Flex Gateway 1.14.5) in Kubernetes &amp; Docker: tune sharedStorage.redis timeouts, build Custom Rust PDK policies accessing api.consumerUri, and govern REST + MCP + LLM APIs.</description>
     </item>
     <item>
       <title>Anypoint Runtime Fabric (RTF 3.x) on Kubernetes (EKS/AKS): Setup, restartGeneration &amp; Zero-Downtime Upgrades</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/anypoint-runtime-fabric-rtf-3-kubernetes-eks-setup.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/anypoint-runtime-fabric-rtf-3-kubernetes-eks-setup.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Deploy and run Anypoint Runtime Fabric 3.x (v3.0.41102) on EKS or AKS: configure rtfctl, Helm, local registries, K8s 1.30-1.37 alignment, and declarative spec.lifecycle.restartGeneration rolling restarts.</description>
     </item>
     <item>
       <title>RAML to OpenAPI (OAS 3.1) Migration in MuleSoft: Modular $ref Structure, APIKit &amp; Exchange Governance</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/raml-to-openapi-oas-3-1-modular-migration-mulesoft.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/raml-to-openapi-oas-3-1-modular-migration-mulesoft.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Convert legacy RAML 1.0 specs to modular OpenAPI 3.0 / 3.1 contracts with clean external $ref files, APIKit scaffolding, Anypoint API Governance, and MCP Bridge readiness.</description>
     </item>
     <item>
       <title>Salesforce Data Cloud (Data 360) Zero Copy vs. MuleSoft for Flow &amp; Composer: Enterprise Decision Guide</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-data-cloud-zero-copy-vs-mulesoft-flow-composer.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-data-cloud-zero-copy-vs-mulesoft-flow-composer.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
-      <description>Architect the modern Salesforce integration stack clearly: know when to use Data Cloud Zero Copy federation, MuleSoft API-Led / MuleSoft for Flow, or MuleSoft Composer (and understand Composer&#x27;s auto-deactivation rules).</description>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
+      <description>Architect the modern Salesforce integration stack clearly: know when to use Data Cloud Zero Copy federation, MuleSoft API-Led / MuleSoft for Flow, or MuleSoft Composer (and understand Composer's auto-deactivation rules).</description>
     </item>
     <item>
       <title>Scatter-Gather vs. Parallel For-Each &amp; Zero-Redeploy Dynamic DB Password Rotation in Mule 4</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/scatter-gather-vs-parallel-foreach-dynamic-db-secrets.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/scatter-gather-vs-parallel-foreach-dynamic-db-secrets.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Solve the two most-asked r/MuleSoft engineering questions in one deep guide: Scatter-Gather vs Parallel For-Each internals (and error collection) + zero-redeploy dynamic DB credential rotation.</description>
     </item>
     <item>
       <title>2026 Salesforce Certified MuleSoft Developer &amp; Platform Architect Exam Guide: Changes, Retirements &amp; Study Plan</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-mulesoft-certification-roadmap-2026-exam-guide.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-mulesoft-certification-roadmap-2026-exam-guide.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
       <description>Navigate 2026 MuleSoft certifications hosted on Trailhead: renamed Salesforce Certified MuleSoft Developer exam specs, retired Catalyst &amp; Hyperautomation certs, Platform Architect maintenance, and a 30-day study map.</description>
     </item>
     <item>
       <title>MuleSoft Agent Fabric End-to-End: Agent Registry, Broker, Scanners &amp; Governance</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-agent-fabric-end-to-end-guide.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-agent-fabric-end-to-end-guide.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
-      <description>Set up MuleSoft&#x27;s cross-cloud AI control plane over Agentforce, AWS Bedrock, and Vertex AI using Exchange Agent Registry, scanners, .agent Broker scripts, and Model Wallet kill switches.</description>
+      <pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
+      <description>Set up MuleSoft's cross-cloud AI control plane over Agentforce, AWS Bedrock, and Vertex AI using Exchange Agent Registry, scanners, .agent Broker scripts, and Model Wallet kill switches.</description>
     </item>
     <item>
       <title>MuleSoft MCP Connector Hands-On: Build an MCP Server &amp; Client in Mule 4</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-connector-server-client-setup.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-connector-server-client-setup.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
       <description>Build an enterprise MCP Server with mule-mcp-connector over Streamable HTTP (/mcp), expose schema-validated tools, wire an MCP Client flow, and test with MCP Inspector.</description>
     </item>
     <item>
       <title>MuleSoft MCP Bridge: Expose Any OpenAPI / Anypoint Exchange API as MCP Tools</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-openapi-to-agent-tools.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-openapi-to-agent-tools.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
       <description>Project existing OpenAPI 3.0 &amp; RAML Process APIs in Anypoint Exchange into curated, OAuth-OBO governed MCP tools without writing a single new Mule flow.</description>
     </item>
     <item>
       <title>Agent-to-Agent (A2A) Protocol in MuleSoft: Agent Cards, Delegation &amp; Multi-Cloud Orchestration</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-a2a-protocol-multi-agent-orchestration.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-a2a-protocol-multi-agent-orchestration.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
       <description>Implement mule4-a2a-connector 2.0.0 in Mule 4.9 LTS to publish /.well-known/agent.json Agent Cards and coordinate stateful peer agent tasks.</description>
     </item>
     <item>
       <title>Salesforce Agentforce + MuleSoft End-to-End: Topic Center, API Catalog &amp; External Actions Setup</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/agentforce-mulesoft-topic-center-api-actions.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/agentforce-mulesoft-topic-center-api-actions.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
       <description>Link Salesforce and Anypoint Platform, design Topic Center instructions in ACB, sync API Catalog External Services automatically, and inspect Atlas Reasoning traces.</description>
     </item>
     <item>
       <title>MuleSoft AI Chain (MAC), Einstein Trust Layer &amp; Inference Connector: Build Enterprise RAG in Mule 4</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-ai-chain-einstein-inference-rag-setup.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-ai-chain-einstein-inference-rag-setup.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
       <description>Compare mule4-aichain-connector, mule4-einstein-ai-connector, and mule4-inference-connector, then build a complete PostgreSQL pgvector + Einstein RAG pipeline in Mule 4.9.</description>
     </item>
     <item>
       <title>Anypoint Flex Gateway AI Policies: Token Rate Limits, Prompt Guardrails, PII Masking &amp; Semantic Cache</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/flex-gateway-ai-policies-llm-guardrails.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/flex-gateway-ai-policies-llm-guardrails.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
       <description>Run Anypoint Flex Gateway as a centralized Enterprise Model Proxy in Docker and Kubernetes with PII masking, prompt defense, semantic caching, and SSE token limits.</description>
     </item>
     <item>
       <title>Testing, Observability &amp; FinOps for MuleSoft AI Agents: OpenTelemetry, MUnit Evals &amp; Cost Guardrails</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/agent-evals-observability-finops-opentelemetry.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/agent-evals-observability-finops-opentelemetry.html</guid>
-      <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
+      <pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
       <description>Trace every Agentforce-Broker-MCP-LLM hop with W3C OpenTelemetry gen_ai.* attributes, run MUnit 3 deterministic + golden-dataset CI evals, and enforce kill-switch budgets.</description>
     </item>
     <item>
@@ -243,7 +278,7 @@
       <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-java-interview-mastery.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-java-interview-mastery.html</guid>
       <pubDate>Thu, 26 Nov 2026 16:00:00 +0000</pubDate>
-      <description>Understand Mule 4.9&#x27;s Java 17 upgrade, non-blocking CPU_LITE/CPU_INTENSIVE/BLOCKING_IO thread pools, Java Module invocation, and G1GC memory tuning.</description>
+      <description>Understand Mule 4.9's Java 17 upgrade, non-blocking CPU_LITE/CPU_INTENSIVE/BLOCKING_IO thread pools, Java Module invocation, and G1GC memory tuning.</description>
     </item>
     <item>
       <title>Top 20 MuleSoft Scenario-Based Interview Questions &amp; Incident Solutions</title>
