@@ -11,7 +11,7 @@ A high-performance, mobile-optimized static knowledge hub containing **308 real-
 
 ```text
 niranjanpotter.github.io/
-├── index.html                 # Main knowledge hub with 45 modules & 308 Q&A cards
+├── index.html                 # Main Engineering Blog portal with 45 hands-on MuleSoft setup guides
 ├── sitemap.xml                # Canonical XML sitemap for search engine indexing
 ├── robots.txt                 # Search engine crawler policies and sitemap pointer
 ├── 404.html                   # Custom brand-consistent 404 error page

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync llms.txt, llms-full.txt, feed.xml, and index.html SEO/GEO JSON-LD across all 43 MuleSoft guides."""
+"""Sync llms.txt, llms-full.txt, feed.xml, and index.html SEO/GEO JSON-LD across all MuleSoft guides."""
 
 from __future__ import annotations
 
@@ -177,13 +177,14 @@ def format_rich_chunk(idx: int, meta: dict, existing_chunks: dict[str, str]) -> 
 
 def write_llms_txt(metas: list[dict]) -> None:
     sections = [
-        ("trending", "## Trending Late-2026 Guides (Sep – Nov 2026 Releases & Fixes)"),
+        ("trending", "## Trending Late-2026 Guides (Sep – Dec 2026 Releases & Fixes)"),
         ("flagship", "## AI, Agent Fabric, MCP, A2A, Agentforce & Governance (Flagship Guides)"),
         ("core", "## Core Mule 4 Architecture, CloudHub 2.0, DataWeave & Connectors"),
     ]
+    month_label = datetime.now(timezone.utc).strftime("%B %Y")
     out = [
         "# MuleSoft Engineering Blog (mulesoft.niranjanpotter.dpdns.org)",
-        f"> Dedicated, free, end-to-end MuleSoft engineering blog curated by Niranjan Potter covering {len(metas)} practical setup guides updated through November 2026 (Bitbucket 2026 API Tokens, Splunk HEC + Log4j2, Azure APIM vs MuleSoft POC, Mule 4.13 Edge, DataWeave 2.13 JWT, Java 17, Agent Fabric, MCP, A2A, Omni Gateway 1.15.0, RTF 3.x, and CloudHub 2.0). For full single-file Markdown context, fetch https://mulesoft.niranjanpotter.dpdns.org/llms-full.txt.",
+        f"> Dedicated, free, end-to-end MuleSoft engineering blog curated by Niranjan Potter covering {len(metas)} practical setup guides updated through {month_label} (MuleSoft IDP, DataWeave CLI dw, Bitbucket 2026 API Tokens, Splunk HEC + Log4j2, Azure APIM vs MuleSoft POC, Mule 4.13 Edge, DataWeave 2.13 JWT, Java 17, Agent Fabric, MCP, A2A, Omni Gateway 1.15.0, RTF 3.x, and CloudHub 2.0). For full single-file Markdown context, fetch https://mulesoft.niranjanpotter.dpdns.org/llms-full.txt.",
         "",
     ]
     for track_key, heading in sections:
@@ -209,9 +210,10 @@ def write_llms_txt(metas: list[dict]) -> None:
 
 
 def write_llms_full_txt(metas: list[dict], existing_chunks: dict[str, str]) -> None:
+    updated_label = datetime.now(timezone.utc).strftime("%b %Y")
     header = "\n".join(
         [
-            f"# MuleSoft Engineering Blog — Complete Technical Reference ({len(metas)} Guides, Updated Nov 2026)",
+            f"# MuleSoft Engineering Blog — Complete Technical Reference ({len(metas)} Guides, Updated {updated_label})",
             f"Canonical Root: {BASE_URL}/",
             "Author: Niranjan Potter (https://www.linkedin.com/in/niranjan-potter-551b49171)",
             "Companion 320 Interview Hub: https://niranjanpotter.github.io/",
@@ -320,7 +322,7 @@ def update_index_html(index_html: str, metas: list[dict]) -> str:
 def main() -> None:
     index_html = INDEX_PATH.read_text(encoding="utf-8")
     cards = parse_index_cards(index_html)
-    assert len(cards) >= 43, f"Expected >= 43 guide cards in index.html, found {len(cards)}"
+    assert len(cards) >= 45, f"Expected >= 45 guide cards in index.html, found {len(cards)}"
 
     existing_chunks = load_existing_llms_full_chunks()
     metas = [extract_page_meta(c) for c in cards]

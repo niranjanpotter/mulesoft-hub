@@ -131,7 +131,7 @@ def upgrade_question_h2s(txt: str) -> tuple[str, bool]:
 
 def main() -> None:
     files = get_guide_files()
-    assert len(files) == 43, f"Expected 43 guide files, got {len(files)}"
+    assert len(files) >= 45, f"Expected >= 45 guide files, got {len(files)}"
 
     added_faq = 0
     added_qa = 0
