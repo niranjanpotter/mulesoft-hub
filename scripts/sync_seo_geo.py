@@ -70,6 +70,8 @@ def parse_index_cards(index_html: str) -> list[dict]:
 
 
 def default_date_for(href: str) -> str:
+    if any(k in href for k in ("mulesoft-idp-intelligent-document", "mulesoft-dataweave-cli-dw")):
+        return "2026-12-01"
     if any(k in href for k in ("mulesoft-splunk-integration", "how-to-push-mulesoft-code-to-bitbucket")):
         return "2026-11-30"
     if any(k in href for k in ("mulesoft-vs-azure-api-management", "mulesoft-for-flow-integration", "salesforce-connect-vs-mulesoft")):
@@ -258,8 +260,8 @@ def write_feed_xml(metas: list[dict]) -> None:
 
 def update_index_html(index_html: str, metas: list[dict]) -> str:
     short_desc = (
-        "43 free MuleSoft setup guides (Nov 2026): Bitbucket 2026 API Tokens, Splunk HEC, "
-        "Mule 4.13 JWT, TLS 502, Vibes, ACB, Omni Gateway &amp; Agent Fabric."
+        f"{len(metas)} free MuleSoft setup guides (Dec 2026): MuleSoft IDP, DataWeave CLI, "
+        "Bitbucket Tokens, Splunk HEC, Mule 4.13 JWT, Vibes &amp; Agent Fabric."
     )
     updated = re.sub(
         r'<meta name="description" content="[^"]*">',
@@ -318,7 +320,7 @@ def update_index_html(index_html: str, metas: list[dict]) -> str:
 def main() -> None:
     index_html = INDEX_PATH.read_text(encoding="utf-8")
     cards = parse_index_cards(index_html)
-    assert len(cards) == 43, f"Expected 43 guide cards in index.html, found {len(cards)}"
+    assert len(cards) >= 43, f"Expected >= 43 guide cards in index.html, found {len(cards)}"
 
     existing_chunks = load_existing_llms_full_chunks()
     metas = [extract_page_meta(c) for c in cards]

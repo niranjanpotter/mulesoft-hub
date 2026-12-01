@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>DataWeave CLI (dw) Guide: Run &amp; Test DW 2.0 Without Studio</title>
+  <meta name="description" content="Complete guide to MuleSoft DataWeave CLI (dw v2.12.3): install on macOS/Windows, run .dwl transforms without Anypoint Studio, build Spells, and automate fast CI/CD tests.">
+  <meta name="author" content="Niranjan Potter">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-dataweave-cli-dw-setup-guide.html">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="DataWeave CLI (dw) Complete Guide: Run, Debug &amp; Test DataWeave 2.0 Without Studio">
+  <meta property="og:description" content="Install MuleSoft open-source DataWeave CLI (dw), test .dwl scripts in 20ms, pipe curl JSON, share team Spells, and run 3-second CI/CD golden tests.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-dataweave-cli-dw-setup-guide.html">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-dw-cli/hero.png">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-dw-cli/hero.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%23FF6A00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="../assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <style>
+    .post-layout { grid-template-columns: 270px minmax(0, 1fr) !important; align-items: start; }
+    .post-toc { position: sticky; top: 76px; }
+    main#main, article, .post-header, .post-body { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    figure.guide-fig { margin: 22px 0; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+    .mobile-toc-wrap { display: none; margin: 18px 0; }
+    @media (max-width: 980px) {
+      html, body { max-width: 100vw; overflow-x: hidden; }
+      .post-layout { display: block !important; width: 100% !important; }
+      main#main, article, .post-header, .post-header-copy, .post-body { width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
+      .mobile-toc-wrap { display: block; }
+      .post-toc { display: none; }
+      .post-header { padding: 18px 16px !important; }
+      .post-header h1 { font-size: 1.45rem !important; line-height: 1.25; overflow-wrap: anywhere; }
+      .post-lede { font-size: 0.95rem !important; overflow-wrap: anywhere; }
+      .portal-wrap { padding-left: 12px !important; padding-right: 12px !important; max-width: 100vw; overflow-x: hidden; }
+      .setup-tablist { flex-wrap: wrap !important; }
+      .post-body code { overflow-wrap: anywhere; word-break: break-word; }
+      .post-body pre code { overflow-wrap: normal; word-break: normal; }
+    }
+    .scenario-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid var(--mule-blue); border-radius: 10px; padding: 14px 18px; margin: 12px 0; }
+    .pulse-cta-box { margin: 28px 0; padding: 24px; border-radius: 12px; border: 1px solid rgba(0, 163, 224, 0.35); background: linear-gradient(135deg, rgba(0,163,224,0.08), rgba(255,106,0,0.06)); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+    .pulse-cta-box h3 { margin: 0 0 6px 0; font-size: 1.15rem; }
+    .pulse-cta-box p { margin: 0; color: var(--muted); }
+    .btn-download-cheat { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--mule-blue); background: var(--btn-primary-bg); color: var(--btn-primary-text); font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-download-cheat:hover { background: var(--btn-primary-hover); }
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "DataWeave CLI (dw) Complete Guide: Run, Debug & Test DataWeave 2.0 Without Studio", "description": "Complete guide to MuleSoft DataWeave CLI (dw v2.12.3): install on macOS/Windows, run .dwl transforms without Anypoint Studio, build Spells, and automate fast CI/CD tests.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-01", "dateModified": "2026-12-01", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-dataweave-cli-dw-setup-guide.html", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-dw-cli/hero.png"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "1. What is the MuleSoft DataWeave CLI (dw) and why do developers use it?", "acceptedAnswer": {"@type": "Answer", "text": "DataWeave CLI (`dw`, open-sourced under BSD-3-Clause at `github.com/mulesoft/data-weave-cli`) lets you run, query, filter, and transform JSON, XML, CSV, and YAML locally in milliseconds from your terminal without launching Anypoint Studio or booting Mule Runtime."}}, {"@type": "Question", "name": "2. How do you install DataWeave CLI on macOS, Linux, and Windows?", "acceptedAnswer": {"@type": "Answer", "text": "On macOS, Linux, or WSL, install via Homebrew: `brew tap mulesoft-labs/data-weave && brew install dw`. On native Windows, download `dw-<version>-Windows.zip` from `github.com/mulesoft/data-weave-cli/releases` (v2.12.3 latest), extract it into `%USERPROFILE%\\.dw\\`, add `%USERPROFILE%\\.dw\\bin` to System PATH, and verify with `dw --help`."}}, {"@type": "Question", "name": "3. How do you execute a standalone .dwl file against a local JSON or CSV input file using dw?", "acceptedAnswer": {"@type": "Answer", "text": "Run `dw run -i payload=input.json -f transform.dwl`. You can add `-o output.json` to write directly to disk, or pass custom runtime parameters with `-p env=prod` accessible via `params.env`."}}, {"@type": "Question", "name": "4. How does DataWeave CLI handle piping from curl or stdin like jq?", "acceptedAnswer": {"@type": "Answer", "text": "Any output piped over standard input is bound automatically to `payload`. For example, `curl -s https://api.example.com/users | dw run 'output csv --- payload map { id: $.id, email: $.email }'` transforms live API JSON into CSV cleanly in one line."}}, {"@type": "Question", "name": "5. What are DataWeave Spells and Grimoires in DataWeave CLI?", "acceptedAnswer": {"@type": "Answer", "text": "A Spell is a packaged, reusable DataWeave CLI project containing a main `.dwl` script plus optional dependencies and helper modules; a Grimoire is a Git repository hosting a collection of Spells. Use `dw create`, `dw list`, `dw add`, `dw spell <name>`, and `dw update` to share team automation scripts globally."}}, {"@type": "Question", "name": "6. Can you use DataWeave CLI in CI/CD (GitHub Actions / Bitbucket Pipelines) to test .dwl mappings?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Because the native `dw` CLI starts in tens of milliseconds without loading a Mule application container, CI pipelines can run `dw run -i payload=case1.input.json -f mapping.dwl` across dozens of test fixtures and `diff` outputs in ~3 seconds before triggering slower Maven/MUnit connector suites."}}, {"@type": "Question", "name": "7. When should you still use MUnit instead of DataWeave CLI for testing?", "acceptedAnswer": {"@type": "Answer", "text": "Use `dw` CLI for pure data transformations (`.dwl` scripts taking payloads/params). Use MUnit inside Maven whenever your code relies on Mule Runtime flows, HTTP/Database/Salesforce connector mocks (`munit-tools:mock-when`), error handlers, Object Store, or Mule-specific Java runtime extensions like `p()` property lookups."}}, {"@type": "Question", "name": "8. How does DataWeave CLI v2.12.3 compare to DataWeave 2.13 in Mule 4.13 Edge?", "acceptedAnswer": {"@type": "Answer", "text": "DataWeave CLI includes core standard-library modules (`dw::core::*`, `dw::util::*`, `dw::crypto::*`, JSON/XML/CSV/YAML formats) for fast standalone scripting. Newer runtime-only modules shipped exclusively inside Mule 4.13 Edge (such as `dw::util::jwt::HMAC/RSA`) should be verified against your target Mule Runtime or MUnit build."}}, {"@type": "Question", "name": "9. How do you troubleshoot 'p() function not found' when running an app's .dwl file via dw CLI?", "acceptedAnswer": {"@type": "Answer", "text": "`p('property.name')` is injected by Mule Runtime from YAML/properties files and is unavailable in standalone `dw` CLI scripts. Refactor complex `.dwl` modules to accept configuration arguments as function parameters or CLI `-p` params, keeping Mule `p()` lookups inside the XML `<ee:set-payload>` wrapper."}}, {"@type": "Question", "name": "10. How is DataWeave CLI licensed for enterprise commercial projects?", "acceptedAnswer": {"@type": "Answer", "text": "DataWeave CLI (`mulesoft/data-weave-cli`) is released under the permissive **BSD-3-Clause** license, allowing free local, CI/CD, and internal DevOps automation without Anypoint vCore licensing consumption."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "DataWeave CLI (dw) Guide", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-dataweave-cli-dw-setup-guide.html"}]}</script>
+  <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="../index.html">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 45 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="../index.html" placeholder="Search 45 guides (IDP, dw CLI, Bitbucket, Splunk...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="../index.html">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">320 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › DataWeave CLI (dw) Guide</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">On this page</p>
+      <ol>
+        <li><a href="#why-dw-cli">Why Use DataWeave CLI</a></li>
+        <li><a href="#install-dw">Install on macOS, Linux &amp; Windows</a></li>
+        <li><a href="#dw-run-patterns">Essential dw run Patterns</a></li>
+        <li><a href="#spells-grimoires">Spells &amp; Team Grimoires</a></li>
+        <li><a href="#cicd-testing">3-Second CI/CD Golden Tests</a></li>
+        <li><a href="#comparison">dw CLI vs Studio vs Playground</a></li>
+        <li><a href="#interview-qa">10 Interview Q&amp;As</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header post-header-docs">
+          <div class="post-header-copy">
+            <span class="post-kicker">DataWeave 2.0 CLI &amp; CI/CD Testing · Updated Dec 2026</span>
+            <h1>DataWeave CLI (dw) Complete Guide: Run, Debug &amp; Test DataWeave 2.0 Locally &amp; in CI/CD</h1>
+            <p class="post-lede">Stop waiting for Anypoint Studio to test a DataWeave script. Use MuleSoft's official open-source DataWeave CLI (dw v2.12.3) to run .dwl files in milliseconds, pipe APIs like jq, share Spells, and run fast CI/CD tests.</p>
+            <div class="post-meta">
+              <span class="trend-pill">New Dec 2026</span>
+              <span class="cat-pill cat-core">DataWeave CLI (dw)</span>
+              <span class="diff-pill diff-intermediate">Beginner to Architect</span>
+              <span>Niranjan Potter</span>
+              <span>Updated Dec 1, 2026</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="post-body">
+          <div class="mobile-toc-wrap">
+            <details class="qa">
+              <summary>Table of Contents (Jump to Any Section)</summary>
+              <div>
+                <ol style="margin:0;padding-left:20px;">
+                  <li><a href="#why-dw-cli">Why Use DataWeave CLI</a></li>
+                  <li><a href="#install-dw">Install on macOS, Linux &amp; Windows</a></li>
+                  <li><a href="#dw-run-patterns">Essential dw run Patterns</a></li>
+                  <li><a href="#spells-grimoires">Spells &amp; Team Grimoires</a></li>
+                  <li><a href="#cicd-testing">3-Second CI/CD Golden Tests</a></li>
+                  <li><a href="#comparison">dw CLI vs Studio vs Playground</a></li>
+                  <li><a href="#interview-qa">10 Interview Q&amp;As</a></li>
+                </ol>
+              </div>
+            </details>
+          </div>
+
+
+          <div class="quick-answer-box" role="note" aria-label="Quick answer">
+            <span class="quick-answer-head">⚡ Quick Answer</span>
+            <p>Install MuleSoft's official open-source <strong>DataWeave CLI (<code>dw</code>)</strong> via <code>brew tap mulesoft-labs/data-weave &amp;&amp; brew install dw</code> on macOS/Linux (or extract the Windows zip from <code>github.com/mulesoft/data-weave-cli/releases</code> into <code>%USERPROFILE%\.dw\bin</code>). Run any <code>.dwl</code> mapping locally in milliseconds using <code>dw run -i payload=input.json -f map.dwl</code>, pipe <code>curl</code> outputs directly into DataWeave, package reusable team scripts as <strong>Spells</strong>, and validate transforms in CI/CD without booting Anypoint Studio.</p>
+          </div>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-dw-cli/hero.png" alt="Terminal running DataWeave CLI dw v2.12.3 executing transform-orders.dwl against CSV in 18ms" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 1: Executing external .dwl scripts from terminal in 18ms without launching Anypoint Studio.</figcaption>
+</figure>
+          <div class="viral-share-bar" data-slug="mulesoft-dataweave-cli-dw-setup-guide" data-url="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-dataweave-cli-dw-setup-guide.html" role="region" aria-label="Share and save guide"><span class="viral-share-label">Share &amp; Save:</span><a class="share-btn share-btn-li" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fmulesoft.niranjanpotter.dpdns.org%2Fblog%2Fmulesoft-dataweave-cli-dw-setup-guide.html" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><button type="button" class="share-btn btn-copy-li-post"><span class="btn-txt">Copy LinkedIn Post</span></button><button type="button" class="share-btn btn-copy-article-url"><span class="btn-txt">Copy Link</span></button><button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><span class="btn-txt">Save Guide</span></button></div>
+
+          <h2 id="why-dw-cli">1. Why Use DataWeave CLI Instead of Opening Anypoint Studio?</h2>
+          <p>Every MuleSoft developer knows the pain: you just want to test a 15-line DataWeave transformation against a CSV or JSON file, or debug why a <code>groupBy</code> / <code>reduce</code> script dropped a field — yet opening Anypoint Studio or waiting for a local Mule Runtime deploy eats 45–90 seconds.</p>
+          <ul>
+            <li><strong>Instant Feedback (~20ms):</strong> Test JSON, XML, CSV, and YAML transformations directly in VS Code Terminal, Windows PowerShell, or Bash.</li>
+            <li><strong>Better <code>jq</code> for Integration Engineers:</strong> Pipe <code>curl</code> responses directly into familiar DataWeave 2.0 syntax instead of switching mental gears to cryptic <code>jq</code> filters.</li>
+            <li><strong>Zero License Cost (BSD-3-Clause):</strong> Backed by MuleSoft's official <code>github.com/mulesoft/data-weave-cli</code> repository (<code>v2.12.3</code>), completely free for local workstations and CI runners.</li>
+          </ul>
+
+          <h2 id="install-dw">2. How Do You Install DataWeave CLI on macOS, Linux, and Windows?</h2>
+          <p>Choose your operating system below. Setup takes under 3 minutes.</p>
+
+          <div class="setup-tabs-box">
+            <div class="setup-tablist" role="tablist" aria-label="DataWeave CLI Installation OS">
+              <button type="button" class="setup-tab-btn" role="tab" id="tab-dw-mac" aria-controls="panel-dw-mac" aria-selected="true" tabindex="0">macOS / Linux / WSL</button>
+              <button type="button" class="setup-tab-btn" role="tab" id="tab-dw-win" aria-controls="panel-dw-win" aria-selected="false" tabindex="-1">Windows 10 / 11 Native</button>
+            </div>
+            <div role="tabpanel" class="setup-tabpanel" id="panel-dw-mac" aria-labelledby="tab-dw-mac">
+              <span class="code-label">Homebrew Install &amp; Quick Sanity Test</span>
+              <pre><code># macOS / Linux / Windows WSL (Homebrew)
+brew tap mulesoft-labs/data-weave
+brew install dw
+
+# Verify version &amp; run your first inline transform
+dw --version
+dw run 'output application/json --- { message: ["Hello", "DataWeave CLI"] joinBy " " }'</code></pre>
+            </div>
+            <div role="tabpanel" class="setup-tabpanel" id="panel-dw-win" aria-labelledby="tab-dw-win" hidden>
+              <span class="code-label">Windows Native ZIP + PATH Setup</span>
+              <pre><code># Native Windows PowerShell Setup:
+# 1. Download latest dw-*-Windows.zip (e.g. v2.12.3) from:
+#    https://github.com/mulesoft/data-weave-cli/releases
+# 2. Extract so dw.exe lives at C:\Users\&lt;YourUser&gt;\.dw\bin\dw.exe
+
+# 3. Add .dw\bin to your User PATH permanently
+$dwBin = "$env:USERPROFILE\.dw\bin"
+[Environment]::SetEnvironmentVariable("PATH", $env:PATH + ";" + $dwBin, "User")
+
+# 4. Reopen terminal and verify
+dw --help</code></pre>
+            </div>
+          </div>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-dw-cli/dw-cli-install-run.png" alt="macOS Homebrew and Windows PowerShell setup commands for MuleSoft DataWeave CLI" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 2: Side-by-side macOS/Linux Homebrew and Windows PowerShell installation steps.</figcaption>
+</figure>
+
+          <h2 id="dw-run-patterns">3. What Are the Best <code>dw run</code> Commands for Daily MuleSoft Work?</h2>
+          <p>Once <code>dw</code> is on your PATH, these four patterns cover 90% of daily mapping, log parsing, and format conversion tasks:</p>
+          <span class="code-label">Essential DataWeave CLI Commands</span>
+          <pre><code># 1. Transform a JSON or CSV file using an external .dwl file
+dw run -i payload=orders.csv -f src/main/resources/dwl/transform-orders.dwl -o actual.json
+
+# 2. Pipe live REST API JSON directly from curl (acts like jq on steroids)
+curl -s "https://jsonplaceholder.typicode.com/users" | \
+  dw run 'output csv --- payload map { id: $.id, name: $.name, city: $.address.city }'
+
+# 3. Pass parameters (-p) and convert YAML &lt;-&gt; JSON &lt;-&gt; XML
+dw run -p env=prod -i payload=config.yaml 'output json --- payload ++ { deployedEnv: params.env }'
+
+# 4. Benchmark script without Studio JVM wait
+dw run --eval -i payload=large-orders.json -f filter-orders.dwl</code></pre>
+
+          <h2 id="spells-grimoires">4. How Do DataWeave Spells &amp; Grimoires Automate Team Tasks?</h2>
+          <p>Think of a <strong>Spell</strong> as an npm/CLI script written purely in DataWeave, and a <strong>Grimoire</strong> as the shared Git repo storing your team's Spells (for example: masking PII logs, parsing CloudHub API JSON health dumps, or validating RAML/OpenAPI payloads).</p>
+          <span class="code-label">Create, List &amp; Run DataWeave Spells</span>
+          <pre><code># Scaffold a reusable DataWeave Spell in ~/.dw/spells/pii-masker
+dw create pii-masker
+
+# List installed Spells and run one from anywhere on your laptop
+dw list
+dw spell pii-masker -i payload=prod-sample.json
+
+# Pull shared team Spells from a GitHub Grimoire repository &amp; update later
+dw add https://github.com/your-org/mulesoft-dw-grimoire.git
+dw update</code></pre>
+
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-dw-cli/dw-cli-spells-cheatsheet.png" alt="DataWeave CLI Spells commands dw create, dw list, dw spell and DevOps piping examples" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 3: Packaging reusable DataWeave 2.0 utilities as Spells for your integration team.</figcaption>
+</figure>
+
+          <h2 id="cicd-testing">5. How Do You Run 3-Second DataWeave CI/CD Tests Before MUnit?</h2>
+          <p>A full Maven + MUnit pipeline spins up an embedded Mule Runtime container and takes minutes per PR. Adding a lightweight Stage 1 <code>dw</code> CLI step catches syntax regressions and field mapping bugs in <strong>3 seconds</strong>.</p>
+          <figure class="guide-fig">
+  <img src="../assets/img/mulesoft-dw-cli/dw-cli-cicd-pipeline.png" alt="GitHub Actions CI pipeline executing dw run golden fixture diffs in 3 seconds" width="1600" height="900" loading="lazy">
+  <figcaption>Fig 4: Stage 1 golden-file DataWeave assertions in CI/CD prior to running full MUnit suites.</figcaption>
+</figure>
+          <span class="code-label">GitHub Actions Example (.github/workflows/dw-test.yml)</span>
+          <pre><code>name: Fast DataWeave 2.0 Golden Tests
+on: [pull_request]
+jobs:
+  dw-cli-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install DataWeave CLI (v2.12.3)
+        run: |
+          curl -L -o dw.zip https://github.com/mulesoft/data-weave-cli/releases/download/v2.12.3/dw-2.12.3-Linux.zip
+          unzip -q dw.zip -d "$HOME/.dw"
+          echo "$HOME/.dw/bin" &gt;&gt; "$GITHUB_PATH"
+      - name: Assert All DWL Outputs Match Golden Fixtures
+        run: |
+          set -e
+          for input in src/test/resources/dw-cases/*.input.json; do
+            name=$(basename "$input" .input.json)
+            dw run -i payload="$input" -f "src/main/resources/dwl/${name}.dwl" -o /tmp/out.json
+            diff -u "src/test/resources/dw-cases/${name}.expected.json" /tmp/out.json
+          done</code></pre>
+
+          <h2 id="comparison">6. DataWeave CLI vs. Anypoint Studio Preview vs. Browser Playground</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Capability</th><th>DataWeave CLI (<code>dw</code>)</th><th>Anypoint Studio Preview</th><th>Browser Playground / Mapper</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Startup Speed</strong></td><td>~20 ms in terminal</td><td>45–90s IDE + tooling launch</td><td>Instant (zero install)</td></tr>
+                <tr><td><strong>CI/CD &amp; Bash Piping</strong></td><td>Yes — native binary &amp; exit codes</td><td>Requires Maven + MUnit</td><td>Interactive browser only</td></tr>
+                <tr><td><strong><code>p()</code> &amp; Mule Connector Mocks</strong></td><td>No — pure DataWeave only</td><td>Full Mule Runtime context</td><td>Sample data / JSON mapping</td></tr>
+                <tr><td><strong>Best Used For</strong></td><td>CI golden tests, CLI pipes, Spells</td><td>End-to-end flow debugging</td><td><a href="https://niranjanpotter.dpdns.org/auto-json-to-dataweave-workato-sap-groovy-mapper.html" target="_blank" rel="noopener noreferrer">Auto JSON-to-DWL</a> &amp; <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">Interview Labs</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="interview-qa">7. 10 Real DataWeave CLI &amp; Testing Interview Q&amp;As</h2>
+          <details class="qa"><summary>1. What is the MuleSoft DataWeave CLI (dw) and why do developers use it?</summary><div><p>DataWeave CLI (`dw`, open-sourced under BSD-3-Clause at `github.com/mulesoft/data-weave-cli`) lets you run, query, filter, and transform JSON, XML, CSV, and YAML locally in milliseconds from your terminal without launching Anypoint Studio or booting Mule Runtime.</p></div></details>
+<details class="qa"><summary>2. How do you install DataWeave CLI on macOS, Linux, and Windows?</summary><div><p>On macOS, Linux, or WSL, install via Homebrew: `brew tap mulesoft-labs/data-weave &amp;&amp; brew install dw`. On native Windows, download `dw-&lt;version&gt;-Windows.zip` from `github.com/mulesoft/data-weave-cli/releases` (v2.12.3 latest), extract it into `%USERPROFILE%\.dw\`, add `%USERPROFILE%\.dw\bin` to System PATH, and verify with `dw --help`.</p></div></details>
+<details class="qa"><summary>3. How do you execute a standalone .dwl file against a local JSON or CSV input file using dw?</summary><div><p>Run `dw run -i payload=input.json -f transform.dwl`. You can add `-o output.json` to write directly to disk, or pass custom runtime parameters with `-p env=prod` accessible via `params.env`.</p></div></details>
+<details class="qa"><summary>4. How does DataWeave CLI handle piping from curl or stdin like jq?</summary><div><p>Any output piped over standard input is bound automatically to `payload`. For example, `curl -s https://api.example.com/users | dw run &#x27;output csv --- payload map { id: $.id, email: $.email }&#x27;` transforms live API JSON into CSV cleanly in one line.</p></div></details>
+<details class="qa"><summary>5. What are DataWeave Spells and Grimoires in DataWeave CLI?</summary><div><p>A Spell is a packaged, reusable DataWeave CLI project containing a main `.dwl` script plus optional dependencies and helper modules; a Grimoire is a Git repository hosting a collection of Spells. Use `dw create`, `dw list`, `dw add`, `dw spell &lt;name&gt;`, and `dw update` to share team automation scripts globally.</p></div></details>
+<details class="qa"><summary>6. Can you use DataWeave CLI in CI/CD (GitHub Actions / Bitbucket Pipelines) to test .dwl mappings?</summary><div><p>Yes. Because the native `dw` CLI starts in tens of milliseconds without loading a Mule application container, CI pipelines can run `dw run -i payload=case1.input.json -f mapping.dwl` across dozens of test fixtures and `diff` outputs in ~3 seconds before triggering slower Maven/MUnit connector suites.</p></div></details>
+<details class="qa"><summary>7. When should you still use MUnit instead of DataWeave CLI for testing?</summary><div><p>Use `dw` CLI for pure data transformations (`.dwl` scripts taking payloads/params). Use MUnit inside Maven whenever your code relies on Mule Runtime flows, HTTP/Database/Salesforce connector mocks (`munit-tools:mock-when`), error handlers, Object Store, or Mule-specific Java runtime extensions like `p()` property lookups.</p></div></details>
+<details class="qa"><summary>8. How does DataWeave CLI v2.12.3 compare to DataWeave 2.13 in Mule 4.13 Edge?</summary><div><p>DataWeave CLI includes core standard-library modules (`dw::core::*`, `dw::util::*`, `dw::crypto::*`, JSON/XML/CSV/YAML formats) for fast standalone scripting. Newer runtime-only modules shipped exclusively inside Mule 4.13 Edge (such as `dw::util::jwt::HMAC/RSA`) should be verified against your target Mule Runtime or MUnit build.</p></div></details>
+<details class="qa"><summary>9. How do you troubleshoot &#x27;p() function not found&#x27; when running an app&#x27;s .dwl file via dw CLI?</summary><div><p>`p(&#x27;property.name&#x27;)` is injected by Mule Runtime from YAML/properties files and is unavailable in standalone `dw` CLI scripts. Refactor complex `.dwl` modules to accept configuration arguments as function parameters or CLI `-p` params, keeping Mule `p()` lookups inside the XML `&lt;ee:set-payload&gt;` wrapper.</p></div></details>
+<details class="qa"><summary>10. How is DataWeave CLI licensed for enterprise commercial projects?</summary><div><p>DataWeave CLI (`mulesoft/data-weave-cli`) is released under the permissive **BSD-3-Clause** license, allowing free local, CI/CD, and internal DevOps automation without Anypoint vCore licensing consumption.</p></div></details>
+
+          <div class="setup-checklist-box" data-slug="dw-cli-verify">
+            <div class="setup-cl-top">
+              <strong>DataWeave CLI Readiness Checklist</strong>
+              <span class="setup-cl-count">0 / 4 done</span>
+            </div>
+            <div class="setup-cl-bar" aria-hidden="true"><div class="setup-cl-fill"></div></div>
+            <ul class="setup-cl-list">
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span><code>dw --version</code> prints v2.12.x cleanly in terminal.</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Pure transformation logic isolated in external <code>src/main/resources/dwl/*.dwl</code> files (without inline <code>p()</code>).</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Input/expected golden JSON fixtures added under <code>src/test/resources/dw-cases/</code>.</span></button></li>
+              <li><button type="button" class="setup-cl-btn" aria-pressed="false"><span class="cl-tick" aria-hidden="true"></span><span>Reusable team scripts organized cleanly as Spells.</span></button></li>
+            </ul>
+          </div>
+
+          <p><button type="button" id="btn-dl-cheat" class="btn-download-cheat">⬇ Download DataWeave CLI Cheat Sheet (.md)</button></p>
+
+          <h2 id="related">Related MuleSoft Engineering Guides</h2>
+          <section class="related-topics-section" aria-label="Related guides">
+            <ul>
+              <li><a href="../dataweave-performance-tuning-patterns.html">DataWeave 2.0 Performance Tuning: @TailRec &amp; Streaming</a></li>
+              <li><a href="mule-4-13-dataweave-2-13-jwt-jpms-upgrade-guide.html">Mule 4.13 &amp; DataWeave 2.13: Native JWT &amp; JPMS Fix Guide</a></li>
+              <li><a href="../mulesoft-cicd-maven-pipeline-guide.html">MuleSoft CI/CD Pipeline: Maven Plugin &amp; MUnit Gates</a></li>
+              <li><a href="how-to-push-mulesoft-code-to-bitbucket.html">How to Push &amp; Check In MuleSoft Code to Bitbucket</a></li>
+            </ul>
+          </section>
+
+
+          <div class="pulse-cta-box" role="region" aria-label="Full MuleSoft Interview Guide CTA">
+            <div>
+              <h3>Want Full MuleSoft Interview Guide? Check Pulse by Niranjan</h3>
+              <p>Practice 320 real MuleSoft scenario Q&amp;As across 46 modules, run DataWeave 2.0 scripts live in your browser, and take timed mock interviews.</p>
+            </div>
+            <a class="btn-download-cheat" href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">Open Interview Guide ↗</a>
+          </div>
+        </div>
+
+        <aside class="helpful-box" data-slug="mulesoft-dataweave-cli-dw-setup-guide" aria-label="Article feedback">
+          <strong>Was this DataWeave CLI (dw) guide helpful?</strong>
+          <div class="helpful-actions">
+            <button type="button" class="helpful-btn" data-vote="yes" aria-pressed="false">👍 Yes, solved my setup</button>
+            <button type="button" class="helpful-btn" data-vote="fix" aria-pressed="false">💡 Suggest improvement</button>
+          </div>
+          <p class="helpful-reply" hidden></p>
+        </aside>
+
+        <aside class="linkedin-cta" aria-label="Discuss on LinkedIn">
+          <p>Using DataWeave CLI in CI/CD or daily scripts? Share your favorite dw trick or Spell on LinkedIn.</p>
+          <a class="btn-li" href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">Comment on LinkedIn ↗</a>
+        </aside>
+
+        <nav class="post-nav" aria-label="More articles">
+          <a class="prev" href="mulesoft-idp-intelligent-document-processing-setup.html"><span>← Previous Guide</span><strong>MuleSoft IDP Setup Guide</strong></a>
+          <a class="next" href="../dataweave-performance-tuning-patterns.html"><span>Next Guide →</span><strong>DataWeave 2.0 Performance Tuning</strong></a>
+        </nav>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <p>© 2026 Niranjan Potter · <a href="../index.html">MuleSoft Engineering Blog (mulesoft.niranjanpotter.dpdns.org)</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">320 Interview Q&amp;As &amp; Labs ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a></p>
+  <p>Independent community MuleSoft engineering content, not affiliated with Salesforce or MuleSoft.</p>
+</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('btn-dl-cheat');
+  if (!btn) return;
+  var mdText = "# DataWeave CLI (dw) Cheat Sheet (2026)\n\n## Install\n- macOS/Linux/WSL: brew tap mulesoft-labs/data-weave && brew install dw\n- Windows: Download dw-*-Windows.zip -> extract to %USERPROFILE%\\.dw\\ -> add .dw\\bin to PATH\n\n## Core Commands\n- Inline:  dw run 'output json --- { ok: true }'\n- File:    dw run -i payload=in.json -f script.dwl -o out.json\n- Params:  dw run -p env=prod -f script.dwl\n- Pipe:    curl -s URL | dw run 'output csv --- payload'\n- Spells:  dw create <name> | dw list | dw spell <name> | dw update\n";
+  btn.addEventListener('click', function(){
+    var blob = new Blob([mdText], {type: 'text/markdown;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mulesoft-dataweave-cli-cheatsheet.md';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 100);
+  });
+})();
+</script>
+</body>
+</html>
