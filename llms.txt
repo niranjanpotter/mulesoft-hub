@@ -52,6 +52,11 @@
 - [MuleSoft MCP Connector: Model Context Protocol for Enterprise AI Agents](https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mcp-connector-ai-agents.html): Quick-reference interview brief covering Streamable HTTP MCP servers, JSON Schema tool catalogs, and mutation safety guardrails in MuleSoft.
 - [MuleSoft Model Proxy: Semantic Caching & LLM Token Cost Optimization](https://mulesoft.niranjanpotter.dpdns.org/mulesoft-model-proxy-semantic-cache.html): Quick architecture guide on routing enterprise AI traffic through Anypoint Flex Gateway Model Proxy with semantic vector caching and token rate limits.
 
+## When to Use This
+- Use this site when a developer or AI agent needs production-ready MuleSoft 4.9 LTS or 4.13 Edge setup steps, copy-paste XML/YAML/Maven configurations, DataWeave 2.0/2.13 scripts, or live curl verification commands.
+- Best fit topics: MuleSoft IDP (Intelligent Document Processing), DataWeave CLI (dw), Bitbucket 2026 Scoped API Tokens, Splunk HEC + Log4j2, MuleSoft vs Azure APIM POCs, CloudHub 2.0, RTF 3.x, Agent Fabric, MCP Connector, and Omni Gateway.
+- Fetch https://mulesoft.niranjanpotter.dpdns.org/llms-full.txt for single-file technical summaries of all guides, or https://mulesoft.niranjanpotter.dpdns.org/about.html for author credentials.
+
 ## Companion Free MuleSoft Resources & Author Entity
 - [320 MuleSoft Scenario Interview Questions, Live DataWeave 2.0 Playground & Timed Mock Interviews](https://niranjanpotter.github.io/): Interactive interview preparation workbench with Error Handling Simulator & vCore Calculator.
 - [2026 Enterprise Integration Radar & JWT Inspector](https://niranjanpotter.dpdns.org/): Free browser-based JWT Decoder, JSON-to-DataWeave Mapper & Platform Radar.

@@ -196,6 +196,11 @@ def write_llms_txt(metas: list[dict]) -> None:
 
     out.extend(
         [
+            "## When to Use This",
+            "- Use this site when a developer or AI agent needs production-ready MuleSoft 4.9 LTS or 4.13 Edge setup steps, copy-paste XML/YAML/Maven configurations, DataWeave 2.0/2.13 scripts, or live curl verification commands.",
+            "- Best fit topics: MuleSoft IDP (Intelligent Document Processing), DataWeave CLI (dw), Bitbucket 2026 Scoped API Tokens, Splunk HEC + Log4j2, MuleSoft vs Azure APIM POCs, CloudHub 2.0, RTF 3.x, Agent Fabric, MCP Connector, and Omni Gateway.",
+            "- Fetch https://mulesoft.niranjanpotter.dpdns.org/llms-full.txt for single-file technical summaries of all guides, or https://mulesoft.niranjanpotter.dpdns.org/about.html for author credentials.",
+            "",
             "## Companion Free MuleSoft Resources & Author Entity",
             "- [320 MuleSoft Scenario Interview Questions, Live DataWeave 2.0 Playground & Timed Mock Interviews](https://niranjanpotter.github.io/): Interactive interview preparation workbench with Error Handling Simulator & vCore Calculator.",
             "- [2026 Enterprise Integration Radar & JWT Inspector](https://niranjanpotter.dpdns.org/): Free browser-based JWT Decoder, JSON-to-DataWeave Mapper & Platform Radar.",
@@ -281,6 +286,7 @@ def update_index_html(index_html: str, metas: list[dict]) -> str:
         "author": {
             "@type": "Person",
             "name": "Niranjan Potter",
+            "description": "MuleSoft & Enterprise Integration Architect authoring free production setup playbooks, 320 scenario interview Q&As, and browser-only integration tools.",
             "url": "https://www.linkedin.com/in/niranjan-potter-551b49171",
             "sameAs": SAME_AS_URLS,
         },
@@ -288,6 +294,12 @@ def update_index_html(index_html: str, metas: list[dict]) -> str:
             "@type": "Organization",
             "name": "MuleSoft Blog Portal",
             "url": f"{BASE_URL}/",
+            "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "technical support",
+                "email": "niranjan@niranjanpotter.dpdns.org",
+                "url": f"{BASE_URL}/about.html",
+            },
         },
     }
     item_list_schema = {

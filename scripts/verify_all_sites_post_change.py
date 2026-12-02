@@ -31,10 +31,14 @@ EIH_ROOT = Path(r"D:\enterprise-integration-hub")
 MH_NON_GUIDE_ROOT = {
     "index.html",
     "404.html",
+    "about.html",
+    "privacy.html",
     "google6c99568bfd480d15.html",
     "guide.html",
     "integrationmind.html",
 }
+
+EIH_TRUST_PAGES = {"about.html", "privacy.html"}
 
 EIH_DOTS_COUNT = 17
 
@@ -55,7 +59,7 @@ def get_ground_truth() -> dict[str, int]:
 
     search_idx = json.loads((GH_ROOT / "assets" / "data" / "search-index.json").read_text(encoding="utf-8"))
     topic_files = sorted((GH_ROOT / "topics").glob("*.html"))
-    eih_htmls = sorted(EIH_ROOT.glob("*.html"))
+    eih_htmls = [p for p in sorted(EIH_ROOT.glob("*.html")) if p.name not in EIH_TRUST_PAGES]
 
     return {
         "guide_count": len(disk_guides),
@@ -215,7 +219,7 @@ def fix_eih(gt: dict[str, int]) -> int:
     d = gt["eih_dots_count"]
     changed = 0
 
-    for fp in sorted(EIH_ROOT.glob("*.html")):
+    for fp in [p for p in sorted(EIH_ROOT.glob("*.html")) if p.name not in EIH_TRUST_PAGES]:
         orig = fp.read_text(encoding="utf-8", errors="ignore")
         txt = orig
         txt = re.sub(
@@ -351,7 +355,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append("[github.io] IndexNow key file missing")
 
     # --- 3. enterprise-integration-hub ---
-    eih_htmls = sorted(EIH_ROOT.glob("*.html"))
+    eih_htmls = [p for p in sorted(EIH_ROOT.glob("*.html")) if p.name not in EIH_TRUST_PAGES]
     eih_sm_urls = len(re.findall(r"<loc>", (EIH_ROOT / "sitemap.xml").read_text(encoding="utf-8")))
     eih_fd_items = len(re.findall(r"<item>", (EIH_ROOT / "feed.xml").read_text(encoding="utf-8")))
     if eih_sm_urls != len(eih_htmls):
