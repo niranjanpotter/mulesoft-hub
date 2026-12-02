@@ -147,26 +147,11 @@
     .docs-cta-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -8px rgba(14, 165, 233, 0.68) !important; }
     .docs-cta-primary:active, .docs-cta-secondary:active, .docs-panel-more:active { transform: scale(0.98); }
 
-    /* Live MuleSoft Architecture & Code Preview Card (frosted glass over 3D mesh) */
-    .hero-live-card {
-      position: relative;
-      width: 100%;
-      max-width: 470px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(13, 21, 40, 0.76) 0%, rgba(9, 16, 32, 0.84) 100%);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.1),
-        0 24px 56px -18px rgba(2, 6, 23, 0.85),
-        0 0 0 1px rgba(56, 189, 248, 0.1);
-      overflow: hidden;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-      transition: transform 240ms var(--ease-pro), border-color 240ms var(--ease-pro), box-shadow 240ms var(--ease-pro);
-      will-change: transform;
+    /* Unobstructed right-side breathing room for the 3D WebGL API-Led Network */
+    .docs-hero-visual {
+      min-height: 290px;
+      pointer-events: none;
     }
-    .hero-live-card::before,
     .docs-panel::before,
     .role-start-grid a::before {
       content: "";
@@ -178,7 +163,6 @@
       background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.14), transparent 62%);
       transition: opacity 220ms ease;
     }
-    .hero-live-card:hover::before,
     .docs-panel:hover::before,
     .role-start-grid a:hover::before {
       opacity: 1;
@@ -187,60 +171,6 @@
       position: relative;
       overflow: hidden;
     }
-    .hlc-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 15px;
-      background: rgba(15, 23, 42, 0.72);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 0.76rem;
-      color: #CBD5E1;
-    }
-    .hlc-dots { display: inline-flex; gap: 6px; align-items: center; }
-    .hlc-dots i { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
-    .hlc-dots i:nth-child(1) { background: #EF4444; }
-    .hlc-dots i:nth-child(2) { background: #F59E0B; }
-    .hlc-dots i:nth-child(3) { background: #22C55E; }
-    .hlc-badge {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #4ADE80;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .hlc-code {
-      margin: 0;
-      padding: 15px 16px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      line-height: 1.62;
-      color: #E2E8F0;
-      background: transparent;
-      border: 0;
-      overflow-x: hidden;
-    }
-    .hlc-k { color: #7DD3FC; }
-    .hlc-s { color: #86EFAC; }
-    .hlc-c { color: #64748B; }
-    .hlc-f { color: #C4B5FD; }
-    .hlc-foot {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      background: rgba(15, 23, 42, 0.52);
-    }
-    .hlc-stat {
-      padding: 10px 12px;
-      text-align: center;
-      border-right: 1px solid rgba(148, 163, 184, 0.1);
-    }
-    .hlc-stat:last-child { border-right: 0; }
-    .hlc-stat strong { display: block; font-size: 0.86rem; color: #F8FAFC; font-weight: 800; }
-    .hlc-stat span { font-size: 0.7rem; color: #94A3B8; }
 
     /* Crisp Featured Panels (Works flawlessly in Light & Dark Mode) */
     .docs-panel {
@@ -347,10 +277,8 @@
       transform: translateY(-2px);
       box-shadow: 0 10px 24px -12px rgba(2, 18, 46, 0.25);
     }
-    @media (max-width: 960px) {
-      .hero-live-card { max-width: 100%; }
-    }
     @media (max-width: 720px) {
+      .docs-hero-visual { display: none; }
       .portal-topbar-inner { padding: 8px 14px !important; gap: 8px !important; }
       .portal-brand-pill { display: none !important; }
       .portal-topbar-search { order: 2; flex: 1 1 100% !important; min-width: 0 !important; }
@@ -368,7 +296,6 @@
       .hero-meta-inline { font-size: 0.78rem; gap: 6px 12px; margin-bottom: 16px; }
       .docs-hero-actions { gap: 8px !important; }
       .docs-hero-actions a { padding: 10px 14px !important; font-size: 0.86rem !important; }
-      .hero-live-card { display: none; }
     }
   </style>
 </head>
@@ -414,29 +341,7 @@
         <a class="docs-cta-secondary" href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">320 Interview Q&amp;As ↗</a>
       </div>
     </div>
-    <div class="docs-hero-visual" aria-hidden="true">
-      <div class="hero-live-card">
-        <div class="hlc-top">
-          <span class="hlc-dots"><i></i><i></i><i></i><span style="margin-left:6px;font-weight:600;">mule-4.13-production.dwl</span></span>
-          <span class="hlc-badge">● 200 OK · dw v2.12.3</span>
-        </div>
-        <pre class="hlc-code"><span class="hlc-c">// Native DataWeave 2.13 JWT + MuleSoft IDP</span>
-<span class="hlc-k">%dw</span> 2.13
-<span class="hlc-k">import</span> * <span class="hlc-k">from</span> dw::util::jwt::RSA
-<span class="hlc-k">output</span> application/json
----
-{
-  token: <span class="hlc-f">JWT</span>({ alg: <span class="hlc-s">"RS256"</span> }, claims, rsaKey),
-  idpAction: <span class="hlc-s">"invoice-extract-v2"</span>,
-  runtime: <span class="hlc-s">"Mule 4.13.2 Edge · JDK 17"</span>
-}</pre>
-        <div class="hlc-foot">
-          <div class="hlc-stat"><strong id="hlc-guide-counter" data-target="45">45 Guides</strong><span>Zero-to-Prod</span></div>
-          <div class="hlc-stat"><strong>4.9 &amp; 4.13</strong><span>LTS + Edge</span></div>
-          <div class="hlc-stat"><strong>100% Free</strong><span>No Sign-Up</span></div>
-        </div>
-      </div>
-    </div>
+    <div class="docs-hero-visual" aria-hidden="true"></div>
   </div>
 </section>
 

@@ -159,18 +159,19 @@
       const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
       camera.position.set(0, 0.15, 9.2);
 
-      // Root group shifted right so the 3D core frames the right-hand code card without muddying left typography
+      // Root group centered cleanly in the unobstructed right half of the hero
       const world = new THREE.Group();
-      world.position.set(2.35, 0.05, 0);
+      world.position.set(3.2, 0.05, 0);
+      world.scale.setScalar(1.12);
       scene.add(world);
 
-      // Central MuleSoft API Core (glassy icosahedron + dual orbital rings)
-      const coreGeo = new THREE.IcosahedronGeometry(1.42, 1);
+      // Central MuleSoft API Core (luminous icosahedron + dual orbital rings)
+      const coreGeo = new THREE.IcosahedronGeometry(1.48, 1);
       const coreWireMat = new THREE.MeshBasicMaterial({
         color: 0x38bdf8,
         wireframe: true,
         transparent: true,
-        opacity: 0.26,
+        opacity: 0.34,
       });
       const coreMesh = new THREE.Mesh(coreGeo, coreWireMat);
       world.add(coreMesh);
@@ -328,7 +329,7 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        world.position.x = w < 1024 ? 0.6 : 2.55;
+        world.position.x = w < 1024 ? 1.8 : 3.2;
       }
       resize();
       if (window.ResizeObserver) {
