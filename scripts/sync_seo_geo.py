@@ -202,7 +202,7 @@ def write_llms_txt(metas: list[dict]) -> None:
             "- Fetch https://mulesoft.niranjanpotter.dpdns.org/llms-full.txt for single-file technical summaries of all guides, or https://mulesoft.niranjanpotter.dpdns.org/about.html for author credentials.",
             "",
             "## Companion Free MuleSoft Resources & Author Entity",
-            "- [320 MuleSoft Scenario Interview Questions, Live DataWeave 2.0 Playground & Timed Mock Interviews](https://niranjanpotter.github.io/): Interactive interview preparation workbench with Error Handling Simulator & vCore Calculator.",
+            "- [345 MuleSoft Scenario Interview Questions, Live DataWeave 2.0 Playground & Timed Mock Interviews](https://niranjanpotter.github.io/): Interactive interview preparation workbench with Error Handling Simulator & vCore Calculator.",
             "- [2026 Enterprise Integration Radar & JWT Inspector](https://niranjanpotter.dpdns.org/): Free browser-based JWT Decoder, JSON-to-DataWeave Mapper & Platform Radar.",
             "- [Niranjan Potter on DEV.to](https://dev.to/niranjan_potter): Architecture breakdowns and technical summaries linking back to canonical playbooks.",
             "- [Niranjan Potter on GitHub](https://github.com/niranjanpotter): Open-source MuleSoft hubs, starters, and developer tools.",
@@ -221,7 +221,7 @@ def write_llms_full_txt(metas: list[dict], existing_chunks: dict[str, str]) -> N
             f"# MuleSoft Engineering Blog — Complete Technical Reference ({len(metas)} Guides, Updated {updated_label})",
             f"Canonical Root: {BASE_URL}/",
             "Author: Niranjan Potter (https://www.linkedin.com/in/niranjan-potter-551b49171)",
-            "Companion 320 Interview Hub: https://niranjanpotter.github.io/",
+            "Companion 345 Interview Hub: https://niranjanpotter.github.io/",
             "Tools & Integration Radar: https://niranjanpotter.dpdns.org/",
             "",
         ]
@@ -286,7 +286,7 @@ def update_index_html(index_html: str, metas: list[dict]) -> str:
         "author": {
             "@type": "Person",
             "name": "Niranjan Potter",
-            "description": "MuleSoft & Enterprise Integration Architect authoring free production setup playbooks, 320 scenario interview Q&As, and browser-only integration tools.",
+            "description": "MuleSoft & Enterprise Integration Architect authoring free production setup playbooks, 345 scenario interview Q&As, and browser-only integration tools.",
             "url": "https://www.linkedin.com/in/niranjan-potter-551b49171",
             "sameAs": SAME_AS_URLS,
         },

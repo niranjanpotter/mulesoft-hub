@@ -1,7 +1,7 @@
 # MuleSoft Engineering Blog — Complete Technical Reference (45 Guides, Updated Dec 2026)
 Canonical Root: https://mulesoft.niranjanpotter.dpdns.org/
 Author: Niranjan Potter (https://www.linkedin.com/in/niranjan-potter-551b49171)
-Companion 320 Interview Hub: https://niranjanpotter.github.io/
+Companion 345 Interview Hub: https://niranjanpotter.github.io/
 Tools & Integration Radar: https://niranjanpotter.dpdns.org/
 
 ---

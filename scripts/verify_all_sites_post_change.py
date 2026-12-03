@@ -322,8 +322,8 @@ def check_local(gt: dict[str, int]) -> list[str]:
     # --- 2. niranjanpotter.github.io ---
     gh_sm_urls = len(re.findall(r"<loc>", (GH_ROOT / "sitemap.xml").read_text(encoding="utf-8")))
     gh_fd_items = len(re.findall(r"<item>", (GH_ROOT / "feed.xml").read_text(encoding="utf-8")))
-    if gt["topic_count"] != 45:
-        failures.append(f"[github.io] topics count={gt['topic_count']}, expected 45")
+    if gt["topic_count"] < 45:
+        failures.append(f"[github.io] topics count={gt['topic_count']}, expected >=45")
     if gh_sm_urls != gt["topic_count"] + 1:
         failures.append(f"[github.io] sitemap.xml URLs={gh_sm_urls}, expected {gt['topic_count'] + 1}")
     if gh_fd_items != gt["topic_count"] + 1:

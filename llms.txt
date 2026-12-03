@@ -58,7 +58,7 @@
 - Fetch https://mulesoft.niranjanpotter.dpdns.org/llms-full.txt for single-file technical summaries of all guides, or https://mulesoft.niranjanpotter.dpdns.org/about.html for author credentials.
 
 ## Companion Free MuleSoft Resources & Author Entity
-- [320 MuleSoft Scenario Interview Questions, Live DataWeave 2.0 Playground & Timed Mock Interviews](https://niranjanpotter.github.io/): Interactive interview preparation workbench with Error Handling Simulator & vCore Calculator.
+- [345 MuleSoft Scenario Interview Questions, Live DataWeave 2.0 Playground & Timed Mock Interviews](https://niranjanpotter.github.io/): Interactive interview preparation workbench with Error Handling Simulator & vCore Calculator.
 - [2026 Enterprise Integration Radar & JWT Inspector](https://niranjanpotter.dpdns.org/): Free browser-based JWT Decoder, JSON-to-DataWeave Mapper & Platform Radar.
 - [Niranjan Potter on DEV.to](https://dev.to/niranjan_potter): Architecture breakdowns and technical summaries linking back to canonical playbooks.
 - [Niranjan Potter on GitHub](https://github.com/niranjanpotter): Open-source MuleSoft hubs, starters, and developer tools.
