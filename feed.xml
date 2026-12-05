@@ -4,9 +4,16 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>45 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>46 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 01 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Splunk to ServiceNow Integration via MuleSoft: Complete Incident &amp; ITSM Master Guide</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide.html</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide.html</guid>
+      <pubDate>Sat, 05 Dec 2026 16:00:00 +0000</pubDate>
+      <description>11,100-word interactive offline blueprint: Black Friday P1 flow simulator (8,500 alerts → 1 INC), 12 use cases, 26 production issues, 7 Mule XML flows, MUnit, Native comparison &amp; downloadable bundle.</description>
+    </item>
     <item>
       <title>MuleSoft IDP Setup Guide: Document Actions, API &amp; Mule 4 Integration</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup.html</link>
