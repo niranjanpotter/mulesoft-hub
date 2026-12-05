@@ -231,6 +231,26 @@ details.qa { background: var(--surface); border: 1px solid var(--border); border
 details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
 .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 14px; }
 .dl-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; }
+/* Interactive Studio Canvas */
+.studio-canvas { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px; overflow-x: auto; max-width: 100%; }
+[data-theme="dark"] .studio-canvas { background: #0B1222; }
+.studio-flow-title { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+.studio-lane { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.sc-node { cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 118px; padding: 9px 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface-alt); color: var(--text); text-align: center; transition: transform .15s, border-color .15s; }
+.sc-node:hover, .sc-node.active { transform: translateY(-2px); border-color: var(--mule-blue); box-shadow: 0 4px 12px rgba(0,163,224,0.22); }
+.sc-node strong { font-size: 0.78rem; } .sc-node small { font-size: 0.68rem; color: var(--muted); }
+.sc-node.err { min-width: 210px; align-items: flex-start; text-align: left; border-color: rgba(239,68,68,0.4); }
+.sc-arr { font-weight: 900; color: var(--muted); font-size: 1rem; }
+.sc-ico { display: inline-block; font-family: var(--mono); font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; color: #FFFFFF; }
+.sc-ico.g { background: #16A34A; } .sc-ico.b { background: #0284C7; } .sc-ico.p { background: #7C3AED; }
+.sc-ico.o { background: #D97706; } .sc-ico.a { background: #CA8A04; } .sc-ico.sn { background: #15803D; }
+.sc-ico.t { background: #0D9488; } .sc-ico.r { background: #DC2626; }
+.studio-err-tray { margin-top: 10px; padding: 10px; border: 1px dashed rgba(239,68,68,0.55); border-radius: 10px; background: rgba(239,68,68,0.04); }
+.studio-err-lbl { display: block; font-size: 0.74rem; font-weight: 800; color: #DC2626; margin-bottom: 8px; text-transform: uppercase; }
+[data-theme="dark"] .studio-err-lbl { color: #FCA5A5; }
+.studio-err-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.studio-detail { margin-top: 12px; background: #0B1120; color: #E2E8F0; border-radius: 10px; padding: 14px 16px; border: 1px solid rgba(56,189,248,0.3); font-size: 0.87rem; }
+.studio-detail pre { margin-top: 8px; border-color: rgba(148,163,184,0.2); font-size: 0.78rem; }
 .portal-footer { margin-top: 40px; padding: 24px 20px; border-top: 1px solid var(--border); text-align: center; font-size: 0.86rem; color: var(--muted); }
 
 @media print { .portal-topbar, .post-toc, .sim-controls, .dl-btn, .copy-code-btn, .iss-toolbar, .iss-pills { display: none !important; } body { background: #FFFFFF; color: #000000; } }
@@ -267,7 +287,7 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
       <ol>
         <li><a href="#executive-overview">Why Integrate via MuleSoft</a></li>
         <li><a href="#shopkart-story">ShopKart Black Friday Story &amp; Charts</a></li>
-        <li><a href="#architecture">Interactive Architecture &amp; Policies</a></li>
+        <li><a href="#architecture">Architecture, APIs, Connectors &amp; Flow Design</a></li>
         <li><a href="#prerequisites">Licenses, Network &amp; Prerequisites</a></li>
         <li><a href="#teams-and-data">Org Chart, RACI &amp; CMDB Matrix</a></li>
         <li><a href="#other-use-cases">All 12 Enterprise Use Cases</a></li>
@@ -301,7 +321,7 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
             <ol>
         <li><a href="#executive-overview">Why Integrate via MuleSoft</a></li>
         <li><a href="#shopkart-story">ShopKart Black Friday Story &amp; Charts</a></li>
-        <li><a href="#architecture">Interactive Architecture &amp; Policies</a></li>
+        <li><a href="#architecture">Architecture, APIs, Connectors &amp; Flow Design</a></li>
         <li><a href="#prerequisites">Licenses, Network &amp; Prerequisites</a></li>
         <li><a href="#teams-and-data">Org Chart, RACI &amp; CMDB Matrix</a></li>
         <li><a href="#other-use-cases">All 12 Enterprise Use Cases</a></li>
@@ -494,9 +514,9 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
   </div>
 </section>
 
-<!-- SECTION 3: INTERACTIVE ARCHITECTURE DIAGRAM -->
+<!-- SECTION 3: INTERACTIVE ARCHITECTURE DIAGRAM & MULE FLOW DESIGN -->
 <section id="architecture">
-  <h2>3. How Does the End-to-End Enterprise Architecture Connect Splunk, MuleSoft &amp; ServiceNow?</h2>
+  <h2>3. End-to-End Architecture, API Count, Connectors, Strategies, Policies &amp; Real Mule Flow Design</h2>
   <p>A production Splunk ↔ ServiceNow architecture NEVER connects Splunk directly to ServiceNow Table APIs without a mediation layer for high-volume enterprises. Why? Splunk webhooks lack stateful cross-minute burst deduplication, cannot run multi-table CMDB + Change lookups before inserting an Incident, cannot execute Scatter-Gather Slack/PagerDuty notifications atomically, and drop data permanently if ServiceNow returns <code>429 Too Many Requests</code> or undergoes scheduled maintenance.</p>
 
   <div class="widget-card">
@@ -599,6 +619,115 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
       <img src="assets/img/splunk-servicenow/anypoint-api-manager.png" alt="Anypoint API Manager showing active policies OAuth 2.0, IP Allowlist, Spike Control, Rate Limiting SLA, and JSON Threat Protection" width="1600" height="900" loading="lazy">
       <figcaption>Fig 5: Anypoint API Manager governing <code>shopkart-splunk-incident-papi</code> with 6 stacked policies protecting ServiceNow from alert storms.</figcaption>
     </figure>
+  </div>
+
+  <h3>3.1 How Many APIs Do You Need? (API-Led Connectivity Layer Breakdown)</h3>
+  <div class="quick-answer-box">
+    <span class="quick-answer-head">🎯 Exact API Count Decision Rule</span>
+    <p>For a full Fortune 500 Splunk ↔ ServiceNow hub covering all 12 use cases, architects deploy <strong>6 focused Mule 4 APIs across 3 API-Led Layers (1 Experience + 2 Process + 3 System)</strong> (~<code>2.5 vCores total HA</code>). For smaller teams focused purely on Incident + HEC close-loop, you can consolidate into a <strong>Lean 2-API or 3-API footprint</strong> while preserving System/Process boundaries.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>API Name</th><th>API-Led Layer</th><th>Core Ownership &amp; Flows Inside</th><th>CloudHub 2.0 Sizing</th><th>Reused Beyond This Project?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td><code>splunk-webhook-eapi</code></td><td><strong>Experience (EAPI)</strong></td><td>Terminates Splunk Cloud / ES webhooks over HTTPS :443, enforces IP Allowlist, JSON Threat Guard &amp; HMAC <code>X-Splunk-Signature</code>, and pushes to Anypoint MQ or invokes PAPI.</td><td>2× 0.2 vCore (0.4 vCore HA)</td><td>Reused by Dynatrace, Datadog &amp; AppDynamics webhooks</td></tr>
+        <tr><td><strong>2</strong></td><td><code>itsm-incident-orchestrator-papi</code></td><td><strong>Process (PAPI)</strong></td><td>Houses core 7 Mule flows: SHA-256 OSv2 dedupe (300s TTL), CMDB/Change enrichment, Priority Matrix calculation, Scatter-Gather ChatOps, Circuit Breaker + MQ DLQ replay, and echo-safe resolve hook.</td><td>2× 0.5 vCore (1.0 vCore HA)</td><td>Central ITSM triage engine for any monitoring source</td></tr>
+        <tr><td><strong>3</strong></td><td><code>itsm-telemetry-scheduler-papi</code></td><td><strong>Process (PAPI)</strong></td><td>Runs non-realtime cron workflows (nightly Problem PRB mining, 6h CMDB IRE sync, SAM license audit, 5m SLA sentinel) so heavy batch SPL queries never starve real-time P1 threads.</td><td>1× 0.2 vCore (Scheduled/Batch)</td><td>Isolates heavy scheduled jobs cleanly</td></tr>
+        <tr><td><strong>4</strong></td><td><code>servicenow-itsm-sapi</code></td><td><strong>System (SAPI)</strong></td><td>Canonical REST wrapper over ServiceNow Table API v2 (<code>incident</code>, <code>change_request</code>, <code>em_event</code>, <code>sn_si_incident</code>, <code>identifyreconcile</code>); owns OAuth 2.0 Client Credentials token refresh, MID Server proxy &amp; 429 retry.</td><td>2× 0.2 vCore (0.4 vCore HA)</td><td><strong>Yes — High Reuse:</strong> Reused by Workday, Jira, Finance ERP, IAM</td></tr>
+        <tr><td><strong>5</strong></td><td><code>splunk-hec-sapi</code></td><td><strong>System (SAPI)</strong></td><td>Wraps Splunk HEC <code>:8088</code> (<code>/services/collector/event</code>) + REST search API <code>:8089</code>; injects <code>source=mule_itsm</code>, PII masking DataWeave, PKCS12 CA truststore, and HEC ACK validation.</td><td>2× 0.2 vCore (0.4 vCore HA)</td><td><strong>Yes:</strong> Reused by all Mule apps publishing business/security audit events</td></tr>
+        <tr><td><strong>6</strong></td><td><code>chatops-notification-sapi</code></td><td><strong>System (SAPI)</strong></td><td>Unifies Slack Block Kit, MS Teams Adaptive Cards, PagerDuty Events v2, and Executive Zoom/Teams Bridge launch with per-channel rate-limit isolation.</td><td>1× 0.2 vCore</td><td><strong>Yes:</strong> Shared notification service across DevOps &amp; SRE</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap compact">
+    <table>
+      <thead><tr><th>Deployment Footprint</th><th>Total APIs</th><th>Included Modules</th><th>Best For</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Lean MVP (Phase 1)</strong></td><td><strong>2 APIs</strong> (1 PAPI + 1 SNOW SAPI)</td><td><code>itsm-incident-papi</code> (combines webhook + dedupe + HEC POST) + <code>servicenow-itsm-sapi</code></td><td>Go-live in 3–4 weeks under 1,000 alerts/day with strict budget</td></tr>
+        <tr><td><strong>Standard Mid-Enterprise</strong></td><td><strong>3 APIs</strong> (EAPI + PAPI + SNOW/Splunk SAPIs)</td><td>Separates Ingress Security (EAPI), Dedupe/Orchestration (PAPI), SNOW/HEC SAPI</td><td>3,000–15,000 alerts/day, separate Security &amp; Platform owners</td></tr>
+        <tr><td><strong>Fortune 500 Full Hub (Recommended)</strong></td><td><strong>6 APIs</strong> (1 EAPI + 2 PAPI + 3 SAPI)</td><td>All 12 use cases + isolated Batch PAPI + reusable ChatOps &amp; Splunk SAPIs</td><td>50,000+ alerts/day, strict SLA isolation, multi-domain reuse</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.2 Real Anypoint Studio Flow Design Visual &amp; Interactive Canvas Explorer</h3>
+  <p>Before writing XML, inspect how a real production Mule 4 flow handles ingress, schema protection, HMAC signing, ObjectStore deduplication, Choice routing, ServiceNow upsert, Scatter-Gather fan-out, and separate Error Handling scopes inside <strong>Anypoint Studio 7</strong>:</p>
+  <figure class="guide-fig">
+    <img src="assets/img/splunk-servicenow/real-mule-flow-canvas.jpg" alt="Real Anypoint Studio 7 Message Flow Designer Canvas showing splunk-incident-main.xml with HTTP Listener, Schema Validate, HMAC Guard, Flow Ref dedupe-cache, Choice Router, ServiceNow Create INC, Scatter-Gather, and Error Handling tray" width="1600" height="900" loading="lazy">
+    <figcaption>Fig 5B: Real Anypoint Studio 7 Message Flow Canvas for <code>post:\v1\alerts:splunk-incident-config</code> with Choice routing, parallel Scatter-Gather war-room bridge, and dual Error Handling scopes feeding Anypoint MQ DLQ.</figcaption>
+  </figure>
+
+  <div class="widget-card" id="studio-flow-explorer">
+    <div class="widget-head">
+      <div>
+        <span class="badge-live" style="background:rgba(0,163,224,0.16);color:var(--link)">INTERACTIVE STUDIO CANVAS</span>
+        <h4 style="margin:4px 0 2px">Click Any Anypoint Studio Processor Below to Inspect Connector, Strategy, Policy &amp; Code</h4>
+        <p style="margin:0;font-size:0.88rem;color:var(--muted)">Interactive walk-through of <code>splunk-incident-main.xml</code> — click nodes left-to-right or hit <strong>▶ Step Through Flow</strong>.</p>
+      </div>
+      <div class="sim-controls">
+        <button type="button" class="btn-pri" id="studio-walk-btn">▶ Step Through Flow</button>
+        <button type="button" class="btn-sec" id="studio-reset-btn">↺ Reset</button>
+      </div>
+    </div>
+    <div class="studio-canvas">
+      <div class="studio-flow-title">Flow: <code>post:\v1\alerts:splunk-incident-config</code> · Max Concurrency: Auto (Reactive)</div>
+      <div class="studio-lane" id="studio-lane">
+        <button type="button" class="sc-node active" data-sc="listener"><span class="sc-ico g">HTTP</span><strong>HTTP Listener</strong><small>POST /v1/alerts</small></button>
+        <span class="sc-arr">→</span>
+        <button type="button" class="sc-node" data-sc="schema"><span class="sc-ico b">{ }</span><strong>JSON Schema</strong><small>Draft-07 Validate</small></button>
+        <span class="sc-arr">→</span>
+        <button type="button" class="sc-node" data-sc="hmac"><span class="sc-ico p">SIG</span><strong>HMAC + Env Guard</strong><small>X-Splunk-Signature</small></button>
+        <span class="sc-arr">→</span>
+        <button type="button" class="sc-node" data-sc="osv2"><span class="sc-ico o">OSv2</span><strong>Dedupe Subflow</strong><small>SHA-256 · TTL 300s</small></button>
+        <span class="sc-arr">→</span>
+        <button type="button" class="sc-node" data-sc="choice"><span class="sc-ico a">◇</span><strong>Choice Router</strong><small>isDuplicate?</small></button>
+        <span class="sc-arr">→</span>
+        <button type="button" class="sc-node" data-sc="snow"><span class="sc-ico sn">SN</span><strong>SNOW Upsert</strong><small>Until Successful + CB</small></button>
+        <span class="sc-arr">→</span>
+        <button type="button" class="sc-node" data-sc="scatter"><span class="sc-ico t">⇉</span><strong>Scatter-Gather</strong><small>CHG + Slack + PD</small></button>
+      </div>
+      <div class="studio-err-tray">
+        <span class="studio-err-lbl">Error Handling Scope</span>
+        <div class="studio-err-btns">
+          <button type="button" class="sc-node err" data-sc="err-continue"><span class="sc-ico r">4xx</span><strong>On Error Continue</strong><small>BAD_REQUEST / INVALID_HMAC → 400/401</small></button>
+          <button type="button" class="sc-node err" data-sc="err-propagate"><span class="sc-ico r">DLQ</span><strong>On Error Propagate</strong><small>429 / 5xx / TIMEOUT → MQ DLQ + HEC</small></button>
+        </div>
+      </div>
+    </div>
+    <div class="studio-detail" id="studio-detail"></div>
+  </div>
+
+  <h3>3.3 Mule 4 Connectors &amp; Integration Design Strategies Matrix</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Connector / Scope</th><th>Exact Module &amp; Version</th><th>Role in Flow</th><th>Architect Design Strategy &amp; Production Best Practice</th></tr></thead>
+      <tbody>
+        <tr><td><strong>HTTP Connector + APIKit</strong></td><td><code>mule-http-connector:1.9.3</code> + <code>mule-apikit-module:1.10.2</code></td><td>Ingress webhook listener + SNOW REST Table API client</td><td>Use <code>HTTP Request</code> against ServiceNow REST Table API v2 (<code>/api/now/table/incident</code>) instead of SOAP WSDLs—gives 3× lower CPU/memory and cleaner DataWeave JSON contracts. Enforce 5s response timeout and connection pool keep-alive.</td></tr>
+        <tr><td><strong>ServiceNow Connector</strong></td><td><code>mule-servicenow-connector:6.11.0</code></td><td>Optional SOAP / ImportSet / Catalog WSDL operations</td><td>Use only when client mandates custom SOAP ImportSets (<code>u_splunk_imp</code>) or legacy workflows; pair with cached WSDL + explicit OAuth 2.0 Client Credentials token refresh.</td></tr>
+        <tr><td><strong>ObjectStore Connector v2</strong></td><td><code>mule-objectstore-connector:1.2.2</code></td><td>Sliding dedupe cache, CMDB cache, Circuit Breaker state</td><td>Partition into 2 stores: <code>dedupeStore</code> (TTL 300s, sliding expiration disabled on burst counter, enabled on active keys) and <code>cmdbCacheStore</code> (TTL 900s). Always provision persistent OSv2 (never in-memory across 2+ workers).</td></tr>
+        <tr><td><strong>Anypoint MQ Connector</strong></td><td><code>mule-anypoint-mq-connector:4.0.10</code></td><td>Async decoupling &amp; Dead Letter Queue (<code>alerts.snow.dlq</code>)</td><td>Use <code>MANUAL</code> acknowledgement mode on consumer flow! Only call <code>mq:ack</code> AFTER ServiceNow returns HTTP 200/201; call <code>mq:nack</code> on failure so messages survive worker restarts cleanly.</td></tr>
+        <tr><td><strong>JSON &amp; Validation Modules</strong></td><td><code>mule-json-module:2.5.1</code> + <code>mule-validation-module:2.0.6</code></td><td>Contract enforcement &amp; HMAC assertion</td><td>Run <code>json:validate-schema</code> immediately after Listener (Draft-07). Reject malformed Splunk JSON with HTTP 400 before running DataWeave transforms that fail obscurely on <code>null</code> keys.</td></tr>
+        <tr><td><strong>Resilience Scopes</strong></td><td>Core <code>Until Successful</code> + <code>Try</code> + Custom Circuit Breaker</td><td>Transient failure recovery + ServiceNow outage survival</td><td><strong>Retry Strategy:</strong> Wrap SNOW HTTP calls in <code>Until Successful</code> (3 retries, 2000ms interval) for network/503 glitches; open OSv2 Circuit Breaker after 5 consecutive failures so traffic routes straight to Anypoint MQ without stalling threads.</td></tr>
+        <tr><td><strong>Scatter-Gather + Async</strong></td><td>Core <code>Scatter-Gather</code> + <code>Async</code> Scope</td><td>Parallel P1 notifications &amp; non-blocking enrichment</td><td>Wrap EACH ChatOps route (Slack, Teams, PagerDuty) in its own <code>Try + On-Error-Continue</code>! If Teams webhook returns 500, Slack &amp; PagerDuty still page SRE on time.</td></tr>
+        <tr><td><strong>Secure Config &amp; Crypto</strong></td><td><code>mule-secure-configuration-property-module:1.2.7</code> + <code>dw::Crypto</code></td><td>AES-256 secrets encryption + HMAC verification</td><td>Never put SNOW passwords or Splunk HEC tokens in plain YAML. Encrypt via <code>![...]</code> + verify <code>X-Splunk-Signature</code> with constant-time comparison before dedupe.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.4 API Manager Policies Stack (Exact Order &amp; Production Thresholds)</h3>
+  <p>API Manager executes policies sequentially like a security &amp; traffic-shaping onion before a single Mule processor runs. Applying them in the exact order below prevents DDoS/storms from crashing CloudHub workers:</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>API Manager Policy</th><th>Exact ShopKart Configuration</th><th>Failure HTTP Code</th><th>What Outage / Threat It Prevents</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td><strong>IP Allowlist</strong></td><td>Allowlist Splunk Cloud egress CIDRs (<code>34.210.44.12/32</code>, <code>52.14.88.0/28</code>); deny all others</td><td><code>403 Forbidden</code></td><td>Blocks internet scanners and unauthorized spoofing before JSON parsing or OAuth validation runs.</td></tr>
+        <tr><td><strong>2</strong></td><td><strong>JSON Threat Protection</strong></td><td><code>maxContainerDepth=8</code> · <code>maxObjectEntryCount=60</code> · <code>maxStringValueLength=8192</code> · <code>maxArrayElementCount=200</code></td><td><code>400 Bad Request</code></td><td>Stops deeply nested or 20 MB stack-trace bombs from causing CloudHub <code>OutOfMemoryError</code>.</td></tr>
+        <tr><td><strong>3</strong></td><td><strong>OAuth 2.0 / Client ID Enforcement</strong></td><td>Bearer JWT / Introspection against Anypoint IdP + <code>client_id</code> &amp; <code>client_secret</code> headers</td><td><code>401 Unauthorized</code></td><td>Enforces zero-trust per consumer (Splunk Core vs Splunk ES vs Dynatrace) with per-app revocation.</td></tr>
+        <tr><td><strong>4</strong></td><td><strong>Spike Control</strong></td><td><code>60 requests / 10 seconds</code> · Queuing Enabled · <code>delayTime=500ms</code> · <code>delayAttempts=3</code></td><td><code>503 / 429</code></td><td>Smooths sudden Black Friday sub-second correlation bursts cleanly without instantaneously dropping valid alerts.</td></tr>
+        <tr><td><strong>5</strong></td><td><strong>Rate Limiting (SLA-Based)</strong></td><td>Platinum SLA (<code>P1/P2 Monitoring</code>): <code>300 req/min</code> · Silver SLA (<code>Info/Batch</code>): <code>60 req/min</code></td><td><code>429 Too Many Requests</code></td><td>Prevents noisy P4 diagnostic searches from exhausting shared API quota needed by Checkout P1 alerts.</td></tr>
+        <tr><td><strong>6</strong></td><td><strong>Header Removal + Async Log Masking</strong></td><td>Strip internal proxy headers outbound; log <code>X-Correlation-Id</code> &amp; latency without payload PII</td><td>N/A (Post-Policy)</td><td>Guarantees GDPR/PCI compliance by keeping tokens, PANs, and customer emails out of API Analytics logs.</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -1671,6 +1800,49 @@ window.__SNOW_DATA = {"timeline": [{"abs": "02:14:00", "title": "Splunk Correlat
     g.addEventListener('click', () => showArch(g.dataset.arch));
     g.addEventListener('mouseenter', () => showArch(g.dataset.arch));
   });
+
+  // Interactive Anypoint Studio Canvas Explorer
+  const studioData = {
+    listener: ['HTTP Connector (v1.9.3) · Reactive Non-Blocking', 'IP Allowlist -> JSON Threat -> OAuth2/Client ID -> Spike Control (60/10s) -> Rate Limit', 'Listens on TLS 1.3 HTTPS :8081 /v1/alerts; generates Mule-Correlation-Id automatically and delegates asynchronously or validates inline.', '<http:listener doc:name="POST /v1/alerts" config-ref="HTTP_Listener_Config" path="/v1/alerts" allowedMethods="POST"/>'],
+    schema: ['JSON Module (v2.5.1) · Fail-Fast Validation Strategy', 'Rejects missing host, search_name, or oversized fields before DataWeave crashes', 'Enforces Draft-07 schema (schemas/splunk-alert.schema.json) immediately after API Manager policies pass.', '<json:validate-schema doc:name="Validate Splunk Alert Schema" schema="schemas/splunk-alert.schema.json"/>'],
+    hmac: ['Validation + dw::Crypto HMAC-SHA256 + Env Guard', 'API Manager OAuth2 + X-Splunk-Signature cryptographic verification', 'Verifies timing-safe HMAC signature using Secure Property secret AND blocks non-prod test alerts inside Prod worker.', '<validation:is-true expression="#[dw::Crypto::HMACWith(...) == attributes.headers[\'x-splunk-signature\']]"/>'],
+    osv2: ['ObjectStore Connector v2 (v1.2.2) · Persistent Sliding TTL', '300s sliding window on SHA-256(host|search_name|service)', 'Checks persistent OSv2 across all CloudHub 2.0 replicas; sets vars.isDuplicate=true if active INC already exists.', '<os:retrieve key="#[vars.fingerprint]" objectStore="Dedupe_ObjectStore"><os:default-value><![CDATA[#[null]]]></os:default-value></os:retrieve>'],
+    choice: ['Core Choice Router · Storm Suppression Pattern', 'Zero SNOW API calls for suppressed duplicate bursts', 'If vars.isDuplicate == false -> create P1 INC + war room; else -> increment burst counter in OSv2 & return HTTP 200 Suppressed.', '<choice><when expression="#[vars.isDuplicate == false]">...</when><otherwise><os:store .../></otherwise></choice>'],
+    snow: ['HTTP Request (SNOW Table API v2) + Until Successful + Circuit Breaker', 'OAuth 2.0 Client Credentials auto-refresh + GET-before-POST Idempotency', 'Queries CMDB cached CI, runs GET ?correlation_id= first to prevent duplicate tickets on retry, and wraps POST in Until Successful (3x2s backoff).', '<until-successful maxRetries="3" millisBetweenRetries="2000"><http:request method="POST" path="/api/now/table/incident"/></until-successful>'],
+    scatter: ['Scatter-Gather + Try Scope Isolation + Async Scope', 'Per-branch On-Error-Continue keeps Slack/Teams/PD resilient', 'Concurrently correlates recent change_request (-4h), pages PagerDuty critical team, and posts Slack #p1-warroom Card in under 10s.', '<scatter-gather><route><try><flow-ref name="notify-slack-subflow"/>...</try></route><route>...</route></scatter-gather>'],
+    'err-continue': ['On Error Continue · Client 4xx Rejection Handler', 'Zero retries; immediate audit log + clean JSON error', 'Handles APIKIT:BAD_REQUEST, JSON:SCHEMA_NOT_HONOURED & APP:INVALID_HMAC -> returns HTTP 400/401 so Splunk knows not to retry bad data.', '<on-error-continue type="APIKIT:BAD_REQUEST, JSON:SCHEMA_NOT_HONOURED, APP:INVALID_HMAC"><set-variable value="400" variableName="httpStatus"/></on-error-continue>'],
+    'err-propagate': ['On Error Propagate · Circuit Breaker + Anypoint MQ DLQ', 'Manual ACK + 14-day Zero-Loss Replay Strategy', 'Catches SNOW 429/5xx/HTTP:TIMEOUT, flips Circuit Breaker counter, publishes payload to alerts.snow.dlq, and logs event to Splunk HEC.', '<on-error-propagate type="HTTP:TIMEOUT, SNOW:RATE_LIMIT, ANY"><anypoint-mq:publish destination="alerts.snow.dlq"/></on-error-propagate>']
+  };
+  const studioDetail = document.getElementById('studio-detail');
+  const scOrder = ['listener','schema','hmac','osv2','choice','snow','scatter','err-continue','err-propagate'];
+  let scIdx = 0, scTimer = null;
+  function showStudioNode(k){
+    const row = studioData[k]; if(!row || !studioDetail) return;
+    document.querySelectorAll('.sc-node').forEach(n => n.classList.toggle('active', n.dataset.sc === k));
+    studioDetail.innerHTML = `<div><strong>Connector / Scope:</strong> ${row[0]}</div>` +
+      `<div><strong>Policies / Resilience Guard:</strong> ${row[1]}</div>` +
+      `<div><strong>Design Strategy:</strong> ${row[2]}</div>` +
+      `<pre><code>${row[3].replace(/</g,'&lt;').replace(/>/g,'&gt;')}</code></pre>`;
+  }
+  if(studioDetail){
+    showStudioNode('listener');
+    document.querySelectorAll('.sc-node').forEach(b => b.addEventListener('click', () => {
+      scIdx = Math.max(0, scOrder.indexOf(b.dataset.sc));
+      showStudioNode(b.dataset.sc);
+    }));
+    document.getElementById('studio-walk-btn')?.addEventListener('click', () => {
+      clearInterval(scTimer);
+      scIdx = 0; showStudioNode(scOrder[0]);
+      scTimer = setInterval(() => {
+        scIdx++;
+        if(scIdx >= scOrder.length){ clearInterval(scTimer); return; }
+        showStudioNode(scOrder[scIdx]);
+      }, 1600);
+    });
+    document.getElementById('studio-reset-btn')?.addEventListener('click', () => {
+      clearInterval(scTimer); scIdx = 0; showStudioNode('listener');
+    });
+  }
 
   // 11-Team Stakeholder Org Chart
   const orgTeams = [
