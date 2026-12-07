@@ -112,6 +112,21 @@ def fix_mulesoft_hub(gt: dict[str, int]) -> int:
     idx_path = MH_ROOT / "index.html"
     orig_idx = idx_path.read_text(encoding="utf-8", errors="ignore")
     idx = orig_idx
+    trending_n = len(re.findall(r'<a class="post-card"[^>]*data-cat="[^"]*trending', idx))
+    idx = re.sub(
+        r'(<meta property="og:title" content="[^"]*?)\d+( End-to-End Hands-On Setup Guides")',
+        rf"\g<1>{g}\g<2>",
+        idx,
+    )
+    idx = re.sub(
+        r'(<h1 id="portal-hero-h1">)\d+( End-to-End MuleSoft Setup Guides)',
+        rf"\g<1>{g}\g<2>",
+        idx,
+    )
+    idx = re.sub(r"All Guides \(\d+\)", f"All Guides ({g})", idx)
+    if trending_n:
+        idx = re.sub(r"View all \d+ trending guides", f"View all {trending_n} trending guides", idx)
+        idx = re.sub(r"Trending Dec 2026 \(\d+\)", f"Trending Dec 2026 ({trending_n})", idx)
     idx = re.sub(r"browse all \d+ guides\.", f"browse all {g} guides.", idx)
     idx = re.sub(r"Found these \d+ guides helpful", f"Found these {g} guides helpful", idx)
     idx = re.sub(r"Showing \d+ of \d+ guides", f"Showing {g} of {g} guides", idx)
@@ -154,10 +169,19 @@ def fix_github_io(gt: dict[str, int]) -> int:
     idx_path = GH_ROOT / "index.html"
     orig_idx = idx_path.read_text(encoding="utf-8", errors="ignore")
     idx = orig_idx
+    t_cnt = gt["topic_count"]
     idx = re.sub(r"Show all \d+ Q&amp;A answers", f"Show all {q} Q&amp;A answers", idx)
     idx = re.sub(
         r"dedicated \d+-guide MuleSoft Engineering Blog",
         f"dedicated {g}-guide MuleSoft Engineering Blog",
+        idx,
+    )
+    idx = re.sub(r"\d+ production setup guides", f"{g} production setup guides", idx)
+    idx = re.sub(r"All Sections \(\d+\)", f"All Sections ({m})", idx)
+    idx = re.sub(r"open any of the \d+ topic URLs below\.", f"open any of the {t_cnt} topic URLs below.", idx)
+    idx = re.sub(
+        r'(<span class="metric-val"[^>]*>)\d+(</span>\s*<span class="metric-label">Technical Modules</span>)',
+        rf"\g<1>{m}\g<2>",
         idx,
     )
     if idx != orig_idx:
@@ -280,8 +304,14 @@ def check_local(gt: dict[str, int]) -> list[str]:
     if mh_fd_items != g:
         failures.append(f"[mulesoft-hub] feed.xml items={mh_fd_items}, expected {g}")
 
+    mh_idx_txt = (MH_ROOT / "index.html").read_text(encoding="utf-8", errors="ignore")
+    if f'<h1 id="portal-hero-h1">{g} End-to-End MuleSoft Setup Guides' not in mh_idx_txt:
+        failures.append(f"[mulesoft-hub] index.html hero H1 missing '{g} End-to-End MuleSoft Setup Guides'")
+    if f"All Guides ({g})" not in mh_idx_txt:
+        failures.append(f"[mulesoft-hub] index.html filter pill missing 'All Guides ({g})'")
+
     mh_stale_rx = re.compile(
-        r"\b(?:268|308)\s+(?:Interview|scenario)\s+Q&|\b(?:36|38|41|42|43|44)\+?\s+(?:free\s+|hands-on\s+|MuleSoft\s+|Setup\s+|Production\s+)*(?:guides|blogs)\b",
+        r"\b(?:268|308)\s+(?:Interview|scenario)\s+Q&|\b(?:36|38|41|42|43|44|45|46)\+?\s+(?:free\s+|hands-on\s+|End-to-End\s+|MuleSoft\s+|Setup\s+|Production\s+)*(?:guides|blogs)\b",
         re.I,
     )
     for fp in get_mh_guide_files() + [MH_ROOT / "index.html"]:
@@ -488,6 +518,12 @@ def check_live(gt: dict[str, int]) -> list[str]:
             st_ky, _, _ = fetch_live(f"{base}/{key_file}")
             if st_ky != 200:
                 failures.append(f"[LIVE {label}] /{key_file} status={st_ky}")
+
+            if label == "mulesoft.niranjanpotter.dpdns.org":
+                if f"{g} End-to-End MuleSoft Setup Guides" not in home or f"All Guides ({g})" not in home:
+                    failures.append(
+                        f"[LIVE {label}] home missing '{g} End-to-End MuleSoft Setup Guides' or 'All Guides ({g})'"
+                    )
 
             if label == "niranjanpotter.dpdns.org":
                 items = re.findall(r'class="dots-tool-title">([^<]+)<', home)
