@@ -13,9 +13,9 @@
   <meta property="og:title" content="CloudHub 1.0 to CloudHub 2.0 Migration Guide: Enterprise 10-Point Checklist">
   <meta property="og:description" content="Step-by-step technical guide for migrating MuleSoft applications from CloudHub 1.0 to CloudHub 2.0 Private Spaces, Ingress routing, and Kubernetes containerization.">
   <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/cloudhub-1-to-2-migration-guide.html">
-  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/og-article.png?v=20261203">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/phase3-diagrams/cloudhub-1-to-2-migration-guide-arch.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/og-article.png?v=20261203">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/phase3-diagrams/cloudhub-1-to-2-migration-guide-arch.png">
   <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%230B1F4B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
   <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
@@ -85,7 +85,7 @@
   "datePublished": "2026-11-18T00:00:00+00:00",
   "dateModified": "2026-11-20T00:00:00+00:00",
   "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/cloudhub-1-to-2-migration-guide.html",
-  "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/og-article.png?v=20261203"
+  "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/phase3-diagrams/cloudhub-1-to-2-migration-guide-arch.png"
 }
   </script>
   <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
@@ -159,7 +159,12 @@
 <h2 id="overview">How Does This MuleSoft Architecture Work? (Key Takeaways)</h2>
           <p>Migrate Mule 4 apps cleanly from CloudHub 1.0 to CloudHub 2.0 Private Spaces with strict port 8081 bindings, ephemeral disk safety, Ingress TLS, and Maven 4.x config.</p>
 
-          <!-- PORTAL:START:ANYPOINT_VIEW -->
+          
+<figure class="guide-fig" style="margin:22px 0;">
+  <img src="assets/img/phase3-diagrams/cloudhub-1-to-2-migration-guide-arch.png" alt="CLOUDHUB 1.0 TO CLOUDHUB 2.0 MIGRATION ARCHITECTURE" width="1600" height="900" loading="lazy" style="width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--border);">
+  <figcaption style="margin-top:8px;font-size:0.86rem;color:var(--muted);text-align:center;">CloudHub 1.0 to 2.0 migration architecture: replacing legacy VPC/DLB with Kubernetes-backed Private Spaces, Ingress TLS 1.3, and rolling replica cutover.</figcaption>
+</figure>
+<!-- PORTAL:START:ANYPOINT_VIEW -->
 <!-- PORTAL:START:NOV_UPDATE -->
 <div class="nov-update-callout" role="note" aria-label="November 2026 Platform Update">
   <p><strong>Oct–Nov 2026 Urgent Migration Deadline:</strong> On <strong>October 31, 2026</strong>, CloudHub 1.0 Dedicated Load Balancers (DLBs) permanently terminated inbound TLS 1.0/1.1 connections across all Mule runtimes. When migrating to CloudHub 2.0 Private Spaces, remember the 30-day DNS parallel cutover target, the 6-month limit for decommissioning legacy VPC/DLB entitlements, and choosing between <strong>Mule 4.9 LTS</strong> and <strong>Mule 4.13 Edge</strong> (Oct 2026).</p>
