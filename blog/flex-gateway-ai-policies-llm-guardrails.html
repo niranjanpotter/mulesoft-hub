@@ -13,7 +13,7 @@
 <meta property="og:title" content="Anypoint Flex Gateway AI Policies: Token Rate Limits, Prompt Guardrails, PII Masking &amp; Semantic Cache">
 <meta property="og:description" content="Configure Anypoint Flex Gateway as an Enterprise Model Proxy with token-based rate limits, PII masking, prompt guardrails, and semantic caching.">
 <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/flex-gateway-ai-policies-llm-guardrails.html">
-<meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/og-article.png?v=20261203">
+<meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/phase2-diagrams/flex-gateway-ai-policies-llm-guardrails-arch.png">
 <meta name="twitter:card" content="summary_large_image">
   <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%230B1F4B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
@@ -112,7 +112,12 @@
             <li><strong>Semantic caching slashes spend by 30–60% when scoped safely:</strong> Vector similarity lookups turn 2.5-second LLM calls into 35ms cache hits, provided you partition cache keys by tenant/role and never cache unmasked user-specific state.</li>
           </ul>
 
-          <!-- PORTAL:START:ANYPOINT_VIEW -->
+          
+<figure class="guide-fig" style="margin:22px 0;">
+  <img src="../assets/img/phase2-diagrams/flex-gateway-ai-policies-llm-guardrails-arch.png" alt="FLEX GATEWAY AI POLICIES &amp; LLM GUARDRAILS ARCHITECTURE" width="1600" height="900" loading="lazy" style="width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--border);">
+  <figcaption style="margin-top:8px;font-size:0.86rem;color:var(--muted);text-align:center;">Reference architecture: Anypoint Flex Gateway applies stacked AI security and FinOps policies before traffic reaches OpenAI, Anthropic, or Gemini endpoints.</figcaption>
+</figure>
+<!-- PORTAL:START:ANYPOINT_VIEW -->
 <!-- PORTAL:START:NOV_UPDATE -->
 <div class="nov-update-callout" role="note" aria-label="November 2026 Platform Update">
   <p><strong>Nov 2026 Omni Gateway Update (v1.14.4 &amp; v1.14.5):</strong> Anypoint Flex Gateway has evolved into <strong>MuleSoft Omni Gateway</strong> across REST, MCP, and LLM Model Proxies. Version 1.14.4 added Custom PDK access to <code>api.consumerUri</code> plus eMudhra intermediate CA protections, and version 1.14.5 (Nov 18, 2026) added configurable <code>sharedStorage.redis</code> <code>timeoutMilliseconds</code> (2000ms) and <code>maxRetries</code> (1). <a href="../blog/mulesoft-omni-gateway-flex-gateway-pdk-redis-guide.html">Read our full Omni Gateway v1.14.5 &amp; Rust PDK deep dive →</a></p>
