@@ -53,22 +53,22 @@
       <title>MuleSoft vs Azure API Management (APIM): 15 POC Questions &amp; Matrix</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-vs-azure-api-management-poc.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-vs-azure-api-management-poc.html</guid>
-      <pubDate>Sat, 28 Nov 2026 16:00:00 +0000</pubDate>
-      <description>Complete MuleSoft vs Azure API Management (APIM) POC checklist: 15 questions to ask, DataWeave vs APIM policies, hybrid runtime, pricing, and architecture trade-offs.</description>
+      <pubDate>Mon, 07 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Complete MuleSoft vs Azure API Management (APIM) POC checklist: 15 architecture questions, side-by-side APIM XML vs DataWeave 2.0 code, true 3-year TCO, hybrid co-existence, and interactive POC scorecard.</description>
     </item>
     <item>
       <title>MuleSoft for Flow: Integration — What It Does in Salesforce Flow</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide.html</guid>
-      <pubDate>Sat, 28 Nov 2026 16:00:00 +0000</pubDate>
-      <description>What does MuleSoft for Flow: Integration let you do in a Salesforce Flow? Connect external systems with third-party connectors, Exchange APIs, and no-code actions.</description>
+      <pubDate>Mon, 07 Dec 2026 16:00:00 +0000</pubDate>
+      <description>End-to-end MuleSoft for Flow: Integration guide: Flow Builder third-party connectors, Anypoint API Catalog OAS 3.0 External Services, Mule 4 System API XML, Async path best practices, and Composer vs Mule 4 comparison.</description>
     </item>
     <item>
       <title>Salesforce Connect (OData, GraphQL, SQL) vs MuleSoft External Systems</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-connect-vs-mulesoft-external-systems.html</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-connect-vs-mulesoft-external-systems.html</guid>
-      <pubDate>Sat, 28 Nov 2026 16:00:00 +0000</pubDate>
-      <description>Compare Salesforce Connect (OData, GraphQL, SQL adapters) vs MuleSoft API-Led integration for accessing external systems, large datasets, and row limits.</description>
+      <pubDate>Mon, 07 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Compare Salesforce Connect (OData 4.0, GraphQL, SQL External Objects) vs MuleSoft API-Led integration and Data Cloud Zero Copy with Mule 4 OData facade XML, DataWeave pagination, and interactive selector.</description>
     </item>
     <item>
       <title>Mule 4.13 &amp; DataWeave 2.13: Native JWT &amp; JPMS Fix Guide</title>
