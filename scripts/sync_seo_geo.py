@@ -70,6 +70,8 @@ def parse_index_cards(index_html: str) -> list[dict]:
 
 
 def default_date_for(href: str) -> str:
+    if "mulesoft-apache-kafka-confluent" in href:
+        return "2026-12-07"
     if "splunk-to-servicenow-mulesoft" in href:
         return "2026-12-05"
     if any(k in href for k in ("mulesoft-idp-intelligent-document", "mulesoft-dataweave-cli-dw")):

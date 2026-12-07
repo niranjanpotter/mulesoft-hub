@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MuleSoft Apache Kafka Connector (v4.12) End-to-End Setup: Confluent Cloud SASL_SSL, Avro Schema Registry &amp; Manual Commit</title>
+  <meta name="description" content="End-to-end MuleSoft Apache Kafka Connector v4.12 guide: Confluent Cloud SASL_SSL &amp; AWS MSK IAM, Avro Schema Registry pom.xml, MANUAL offset commit, on-error-continue DLQ vs on-error-propagate, DataWeave streaming, interactive partition simulator &amp; starter kit.">
+  <meta name="keywords" content="MuleSoft Apache Kafka Connector 4.12, MuleSoft Confluent Cloud SASL_SSL, MuleSoft Avro Schema Registry, Kafka Manual Offset Commit Mule 4, MuleSoft Kafka DLQ, CloudHub 2.0 Kafka PrivateLink">
+  <meta name="author" content="Niranjan Potter">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MuleSoft Apache Kafka Connector (v4.12) End-to-End Setup: Confluent Cloud SASL_SSL, Avro Schema Registry &amp; Manual Commit">
+  <meta property="og:description" content="End-to-end MuleSoft Apache Kafka Connector v4.12 guide: Confluent Cloud SASL_SSL &amp; AWS MSK IAM, Avro Schema Registry pom.xml, MANUAL offset commit, on-error-continue DLQ vs on-error-propagate, DataWeave streaming, interactive partition simulator &amp; starter kit.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/kafka-mulesoft/kafka-mulesoft-architecture.png">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/kafka-mulesoft/kafka-mulesoft-architecture.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%23FF6A00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="../assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <style>
+    .post-layout { grid-template-columns: 270px minmax(0, 1fr) !important; align-items: start; }
+    .post-toc { position: sticky; top: 76px; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    figure.guide-fig { margin: 22px 0; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+    .mobile-toc-wrap { display: none; margin: 18px 0; }
+    @media (max-width: 980px) {
+      .post-layout { display: block !important; width: 100% !important; }
+      .mobile-toc-wrap { display: block; }
+      .post-toc { display: none; }
+    }
+
+    /* Interactive Widgets */
+    .arch-widget { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; max-width: 100%; }
+    .aw-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .aw-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .aw-btn { cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.8rem; }
+    .aw-btn.active { background: var(--mule-blue); color: #FFFFFF; border-color: var(--mule-blue); }
+    .aw-btn.warn.active { background: #D97706; border-color: #D97706; }
+    .aw-btn.err.active { background: #DC2626; border-color: #DC2626; }
+    .flow-lane { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin: 14px 0; }
+    .fl-node { border: 2px solid var(--border); background: var(--surface-alt); border-radius: 10px; padding: 11px; text-align: center; cursor: pointer; transition: transform .15s, border-color .15s; min-width: 0; }
+    .fl-node.lit { border-color: var(--mule-blue); transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,163,224,0.22); }
+    .fl-node.lit-warn { border-color: #D97706; box-shadow: 0 4px 14px rgba(217,119,6,0.25); }
+    .fl-node.lit-err { border-color: #DC2626; box-shadow: 0 4px 14px rgba(220,38,38,0.25); }
+    .fl-node small { display: block; color: var(--muted); font-size: 0.75rem; margin-top: 3px; }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.83rem; padding: 12px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); overflow-wrap: anywhere; }
+
+    /* Partition & Lag Simulator */
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px; margin: 12px 0; }
+    .sim-ctrl { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .sim-ctrl label { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    .sim-ctrl input[type=range] { width: 100%; accent-color: var(--mule-blue); }
+    .sim-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .sim-kpi { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .sim-kpi span { display: block; font-size: 0.72rem; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+    .sim-kpi strong { display: block; font-size: 1.35rem; color: var(--navy); margin-top: 2px; }
+    .sim-kpi strong.ok { color: #16A34A; } .sim-kpi strong.warn { color: #D97706; } .sim-kpi strong.bad { color: #DC2626; }
+
+    /* Checklist + Starter Kit + FAQ */
+    .kcl-bar { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00A3E0, #22C55E); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; padding: 8px 10px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kcl-cat { display: inline-block; font-size: 0.7rem; text-transform: uppercase; background: rgba(0,163,224,0.14); color: var(--link); padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+    .anti-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 14px 0; }
+    .anti-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #DC2626; border-radius: 10px; padding: 12px 16px; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft Apache Kafka Connector (v4.12) End-to-End Setup: Confluent Cloud SASL_SSL, Avro Schema Registry & Manual Commit", "description": "End-to-end MuleSoft Apache Kafka Connector v4.12 guide: Confluent Cloud SASL_SSL & AWS MSK IAM, Avro Schema Registry pom.xml, MANUAL offset commit, on-error-continue DLQ vs on-error-propagate, DataWeave streaming, interactive partition simulator & starter kit.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-07", "dateModified": "2026-12-07", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/kafka-mulesoft/kafka-mulesoft-architecture.png"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why should you use acknowledgementMode=\"MANUAL\" instead of AUTO in MuleSoft Apache Kafka Connector v4.12?", "acceptedAnswer": {"@type": "Answer", "text": "AUTO commit advances the Kafka consumer offset on a background timer even if your downstream ERP API call crashes or the CloudHub 2.0 replica restarts mid-flight, causing silent message loss. Setting acknowledgementMode=\"MANUAL\" and calling <kafka:commit> only after durable processing guarantees at-least-once delivery."}}, {"@type": "Question", "name": "What is the difference between on-error-continue and on-error-propagate in a Kafka consumer flow?", "acceptedAnswer": {"@type": "Answer", "text": "Use on-error-continue for non-retryable poison pills (bad JSON/Avro mapping, HTTP 400/422): publish the failed record to a Dead Letter Topic (orders.created.dlq) and explicitly call <kafka:commit> so one malformed record never halts the entire partition. Use on-error-propagate for downstream 5xx, timeouts, or connectivity failures so the offset is NOT committed and the message replays once the downstream system recovers."}}, {"@type": "Question", "name": "Why does Confluent KafkaAvroDeserializer throw ClassNotFoundException in Mule 4?", "acceptedAnswer": {"@type": "Answer", "text": "Mule 4 isolates connector classloaders from application dependencies. Adding io.confluent:kafka-avro-serializer and org.apache.avro:avro in <dependencies> alone is not enough — you must also declare them inside mule-maven-plugin <sharedLibraries> so the Apache Kafka Connector plugin can load the Confluent Avro classes at runtime."}}, {"@type": "Question", "name": "How many CloudHub 2.0 replicas should you deploy for a 6-partition Kafka topic?", "acceptedAnswer": {"@type": "Answer", "text": "Never deploy more consumer replicas than partitions in the subscribed topic. For a 6-partition topic, deploy 2, 3, or 6 replicas (each replica handles 3, 2, or 1 partitions cleanly). Deploying 8 replicas leaves 2 CloudHub workers completely idle consuming vCores with zero partition assignments."}}, {"@type": "Question", "name": "What causes Kafka consumer rebalance storms in CloudHub 2.0?", "acceptedAnswer": {"@type": "Answer", "text": "If a single poll batch takes longer to process than max.poll.interval.ms (default 300,000 ms), the Kafka broker assumes the consumer hung, evicts it from the consumer group, and triggers a group-wide rebalance. Lower max.poll.records (for example, 50 instead of 500) so each batch finishes well inside max.poll.interval.ms."}}, {"@type": "Question", "name": "How do you achieve effectively-once processing with MuleSoft Kafka consumers?", "acceptedAnswer": {"@type": "Answer", "text": "Kafka consumers deliver at-least-once semantics during rebalances or crashes between ERP writes and <kafka:commit>. Pair MANUAL commit with a persistent ObjectStore v2 idempotency check keyed by eventId (24h TTL) and pass Idempotency-Key + X-Correlation-Id headers to the downstream System API."}}, {"@type": "Question", "name": "When should an enterprise choose Apache Kafka over Anypoint MQ in MuleSoft?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Apache Kafka when you need high-throughput event streaming (10,000+ msg/sec), strict per-key partition ordering, multi-consumer fan-out with independent replayable offsets, or multi-day log compaction. Choose Anypoint MQ for lightweight Mule-to-Mule decoupling, FIFO order queues, and zero broker operations overhead."}}, {"@type": "Question", "name": "How do you connect CloudHub 2.0 to Confluent Cloud or Amazon MSK securely without public internet?", "acceptedAnswer": {"@type": "Answer", "text": "Provision an AWS PrivateLink endpoint (or Transit Gateway peering) attached to your CloudHub 2.0 Private Space, bind private DNS for the bootstrap brokers and Schema Registry, enforce SASL_SSL (PLAIN/SCRAM for Confluent or SASL/AWS IAM for MSK) with endpointIdentificationAlgorithm=\"https\", and bundle the CA chain in a PKCS12 truststore."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft Apache Kafka Connector v4.12 Guide", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html"}]}</script>
+  <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="../index.html">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 47 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="../index.html" placeholder="Search 47 guides (Kafka, Splunk, IDP, MCP...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="../index.html">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › MuleSoft Apache Kafka Connector v4.12 Setup</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">On This Page</p>
+      <ol>
+        <li><a href="#problem-context">Architectural Context (v4.12)</a></li>
+        <li><a href="#reference-architecture">Reference Architecture &amp; Live Flow</a></li>
+        <li><a href="#confluent-prereqs">Confluent Cloud, MSK &amp; PrivateLink</a></li>
+        <li><a href="#maven-avro">Maven pom.xml &amp; Avro Classloader Fix</a></li>
+        <li><a href="#global-config">Global Producer &amp; Consumer XML</a></li>
+        <li><a href="#manual-commit-dlq">Manual Commit, Idempotency &amp; DLQ</a></li>
+        <li><a href="#streaming-dw">DataWeave Streaming &amp; Correlation ID</a></li>
+        <li><a href="#sizing-simulator">Partition &amp; vCore Sizing Simulator</a></li>
+        <li><a href="#tradeoffs">Kafka vs. Anypoint MQ &amp; Anti-Patterns</a></li>
+        <li><a href="#readiness-kit">Checklist, Starter Kit &amp; Interview Q&amp;As</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header">
+          <div class="post-header-copy">
+            <span class="post-kicker">Event-Driven Architecture · Apache Kafka Connector v4.12 · Mule 4.9 LTS</span>
+            <h1>MuleSoft Apache Kafka Connector (v4.12) End-to-End Setup: Confluent Cloud SASL_SSL, Avro Schema Registry &amp; Manual Commit</h1>
+            <p class="post-lede">Production blueprint for connecting CloudHub 2.0 Private Spaces to Confluent Cloud and Amazon MSK over SASL_SSL without silent message loss, Avro classloader crashes, poison-pill stalls, or consumer rebalance storms.</p>
+            <div class="post-meta">
+              <span class="trend-pill">New Dec 7, 2026</span>
+              <span>By <strong>Niranjan Potter</strong> · Principal MuleSoft Architect</span>
+              <span>~22 min read · Interactive + Starter Kit</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="mobile-toc-wrap">
+          <details class="qa-card">
+            <summary>Table of Contents (Jump to Any Section)</summary>
+            <ol>
+              <li><a href="#problem-context">Architectural Context (v4.12)</a></li>
+              <li><a href="#reference-architecture">Reference Architecture &amp; Live Flow</a></li>
+              <li><a href="#confluent-prereqs">Confluent Cloud, MSK &amp; PrivateLink</a></li>
+              <li><a href="#maven-avro">Maven pom.xml &amp; Avro Classloader Fix</a></li>
+              <li><a href="#global-config">Global Producer &amp; Consumer XML</a></li>
+              <li><a href="#manual-commit-dlq">Manual Commit, Idempotency &amp; DLQ</a></li>
+              <li><a href="#streaming-dw">DataWeave Streaming &amp; Correlation ID</a></li>
+              <li><a href="#sizing-simulator">Partition &amp; vCore Sizing Simulator</a></li>
+              <li><a href="#tradeoffs">Kafka vs. Anypoint MQ &amp; Anti-Patterns</a></li>
+              <li><a href="#readiness-kit">Checklist, Starter Kit &amp; Interview Q&amp;As</a></li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="post-body">
+          <div class="quick-answer-box" role="note" aria-label="Quick architect answer">
+            <span class="quick-answer-head">⚡ Principal Architect Quick Answer</span>
+            <p>To run <strong>Apache Kafka Connector v4.12</strong> reliably on <strong>Mule 4.9 LTS / CloudHub 2.0</strong> against Confluent Cloud or Amazon MSK: configure <code>SASL_SSL</code> with a PKCS12 truststore over AWS PrivateLink, expose <code>io.confluent:kafka-avro-serializer</code> inside <code>mule-maven-plugin &lt;sharedLibraries&gt;</code>, set <code>acknowledgementMode="MANUAL"</code> with explicit <code>&lt;kafka:commit&gt;</code> after an ObjectStore v2 idempotency guard, handle poison pills via <code>on-error-continue</code> (publish to DLQ + commit offset), and handle downstream 5xx faults via <code>on-error-propagate</code> (skip commit so the partition retries safely).</p>
+          </div>
+
+          <section id="problem-context">
+            <h2>1. Architectural Context: Why Default Kafka Demos Break in Production</h2>
+            <p>Most MuleSoft Kafka tutorials stop the moment a local Docker broker prints <code>Hello World</code>. Move that exact flow onto a multi-replica CloudHub 2.0 Private Space processing 400 order events per second from Confluent Cloud, and four failure modes hit during the first week:</p>
+            <ul>
+              <li><strong>Silent Order Loss under <code>AUTO</code> Commit:</strong> The connector advances offsets on a background interval while an ERP HTTP call is still in flight. When a worker restarts or throws HTTP 503, those orders vanish permanently.</li>
+              <li><strong>Avro <code>ClassNotFoundException</code> on Deploy:</strong> Adding Confluent's serializer to Maven <code>&lt;dependencies&gt;</code> compiles locally, then fails at runtime because Mule 4 isolates connector plugin classloaders unless <code>&lt;sharedLibraries&gt;</code> is explicitly wired.</li>
+              <li><strong>One Poison Pill Halts an Entire Partition:</strong> A malformed event triggers an uncaught transformation error; because the offset never commits, Kafka redelivers that same broken event forever while valid customer orders pile up behind it.</li>
+              <li><strong>Consumer Rebalance Storms:</strong> Polling 500 records per batch against a 400ms downstream API exceeds <code>max.poll.interval.ms</code> (300s), causing the broker to evict healthy CloudHub replicas every 5 minutes.</li>
+            </ul>
+            <p><strong>Verified Platform Baseline (MuleSoft Docs 2026):</strong> Mule 4.9 LTS (Java 17) paired with <strong>Apache Kafka Connector v4.9–v4.12</strong>, which enforces explicit <code>&lt;kafka:commit&gt;</code> via <code>commitKey</code>, resolves manual-commit registration inside error-handling scopes (v4.12.x), and supports SASL/PLAIN, SASL/SCRAM, TLS mTLS, OAUTHBEARER, and SASL/AWS IAM for Amazon MSK.</p>
+          </section>
+
+          <section id="reference-architecture">
+            <h2>2. Reference Architecture &amp; Interactive Failure-Path Topology</h2>
+            <p>Every production Kafka consumer on CloudHub 2.0 must separate three trust zones: the managed broker cluster (Confluent Cloud or Amazon MSK), the MuleSoft Private Space runtime executing idempotent processing, and downstream System APIs plus observability sinks.</p>
+
+            <figure class="guide-fig">
+              <img src="../assets/img/kafka-mulesoft/kafka-mulesoft-architecture.png" alt="Enterprise architecture diagram connecting Confluent Cloud or Amazon MSK over AWS PrivateLink SASL_SSL to MuleSoft CloudHub 2.0 Private Space with OSv2 idempotency, manual commit, DLQ, and OpenTelemetry" width="1600" height="900" loading="lazy">
+              <figcaption>Fig 1: End-to-end production topology — Confluent Cloud / Amazon MSK over AWS PrivateLink (:9092 SASL_SSL) into CloudHub 2.0 Private Space with ObjectStore v2 deduplication and DLQ isolation.</figcaption>
+            </figure>
+
+            <div class="arch-widget" id="kafka-flow-sim">
+              <div class="aw-head">
+                <div>
+                  <strong>Interactive 3-Scenario Execution Flow</strong>
+                  <div style="font-size:0.84rem;color:var(--muted)">Switch between Happy Path, Poison Pill (<code>on-error-continue</code>), and 5xx Fault (<code>on-error-propagate</code>) to inspect offset commit semantics.</div>
+                </div>
+                <div class="aw-tabs">
+                  <button type="button" class="aw-btn active" data-sc="happy">Happy Path (200 OK)</button>
+                  <button type="button" class="aw-btn warn" data-sc="poison">Poison Pill (4xx → DLQ)</button>
+                  <button type="button" class="aw-btn err" data-sc="fault">ERP 5xx (Skip Commit)</button>
+                  <button type="button" class="aw-btn" id="aw-play">▶ Play Steps</button>
+                </div>
+              </div>
+              <div class="flow-lane" id="aw-lane">
+                <div class="fl-node" data-step="0"><strong>1. Kafka Listener</strong><small>orders.created.v1 · MANUAL</small></div>
+                <div class="fl-node" data-step="1"><strong>2. Avro + Corr ID</strong><small>Schema Registry · deferred</small></div>
+                <div class="fl-node" data-step="2"><strong>3. OSv2 Dedupe</strong><small>eventId 24h TTL</small></div>
+                <div class="fl-node" data-step="3"><strong>4. ERP SAPI Call</strong><small>POST /v1/orders</small></div>
+                <div class="fl-node" data-step="4"><strong>5. Commit / DLQ</strong><small>Explicit Offset Control</small></div>
+              </div>
+              <div class="fl-log" id="aw-log">Select a scenario or click Play Steps to trace the Kafka offset lifecycle.</div>
+            </div>
+
+            <figure class="guide-fig">
+              <img src="../assets/img/kafka-mulesoft/kafka-studio-flow.png" alt="Real Anypoint Studio 7 Message Flow Designer canvas for kafka-order-consumer.xml showing Message Listener, Set Correlation ID, OSv2 Idempotent check, Transform Avro, POST ERP SAPI, Kafka Commit, and On Error Continue vs On Error Propagate trays" width="1600" height="900" loading="lazy">
+              <figcaption>Fig 2: Anypoint Studio 7 Message Flow layout (`kafka-order-consumer.xml`) separating poison-pill DLQ commits (`on-error-continue`) from transient 5xx retries (`on-error-propagate`).</figcaption>
+            </figure>
+
+            <h3>Mermaid Reference Sequence Diagram</h3>
+            <pre><code>```mermaid
+sequenceDiagram
+  autonumber
+  participant K as "Confluent Kafka (orders.created.v1)"
+  participant SR as "Schema Registry (:443)"
+  participant M as "CloudHub 2.0 Consumer (v4.12)"
+  participant OS as "ObjectStore v2 (24h TTL)"
+  participant ERP as "ERP System API"
+  participant DLQ as "Kafka DLQ (orders.created.dlq)"
+
+  K-&gt;&gt;M: Poll batch (MANUAL ack, X-Correlation-Id header)
+  M-&gt;&gt;SR: Fetch Avro schema ID (cached locally)
+  M-&gt;&gt;OS: os:contains(eventId)
+  alt Already processed
+    M-&gt;&gt;K: kafka:commit(commitKey)
+  else New event
+    M-&gt;&gt;ERP: POST /api/v1/orders (Idempotency-Key + X-Correlation-Id)
+    alt 201 Created
+      M-&gt;&gt;OS: os:store(eventId, DONE)
+      M-&gt;&gt;K: kafka:commit(commitKey)
+    else 400/422 Poison Pill (on-error-continue)
+      M-&gt;&gt;DLQ: kafka:publish(rawEvent + error metadata)
+      M-&gt;&gt;K: kafka:commit(commitKey)
+    else 503/Timeout (on-error-propagate)
+      Note over M,K: Offset NOT committed -&gt; replays after backoff
+    end
+  end
+```</code></pre>
+          </section>
+
+          <section id="confluent-prereqs">
+            <h2>3. Step-by-Step Infrastructure Setup (Confluent Cloud / Amazon MSK + CloudHub 2.0)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Step</th><th>Platform</th><th>Exact Configuration</th><th>Production Rule</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Step 1</strong></td><td>Confluent Cloud / MSK</td><td>Create <code>orders.created.v1</code> (6 partitions, RF=3, retention 7d) + <code>orders.created.dlq</code> (3 partitions, retention 14d).</td><td>Set <code>min.insync.replicas=2</code> so <code>acks=all</code> never loses acknowledged writes during broker patching.</td></tr>
+                  <tr><td><strong>Step 2</strong></td><td>Schema Registry</td><td>Register <code>order-created-v1.avsc</code> under subject <code>orders.created.v1-value</code> with <code>BACKWARD</code> compatibility.</td><td>Set <code>auto.register.schemas=false</code> in Mule so accidental field drops fail in CI instead of breaking downstream consumers.</td></tr>
+                  <tr><td><strong>Step 3</strong></td><td>RBAC / ACLs</td><td>Create dedicated Service Account <code>sa-mule-orders-papi</code> with <code>READ</code> on <code>orders.created.v1</code>, <code>READ</code> on Consumer Group <code>cg-mule-orders-v1</code>, and <code>WRITE</code> on <code>orders.created.dlq</code>.</td><td>Never reuse cluster-admin keys across Mule apps; rotate API keys quarterly via Mule Secure Properties.</td></tr>
+                  <tr><td><strong>Step 4</strong></td><td>CloudHub 2.0 Private Space</td><td>Attach AWS PrivateLink Endpoint (Confluent) or Transit Gateway (MSK); allow egress TCP <code>9092</code> (brokers) and <code>443</code> (Schema Registry).</td><td>Keep <code>endpointIdentificationAlgorithm="https"</code> enabled; bundle corporate/Confluent CA chain in <code>certs/confluent-truststore.p12</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="maven-avro">
+            <h2>4. Maven <code>pom.xml</code> &amp; Confluent Avro Classloader Fix</h2>
+            <p>The #1 deployment failure when pairing Mule 4 with Confluent Schema Registry is <code>ClassNotFoundException: io.confluent.kafka.serializers.KafkaAvroDeserializer</code>. Because Mule 4 isolates connector plugins from app dependencies, you must register Confluent's serializer and Apache Avro inside <code>&lt;sharedLibraries&gt;</code>:</p>
+            <pre><code>&lt;properties&gt;
+  &lt;mule.kafka.connector.version&gt;4.12.0&lt;/mule.kafka.connector.version&gt;
+  &lt;confluent.avro.version&gt;7.6.1&lt;/confluent.avro.version&gt;
+&lt;/properties&gt;
+
+&lt;repositories&gt;
+  &lt;repository&gt;
+    &lt;id&gt;confluent&lt;/id&gt;
+    &lt;name&gt;Confluent Maven Repository&lt;/name&gt;
+    &lt;url&gt;https://packages.confluent.io/maven/&lt;/url&gt;
+  &lt;/repository&gt;
+&lt;/repositories&gt;
+
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;com.mulesoft.connectors&lt;/groupId&gt;
+    &lt;artifactId&gt;mule-kafka-connector&lt;/artifactId&gt;
+    &lt;version&gt;${mule.kafka.connector.version}&lt;/version&gt;
+    &lt;classifier&gt;mule-plugin&lt;/classifier&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;io.confluent&lt;/groupId&gt;
+    &lt;artifactId&gt;kafka-avro-serializer&lt;/artifactId&gt;
+    &lt;version&gt;${confluent.avro.version}&lt;/version&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.apache.avro&lt;/groupId&gt;
+    &lt;artifactId&gt;avro&lt;/artifactId&gt;
+    &lt;version&gt;1.11.3&lt;/version&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;
+
+&lt;!-- CRITICAL: Expose Confluent Avro classes to Mule 4 isolated plugin classloader --&gt;
+&lt;build&gt;
+  &lt;plugins&gt;
+    &lt;plugin&gt;
+      &lt;groupId&gt;org.mule.tools.maven&lt;/groupId&gt;
+      &lt;artifactId&gt;mule-maven-plugin&lt;/artifactId&gt;
+      &lt;configuration&gt;
+        &lt;sharedLibraries&gt;
+          &lt;sharedLibrary&gt;
+            &lt;groupId&gt;io.confluent&lt;/groupId&gt;
+            &lt;artifactId&gt;kafka-avro-serializer&lt;/artifactId&gt;
+          &lt;/sharedLibrary&gt;
+          &lt;sharedLibrary&gt;
+            &lt;groupId&gt;org.apache.avro&lt;/groupId&gt;
+            &lt;artifactId&gt;avro&lt;/artifactId&gt;
+          &lt;/sharedLibrary&gt;
+        &lt;/sharedLibraries&gt;
+      &lt;/configuration&gt;
+    &lt;/plugin&gt;
+  &lt;/plugins&gt;
+&lt;/build&gt;</code></pre>
+          </section>
+
+          <section id="global-config">
+            <h2>5. Global Producer &amp; Consumer Configuration XML (SASL_SSL + Schema Registry)</h2>
+            <p>Notice three production settings that differ from starter templates: <code>acknowledgementMode="MANUAL"</code>, tuned <code>max.poll.records="50"</code> against <code>max.poll.interval.ms="300000"</code>, and producer <code>acks="all"</code> + <code>enable.idempotence="true"</code> + <code>compression.type="zstd"</code>.</p>
+            <pre><code>&lt;mule xmlns=&quot;http://www.mulesoft.org/schema/mule/core&quot;
+  xmlns:kafka=&quot;http://www.mulesoft.org/schema/mule/kafka&quot;
+  xmlns:os=&quot;http://www.mulesoft.org/schema/mule/os&quot;
+  xmlns:http=&quot;http://www.mulesoft.org/schema/mule/http&quot;
+  xmlns:secure-properties=&quot;http://www.mulesoft.org/schema/mule/secure-properties&quot;
+  xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;
+  xsi:schemaLocation=&quot;
+    http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+    http://www.mulesoft.org/schema/mule/kafka http://www.mulesoft.org/schema/mule/kafka/current/mule-kafka.xsd
+    http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+    http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd&quot;&gt;
+
+  &lt;!-- 1. Confluent Cloud SASL_SSL + Avro Schema Registry Consumer (MANUAL Commit) --&gt;
+  &lt;kafka:consumer-config name=&quot;Kafka_Orders_Consumer_Config&quot;
+      acknowledgementMode=&quot;MANUAL&quot;
+      pollingTimeout=&quot;5&quot; pollingTimeoutUnit=&quot;SECONDS&quot;&gt;
+    &lt;kafka:consumer-sasl-plain-connection
+        bootstrapServers=&quot;${kafka.bootstrap.servers}&quot;
+        groupId=&quot;${kafka.consumer.groupId}&quot;
+        username=&quot;${secure::kafka.api.key}&quot;
+        password=&quot;${secure::kafka.api.secret}&quot;
+        endpointIdentificationAlgorithm=&quot;https&quot;&gt;
+      &lt;kafka:trust-store path=&quot;certs/confluent-truststore.p12&quot;
+          password=&quot;${secure::tls.truststore.password}&quot; type=&quot;PKCS12&quot;/&gt;
+      &lt;kafka:topic-patterns&gt;
+        &lt;kafka:topic-pattern value=&quot;orders.created.v1&quot;/&gt;
+      &lt;/kafka:topic-patterns&gt;
+      &lt;kafka:additional-properties&gt;
+        &lt;kafka:additional-property key=&quot;security.protocol&quot; value=&quot;SASL_SSL&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;auto.offset.reset&quot; value=&quot;earliest&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;max.poll.records&quot; value=&quot;50&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;max.poll.interval.ms&quot; value=&quot;300000&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;session.timeout.ms&quot; value=&quot;45000&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;key.deserializer&quot; value=&quot;org.apache.kafka.common.serialization.StringDeserializer&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;value.deserializer&quot; value=&quot;io.confluent.kafka.serializers.KafkaAvroDeserializer&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;schema.registry.url&quot; value=&quot;${kafka.schema.registry.url}&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;basic.auth.credentials.source&quot; value=&quot;USER_INFO&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;basic.auth.user.info&quot; value=&quot;${secure::kafka.sr.key}:${secure::kafka.sr.secret}&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;auto.register.schemas&quot; value=&quot;false&quot;/&gt;
+      &lt;/kafka:additional-properties&gt;
+    &lt;/kafka:consumer-sasl-plain-connection&gt;
+  &lt;/kafka:consumer-config&gt;
+
+  &lt;!-- 2. Kafka Producer Config (Idempotent + acks=all for DLQ &amp; Outbound Events) --&gt;
+  &lt;kafka:producer-config name=&quot;Kafka_Producer_Config&quot;&gt;
+    &lt;kafka:producer-sasl-plain-connection
+        bootstrapServers=&quot;${kafka.bootstrap.servers}&quot;
+        username=&quot;${secure::kafka.api.key}&quot;
+        password=&quot;${secure::kafka.api.secret}&quot;
+        endpointIdentificationAlgorithm=&quot;https&quot;&gt;
+      &lt;kafka:trust-store path=&quot;certs/confluent-truststore.p12&quot;
+          password=&quot;${secure::tls.truststore.password}&quot; type=&quot;PKCS12&quot;/&gt;
+      &lt;kafka:additional-properties&gt;
+        &lt;kafka:additional-property key=&quot;security.protocol&quot; value=&quot;SASL_SSL&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;acks&quot; value=&quot;all&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;enable.idempotence&quot; value=&quot;true&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;retries&quot; value=&quot;5&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;compression.type&quot; value=&quot;zstd&quot;/&gt;
+        &lt;kafka:additional-property key=&quot;max.in.flight.requests.per.connection&quot; value=&quot;5&quot;/&gt;
+      &lt;/kafka:additional-properties&gt;
+    &lt;/kafka:producer-sasl-plain-connection&gt;
+  &lt;/kafka:producer-config&gt;
+
+  &lt;!-- 3. Persistent ObjectStore v2 for Consumer Idempotency (24h TTL) --&gt;
+  &lt;os:object-store name=&quot;Order_Idempotency_OSv2&quot;
+      persistent=&quot;true&quot;
+      entryTtl=&quot;24&quot; entryTtlUnit=&quot;HOURS&quot;
+      expirationInterval=&quot;15&quot; expirationIntervalUnit=&quot;MINUTES&quot;/&gt;
+&lt;/mule&gt;</code></pre>
+            <p><strong>Using Amazon MSK instead of Confluent Cloud?</strong> Swap <code>&lt;kafka:consumer-sasl-plain-connection&gt;</code> for the connector's <code>SASL/AWS IAM</code> connection profile (supported in Apache Kafka Connector v4.9+) and attach an IAM role with <code>kafka-cluster:Connect</code>, <code>kafka-cluster:ReadData</code>, and <code>kafka-cluster:AlterGroup</code>.</p>
+          </section>
+
+          <section id="manual-commit-dlq">
+            <h2>6. Manual Offset Commit, OSv2 Idempotency &amp; Error Handling Split</h2>
+            <p>Never treat all consumer failures identically. The error handler below explicitly separates <strong>recoverable/poison-pill data errors</strong> (<code>on-error-continue</code> → publish to <code>orders.created.dlq</code> + commit offset so the partition keeps moving) from <strong>infrastructure 5xx/timeout faults</strong> (<code>on-error-propagate</code> → leave offset uncommitted so the record replays safely after downstream recovery).</p>
+            <pre><code>&lt;flow name=&quot;orders-kafka-consumer-flow&quot; maxConcurrency=&quot;6&quot;&gt;
+  &lt;!-- MANUAL acknowledgementMode ensures offsets advance ONLY on explicit kafka:commit --&gt;
+  &lt;kafka:message-listener config-ref=&quot;Kafka_Orders_Consumer_Config&quot;
+      doc:name=&quot;Consume orders.created.v1 (MANUAL)&quot;
+      ackMode=&quot;MANUAL&quot;/&gt;
+
+  &lt;!-- Propagate or mint end-to-end X-Correlation-Id from Kafka record headers --&gt;
+  &lt;set-variable variableName=&quot;correlationId&quot;
+      value=&quot;#[attributes.headers[&#x27;X-Correlation-Id&#x27;] default correlationId]&quot;/&gt;
+  &lt;set-variable variableName=&quot;commitKey&quot; value=&quot;#[attributes.commitKey]&quot;/&gt;
+  &lt;set-variable variableName=&quot;rawEvent&quot; value=&quot;#[payload]&quot;/&gt;
+
+  &lt;!-- Streaming DataWeave 2.0 (deferred=true avoids buffering full payload in heap) --&gt;
+  &lt;ee:transform doc:name=&quot;Normalize Avro Order (deferred=true)&quot;&gt;
+    &lt;ee:message&gt;
+      &lt;ee:set-payload resource=&quot;dwl/transform-avro-order.dwl&quot;/&gt;
+    &lt;/ee:message&gt;
+    &lt;ee:variables&gt;
+      &lt;ee:set-variable variableName=&quot;eventId&quot;&gt;#[payload.orderId as String ++ &#x27;:&#x27; ++ (payload.eventVersion default &#x27;1&#x27;)]&lt;/ee:set-variable&gt;
+    &lt;/ee:variables&gt;
+  &lt;/ee:transform&gt;
+
+  &lt;!-- Step 1: ObjectStore v2 Idempotency Check (At-Least-Once -&gt; Effectively-Once) --&gt;
+  &lt;os:contains key=&quot;#[vars.eventId]&quot; objectStore=&quot;Order_Idempotency_OSv2&quot; target=&quot;alreadyProcessed&quot;/&gt;
+
+  &lt;choice doc:name=&quot;Duplicate Event?&quot;&gt;
+    &lt;when expression=&quot;#[vars.alreadyProcessed == true]&quot;&gt;
+      &lt;logger level=&quot;INFO&quot;
+          message=&quot;#[&#x27;[&#x27; ++ vars.correlationId ++ &#x27;] Duplicate event skipped: &#x27; ++ vars.eventId]&quot;/&gt;
+    &lt;/when&gt;
+    &lt;otherwise&gt;
+      &lt;!-- Step 2: Downstream ERP SAPI call with Correlation Header &amp; Streaming --&gt;
+      &lt;until-successful maxRetries=&quot;3&quot; millisBetweenRetries=&quot;2000&quot;&gt;
+        &lt;http:request method=&quot;POST&quot; config-ref=&quot;ERP_SAPI_HTTP_Config&quot;
+            path=&quot;/api/v1/orders&quot; requestStreamingMode=&quot;ALWAYS&quot;&gt;
+          &lt;http:headers&gt;&lt;![CDATA[#[{
+            &quot;X-Correlation-Id&quot;: vars.correlationId,
+            &quot;Idempotency-Key&quot;: vars.eventId,
+            &quot;Content-Type&quot;: &quot;application/json&quot;
+          }]]]&gt;&lt;/http:headers&gt;
+        &lt;/http:request&gt;
+      &lt;/until-successful&gt;
+
+      &lt;!-- Step 3: Record processed eventId BEFORE committing offset --&gt;
+      &lt;os:store key=&quot;#[vars.eventId]&quot; objectStore=&quot;Order_Idempotency_OSv2&quot;&gt;
+        &lt;os:value&gt;&lt;![CDATA[#[{ status: &quot;DONE&quot;, committedAt: now() as String }]]]&gt;&lt;/os:value&gt;
+      &lt;/os:store&gt;
+    &lt;/otherwise&gt;
+  &lt;/choice&gt;
+
+  &lt;!-- Step 4: Explicit Manual Offset Commit after durable processing --&gt;
+  &lt;kafka:commit config-ref=&quot;Kafka_Orders_Consumer_Config&quot;
+      commitKey=&quot;#[vars.commitKey]&quot; doc:name=&quot;Commit Kafka Offset&quot;/&gt;
+
+  &lt;error-handler&gt;
+    &lt;!-- RECOVERABLE / POISON-PILL ERRORS: Route to DLQ AND commit offset so partition never blocks --&gt;
+    &lt;on-error-continue type=&quot;EXPRESSION, TRANSFORMATION, HTTP:BAD_REQUEST, HTTP:UNPROCESSABLE_ENTITY&quot;
+        logException=&quot;true&quot; doc:name=&quot;Poison Pill -&gt; DLQ + Commit&quot;&gt;
+      &lt;kafka:publish config-ref=&quot;Kafka_Producer_Config&quot;
+          topic=&quot;orders.created.dlq&quot;
+          key=&quot;#[vars.eventId default vars.correlationId]&quot;&gt;
+        &lt;kafka:message&gt;&lt;![CDATA[#[output application/json --- {
+          correlationId: vars.correlationId,
+          errorType: error.errorType.identifier,
+          errorDescription: error.description,
+          sourceTopic: attributes.topic,
+          partition: attributes.partition,
+          offset: attributes.offset,
+          failedAt: now() as String,
+          originalPayload: vars.rawEvent
+        }]]]&gt;&lt;/kafka:message&gt;
+        &lt;kafka:headers&gt;&lt;![CDATA[#[{
+          &quot;X-Correlation-Id&quot;: vars.correlationId,
+          &quot;X-DLQ-Reason&quot;: error.errorType.identifier
+        }]]]&gt;&lt;/kafka:headers&gt;
+      &lt;/kafka:publish&gt;
+      &lt;!-- Commit poison-pill offset AFTER DLQ publish succeeds --&gt;
+      &lt;kafka:commit config-ref=&quot;Kafka_Orders_Consumer_Config&quot;
+          commitKey=&quot;#[vars.commitKey]&quot; doc:name=&quot;Commit After DLQ&quot;/&gt;
+    &lt;/on-error-continue&gt;
+
+    &lt;!-- INFRASTRUCTURE / TRANSIENT 5xx FAULTS: Propagate WITHOUT committing offset --&gt;
+    &lt;on-error-propagate type=&quot;HTTP:CONNECTIVITY, HTTP:TIMEOUT, HTTP:INTERNAL_SERVER_ERROR, HTTP:SERVICE_UNAVAILABLE, OS:CONNECTIVITY&quot;
+        logException=&quot;true&quot; doc:name=&quot;Downstream 5xx -&gt; Skip Commit&quot;&gt;
+      &lt;logger level=&quot;ERROR&quot;
+          message=&quot;#[&#x27;[&#x27; ++ vars.correlationId ++ &#x27;] Transient 5xx fault on partition=&#x27; ++ (attributes.partition default -1) ++ &#x27; offset=&#x27; ++ (attributes.offset default -1) ++ &#x27;. Offset NOT committed.&#x27;]&quot;/&gt;
+    &lt;/on-error-propagate&gt;
+  &lt;/error-handler&gt;
+&lt;/flow&gt;</code></pre>
+          </section>
+
+          <section id="streaming-dw">
+            <h2>7. Streaming DataWeave 2.0 (<code>deferred=true</code>) &amp; Correlation ID Propagation</h2>
+            <p>For high-throughput Kafka batches (50–200 events per poll), enable <code>output application/json deferred=true</code> in DataWeave and <code>requestStreamingMode="ALWAYS"</code> on the outbound HTTP Request so Mule streams directly to the socket without materializing duplicate JSON strings in JVM heap:</p>
+            <pre><code>%dw 2.0
+output application/json deferred=true
+---
+{
+  correlationId: vars.correlationId,
+  orderId: payload.orderId as String,
+  customerTier: upper(payload.customerTier default &quot;STANDARD&quot;),
+  currency: payload.currency default &quot;USD&quot;,
+  totalCents: (payload.totalCents as Number default 0),
+  lineItems: (payload.items default []) map (item) -&gt; {
+    sku: item.sku,
+    qty: item.quantity as Number,
+    unitPriceCents: item.unitPriceCents as Number
+  },
+  kafkaMeta: {
+    topic: attributes.topic,
+    partition: attributes.partition,
+    offset: attributes.offset,
+    timestamp: attributes.timestamp
+  }
+}</code></pre>
+          </section>
+
+          <section id="sizing-simulator">
+            <h2>8. Interactive Kafka Partition, Replica &amp; Rebalance Safety Simulator</h2>
+            <p>Tune your production topic partitions, peak throughput, and downstream ERP latency below to calculate safe CloudHub 2.0 replica sizing, <code>max.poll.records</code>, and whether your configuration risks a <code>max.poll.interval.ms</code> rebalance storm:</p>
+            <div class="arch-widget">
+              <div class="sim-grid">
+                <div class="sim-ctrl"><label>Topic Partitions <span id="v-part">6</span></label><input type="range" id="r-part" min="1" max="24" value="6"></div>
+                <div class="sim-ctrl"><label>Peak Msg / sec <span id="v-rps">240</span></label><input type="range" id="r-rps" min="10" max="1500" step="10" value="240"></div>
+                <div class="sim-ctrl"><label>ERP P95 Latency (ms) <span id="v-lat">120</span></label><input type="range" id="r-lat" min="15" max="800" step="5" value="120"></div>
+                <div class="sim-ctrl"><label>max.poll.records <span id="v-poll">50</span></label><input type="range" id="r-poll" min="10" max="500" step="10" value="50"></div>
+              </div>
+              <div class="sim-kpis">
+                <div class="sim-kpi"><span>Recommended CH2 Replicas</span><strong id="k-rep">3 × 0.5 vCore</strong></div>
+                <div class="sim-kpi"><span>Batch Processing Time</span><strong id="k-batch">6.0 s</strong></div>
+                <div class="sim-kpi"><span>Rebalance Risk (vs 300s)</span><strong id="k-risk" class="ok">SAFE (2%)</strong></div>
+                <div class="sim-kpi"><span>Max Sustainable Msg/s</span><strong id="k-cap">400 msg/s</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="tradeoffs">
+            <h2>9. Trade-Offs (Kafka vs. Anypoint MQ vs. Salesforce Pub/Sub) &amp; 5 Anti-Patterns</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Architecture Dimension</th><th>Apache Kafka (v4.12 Connector)</th><th>Anypoint MQ</th><th>Salesforce Pub/Sub API</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Best Fit</strong></td><td>High-throughput streaming (10k+ msg/s), multi-consumer replay, strict key ordering</td><td>Mule-to-Mule decoupling, DLQ retries, FIFO queues with zero broker ops</td><td>Real-time Salesforce Platform Events &amp; Change Data Capture (CDC)</td></tr>
+                  <tr><td><strong>Replayability</strong></td><td>Full offset rewind across retention window (7d–30d+ or compacted)</td><td>Consumed once (deleted on ACK; DLQ holds failed messages)</td><td>72-hour replay window via ReplayId</td></tr>
+                  <tr><td><strong>Schema Governance</strong></td><td>Confluent Schema Registry (Avro / Protobuf / JSON Schema)</td><td>Application-level JSON Schema validation</td><td>Avro schemas managed by Salesforce Platform</td></tr>
+                  <tr><td><strong>Operational Complexity</strong></td><td>Medium–High (partitions, ACLs, rebalance tuning, PrivateLink)</td><td>Lowest (fully managed inside Anypoint Platform)</td><td>Low (managed by Salesforce org)</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>5 Production Anti-Patterns to Reject in Architecture Reviews</h3>
+            <div class="anti-grid">
+              <div class="anti-card"><strong>1. Leaving <code>AUTO</code> Commit Enabled:</strong> Guarantees silent data loss whenever a CloudHub 2.0 worker restarts mid-flight. Always enforce <code>MANUAL</code> + explicit <code>&lt;kafka:commit&gt;</code>.</div>
+              <div class="anti-card"><strong>2. Committing Offsets Inside an <code>Async</code> Scope:</strong> Passing <code>commitKey</code> into an asynchronous background thread disconnects offset advancement from downstream durability and breaks sequential partition guarantees.</div>
+              <div class="anti-card"><strong>3. Deploying More Replicas Than Partitions:</strong> Running 6 CloudHub replicas against a 3-partition topic wastes 50% of your vCores on permanently idle consumers.</div>
+              <div class="anti-card"><strong>4. Leaving <code>auto.register.schemas=true</code> in Prod:</strong> Lets a broken dev producer register incompatible Avro schemas directly in Production Schema Registry.</div>
+              <div class="anti-card"><strong>5. Retrying Poison Pills Forever:</strong> Propagating a deterministic <code>400 Bad Request</code> or DataWeave mapping bug without a DLQ freezes that partition indefinitely.</div>
+            </div>
+          </section>
+
+          <section id="readiness-kit">
+            <h2>10. Production Readiness Checklist, Starter Kit Downloads &amp; Interview Q&amp;As</h2>
+            <div class="arch-widget">
+              <div class="aw-head">
+                <strong>12-Point Go-Live Verification Gate (Saved Offline)</strong>
+                <span id="kcl-status" style="font-weight:700;color:var(--link)">0 / 12 verified (0%)</span>
+              </div>
+              <div class="kcl-bar"><div class="kcl-fill" id="kcl-fill"></div></div>
+              <ul class="kcl-list"><li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="0"/> <span><strong class="kcl-cat">Security</strong> SASL_SSL enabled with endpointIdentificationAlgorithm=&quot;https&quot; and PKCS12 CA truststore (no plaintext 9092).</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="1"/> <span><strong class="kcl-cat">Security</strong> Kafka API key, secret, and Schema Registry credentials stored in Mule Secure Properties / Secrets Manager.</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="2"/> <span><strong class="kcl-cat">Security</strong> auto.register.schemas=false in Production so producers cannot silently mutate backward-compatible Avro contracts.</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="3"/> <span><strong class="kcl-cat">Reliability</strong> acknowledgementMode=&quot;MANUAL&quot; configured on consumer; &lt;kafka:commit&gt; runs only after durable downstream write.</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="4"/> <span><strong class="kcl-cat">Reliability</strong> Producer configured with acks=all, enable.idempotence=true, compression.type=zstd, and max.in.flight.requests.per.connection=5.</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="5"/> <span><strong class="kcl-cat">Reliability</strong> Error handler separates on-error-continue (poison pill -&gt; DLQ + commit) from on-error-propagate (5xx -&gt; skip commit).</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="6"/> <span><strong class="kcl-cat">Reliability</strong> Persistent ObjectStore v2 idempotency guard (24h TTL) prevents duplicate ERP writes during consumer rebalances.</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="7"/> <span><strong class="kcl-cat">Performance</strong> max.poll.records tuned so (max.poll.records × P99 downstream latency) &lt; 40% of max.poll.interval.ms.</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="8"/> <span><strong class="kcl-cat">Performance</strong> DataWeave uses output application/json deferred=true and HTTP Request uses streaming to avoid heap spikes.</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="9"/> <span><strong class="kcl-cat">Sizing</strong> CloudHub 2.0 replica count &lt;= Kafka topic partition count (divides partitions evenly with zero idle replicas).</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="10"/> <span><strong class="kcl-cat">Observability</strong> X-Correlation-Id extracted from Kafka record headers, logged in structured JSON, and exported to OpenTelemetry/Splunk.</span></label></li>
+<li><label class="kcl-item"><input type="checkbox" class="kcl-chk" data-i="11"/> <span><strong class="kcl-cat">Governance</strong> Consumer Group lag alert configured in Splunk/Prometheus when lag &gt; 5,000 messages for 5 consecutive minutes.</span></label></li></ul>
+            </div>
+
+            <h3>Downloadable Production Starter Kit (100% Offline)</h3>
+            <p>Click any file below to download the exact Mule 4.9 LTS / Kafka v4.12 artifact straight to your local workspace:</p>
+            <div class="kit-grid">
+              <button type="button" class="kit-btn" data-kit="pom">⬇ pom-kafka-avro-snippet.xml</button>
+              <button type="button" class="kit-btn" data-kit="global">⬇ global-kafka-config.xml</button>
+              <button type="button" class="kit-btn" data-kit="flow">⬇ kafka-order-consumer.xml</button>
+              <button type="button" class="kit-btn" data-kit="dwl">⬇ transform-avro-order.dwl</button>
+              <button type="button" class="kit-btn" data-kit="avro">⬇ order-created-v1.avsc</button>
+            </div>
+
+            <h3>Senior Architect Interview Questions &amp; Answers</h3>
+            <details class="qa-card"><summary>1. Why should you use acknowledgementMode=&quot;MANUAL&quot; instead of AUTO in MuleSoft Apache Kafka Connector v4.12?</summary><p>AUTO commit advances the Kafka consumer offset on a background timer even if your downstream ERP API call crashes or the CloudHub 2.0 replica restarts mid-flight, causing silent message loss. Setting acknowledgementMode=&quot;MANUAL&quot; and calling &lt;kafka:commit&gt; only after durable processing guarantees at-least-once delivery.</p></details>
+<details class="qa-card"><summary>2. What is the difference between on-error-continue and on-error-propagate in a Kafka consumer flow?</summary><p>Use on-error-continue for non-retryable poison pills (bad JSON/Avro mapping, HTTP 400/422): publish the failed record to a Dead Letter Topic (orders.created.dlq) and explicitly call &lt;kafka:commit&gt; so one malformed record never halts the entire partition. Use on-error-propagate for downstream 5xx, timeouts, or connectivity failures so the offset is NOT committed and the message replays once the downstream system recovers.</p></details>
+<details class="qa-card"><summary>3. Why does Confluent KafkaAvroDeserializer throw ClassNotFoundException in Mule 4?</summary><p>Mule 4 isolates connector classloaders from application dependencies. Adding io.confluent:kafka-avro-serializer and org.apache.avro:avro in &lt;dependencies&gt; alone is not enough — you must also declare them inside mule-maven-plugin &lt;sharedLibraries&gt; so the Apache Kafka Connector plugin can load the Confluent Avro classes at runtime.</p></details>
+<details class="qa-card"><summary>4. How many CloudHub 2.0 replicas should you deploy for a 6-partition Kafka topic?</summary><p>Never deploy more consumer replicas than partitions in the subscribed topic. For a 6-partition topic, deploy 2, 3, or 6 replicas (each replica handles 3, 2, or 1 partitions cleanly). Deploying 8 replicas leaves 2 CloudHub workers completely idle consuming vCores with zero partition assignments.</p></details>
+<details class="qa-card"><summary>5. What causes Kafka consumer rebalance storms in CloudHub 2.0?</summary><p>If a single poll batch takes longer to process than max.poll.interval.ms (default 300,000 ms), the Kafka broker assumes the consumer hung, evicts it from the consumer group, and triggers a group-wide rebalance. Lower max.poll.records (for example, 50 instead of 500) so each batch finishes well inside max.poll.interval.ms.</p></details>
+<details class="qa-card"><summary>6. How do you achieve effectively-once processing with MuleSoft Kafka consumers?</summary><p>Kafka consumers deliver at-least-once semantics during rebalances or crashes between ERP writes and &lt;kafka:commit&gt;. Pair MANUAL commit with a persistent ObjectStore v2 idempotency check keyed by eventId (24h TTL) and pass Idempotency-Key + X-Correlation-Id headers to the downstream System API.</p></details>
+<details class="qa-card"><summary>7. When should an enterprise choose Apache Kafka over Anypoint MQ in MuleSoft?</summary><p>Choose Apache Kafka when you need high-throughput event streaming (10,000+ msg/sec), strict per-key partition ordering, multi-consumer fan-out with independent replayable offsets, or multi-day log compaction. Choose Anypoint MQ for lightweight Mule-to-Mule decoupling, FIFO order queues, and zero broker operations overhead.</p></details>
+<details class="qa-card"><summary>8. How do you connect CloudHub 2.0 to Confluent Cloud or Amazon MSK securely without public internet?</summary><p>Provision an AWS PrivateLink endpoint (or Transit Gateway peering) attached to your CloudHub 2.0 Private Space, bind private DNS for the bootstrap brokers and Schema Registry, enforce SASL_SSL (PLAIN/SCRAM for Confluent or SASL/AWS IAM for MSK) with endpointIdentificationAlgorithm=&quot;https&quot;, and bundle the CA chain in a PKCS12 truststore.</p></details>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="../index.html">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const KIT = {"pom": {"name": "pom-kafka-avro-snippet.xml", "mime": "application/xml", "content": "<properties>\n  <mule.kafka.connector.version>4.12.0</mule.kafka.connector.version>\n  <confluent.avro.version>7.6.1</confluent.avro.version>\n</properties>\n\n<repositories>\n  <repository>\n    <id>confluent</id>\n    <name>Confluent Maven Repository</name>\n    <url>https://packages.confluent.io/maven/</url>\n  </repository>\n</repositories>\n\n<dependencies>\n  <dependency>\n    <groupId>com.mulesoft.connectors</groupId>\n    <artifactId>mule-kafka-connector</artifactId>\n    <version>${mule.kafka.connector.version}</version>\n    <classifier>mule-plugin</classifier>\n  </dependency>\n  <dependency>\n    <groupId>io.confluent</groupId>\n    <artifactId>kafka-avro-serializer</artifactId>\n    <version>${confluent.avro.version}</version>\n  </dependency>\n  <dependency>\n    <groupId>org.apache.avro</groupId>\n    <artifactId>avro</artifactId>\n    <version>1.11.3</version>\n  </dependency>\n</dependencies>\n\n<!-- CRITICAL: Expose Confluent Avro classes to Mule 4 isolated plugin classloader -->\n<build>\n  <plugins>\n    <plugin>\n      <groupId>org.mule.tools.maven</groupId>\n      <artifactId>mule-maven-plugin</artifactId>\n      <configuration>\n        <sharedLibraries>\n          <sharedLibrary>\n            <groupId>io.confluent</groupId>\n            <artifactId>kafka-avro-serializer</artifactId>\n          </sharedLibrary>\n          <sharedLibrary>\n            <groupId>org.apache.avro</groupId>\n            <artifactId>avro</artifactId>\n          </sharedLibrary>\n        </sharedLibraries>\n      </configuration>\n    </plugin>\n  </plugins>\n</build>"}, "global": {"name": "global-kafka-config.xml", "mime": "application/xml", "content": "<mule xmlns=\"http://www.mulesoft.org/schema/mule/core\"\n  xmlns:kafka=\"http://www.mulesoft.org/schema/mule/kafka\"\n  xmlns:os=\"http://www.mulesoft.org/schema/mule/os\"\n  xmlns:http=\"http://www.mulesoft.org/schema/mule/http\"\n  xmlns:secure-properties=\"http://www.mulesoft.org/schema/mule/secure-properties\"\n  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n  xsi:schemaLocation=\"\n    http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd\n    http://www.mulesoft.org/schema/mule/kafka http://www.mulesoft.org/schema/mule/kafka/current/mule-kafka.xsd\n    http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd\n    http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd\">\n\n  <!-- 1. Confluent Cloud SASL_SSL + Avro Schema Registry Consumer (MANUAL Commit) -->\n  <kafka:consumer-config name=\"Kafka_Orders_Consumer_Config\"\n      acknowledgementMode=\"MANUAL\"\n      pollingTimeout=\"5\" pollingTimeoutUnit=\"SECONDS\">\n    <kafka:consumer-sasl-plain-connection\n        bootstrapServers=\"${kafka.bootstrap.servers}\"\n        groupId=\"${kafka.consumer.groupId}\"\n        username=\"${secure::kafka.api.key}\"\n        password=\"${secure::kafka.api.secret}\"\n        endpointIdentificationAlgorithm=\"https\">\n      <kafka:trust-store path=\"certs/confluent-truststore.p12\"\n          password=\"${secure::tls.truststore.password}\" type=\"PKCS12\"/>\n      <kafka:topic-patterns>\n        <kafka:topic-pattern value=\"orders.created.v1\"/>\n      </kafka:topic-patterns>\n      <kafka:additional-properties>\n        <kafka:additional-property key=\"security.protocol\" value=\"SASL_SSL\"/>\n        <kafka:additional-property key=\"auto.offset.reset\" value=\"earliest\"/>\n        <kafka:additional-property key=\"max.poll.records\" value=\"50\"/>\n        <kafka:additional-property key=\"max.poll.interval.ms\" value=\"300000\"/>\n        <kafka:additional-property key=\"session.timeout.ms\" value=\"45000\"/>\n        <kafka:additional-property key=\"key.deserializer\" value=\"org.apache.kafka.common.serialization.StringDeserializer\"/>\n        <kafka:additional-property key=\"value.deserializer\" value=\"io.confluent.kafka.serializers.KafkaAvroDeserializer\"/>\n        <kafka:additional-property key=\"schema.registry.url\" value=\"${kafka.schema.registry.url}\"/>\n        <kafka:additional-property key=\"basic.auth.credentials.source\" value=\"USER_INFO\"/>\n        <kafka:additional-property key=\"basic.auth.user.info\" value=\"${secure::kafka.sr.key}:${secure::kafka.sr.secret}\"/>\n        <kafka:additional-property key=\"auto.register.schemas\" value=\"false\"/>\n      </kafka:additional-properties>\n    </kafka:consumer-sasl-plain-connection>\n  </kafka:consumer-config>\n\n  <!-- 2. Kafka Producer Config (Idempotent + acks=all for DLQ & Outbound Events) -->\n  <kafka:producer-config name=\"Kafka_Producer_Config\">\n    <kafka:producer-sasl-plain-connection\n        bootstrapServers=\"${kafka.bootstrap.servers}\"\n        username=\"${secure::kafka.api.key}\"\n        password=\"${secure::kafka.api.secret}\"\n        endpointIdentificationAlgorithm=\"https\">\n      <kafka:trust-store path=\"certs/confluent-truststore.p12\"\n          password=\"${secure::tls.truststore.password}\" type=\"PKCS12\"/>\n      <kafka:additional-properties>\n        <kafka:additional-property key=\"security.protocol\" value=\"SASL_SSL\"/>\n        <kafka:additional-property key=\"acks\" value=\"all\"/>\n        <kafka:additional-property key=\"enable.idempotence\" value=\"true\"/>\n        <kafka:additional-property key=\"retries\" value=\"5\"/>\n        <kafka:additional-property key=\"compression.type\" value=\"zstd\"/>\n        <kafka:additional-property key=\"max.in.flight.requests.per.connection\" value=\"5\"/>\n      </kafka:additional-properties>\n    </kafka:producer-sasl-plain-connection>\n  </kafka:producer-config>\n\n  <!-- 3. Persistent ObjectStore v2 for Consumer Idempotency (24h TTL) -->\n  <os:object-store name=\"Order_Idempotency_OSv2\"\n      persistent=\"true\"\n      entryTtl=\"24\" entryTtlUnit=\"HOURS\"\n      expirationInterval=\"15\" expirationIntervalUnit=\"MINUTES\"/>\n</mule>"}, "flow": {"name": "kafka-order-consumer.xml", "mime": "application/xml", "content": "<flow name=\"orders-kafka-consumer-flow\" maxConcurrency=\"6\">\n  <!-- MANUAL acknowledgementMode ensures offsets advance ONLY on explicit kafka:commit -->\n  <kafka:message-listener config-ref=\"Kafka_Orders_Consumer_Config\"\n      doc:name=\"Consume orders.created.v1 (MANUAL)\"\n      ackMode=\"MANUAL\"/>\n\n  <!-- Propagate or mint end-to-end X-Correlation-Id from Kafka record headers -->\n  <set-variable variableName=\"correlationId\"\n      value=\"#[attributes.headers['X-Correlation-Id'] default correlationId]\"/>\n  <set-variable variableName=\"commitKey\" value=\"#[attributes.commitKey]\"/>\n  <set-variable variableName=\"rawEvent\" value=\"#[payload]\"/>\n\n  <!-- Streaming DataWeave 2.0 (deferred=true avoids buffering full payload in heap) -->\n  <ee:transform doc:name=\"Normalize Avro Order (deferred=true)\">\n    <ee:message>\n      <ee:set-payload resource=\"dwl/transform-avro-order.dwl\"/>\n    </ee:message>\n    <ee:variables>\n      <ee:set-variable variableName=\"eventId\">#[payload.orderId as String ++ ':' ++ (payload.eventVersion default '1')]</ee:set-variable>\n    </ee:variables>\n  </ee:transform>\n\n  <!-- Step 1: ObjectStore v2 Idempotency Check (At-Least-Once -> Effectively-Once) -->\n  <os:contains key=\"#[vars.eventId]\" objectStore=\"Order_Idempotency_OSv2\" target=\"alreadyProcessed\"/>\n\n  <choice doc:name=\"Duplicate Event?\">\n    <when expression=\"#[vars.alreadyProcessed == true]\">\n      <logger level=\"INFO\"\n          message=\"#['[' ++ vars.correlationId ++ '] Duplicate event skipped: ' ++ vars.eventId]\"/>\n    </when>\n    <otherwise>\n      <!-- Step 2: Downstream ERP SAPI call with Correlation Header & Streaming -->\n      <until-successful maxRetries=\"3\" millisBetweenRetries=\"2000\">\n        <http:request method=\"POST\" config-ref=\"ERP_SAPI_HTTP_Config\"\n            path=\"/api/v1/orders\" requestStreamingMode=\"ALWAYS\">\n          <http:headers><![CDATA[#[{\n            \"X-Correlation-Id\": vars.correlationId,\n            \"Idempotency-Key\": vars.eventId,\n            \"Content-Type\": \"application/json\"\n          }]]]></http:headers>\n        </http:request>\n      </until-successful>\n\n      <!-- Step 3: Record processed eventId BEFORE committing offset -->\n      <os:store key=\"#[vars.eventId]\" objectStore=\"Order_Idempotency_OSv2\">\n        <os:value><![CDATA[#[{ status: \"DONE\", committedAt: now() as String }]]]></os:value>\n      </os:store>\n    </otherwise>\n  </choice>\n\n  <!-- Step 4: Explicit Manual Offset Commit after durable processing -->\n  <kafka:commit config-ref=\"Kafka_Orders_Consumer_Config\"\n      commitKey=\"#[vars.commitKey]\" doc:name=\"Commit Kafka Offset\"/>\n\n  <error-handler>\n    <!-- RECOVERABLE / POISON-PILL ERRORS: Route to DLQ AND commit offset so partition never blocks -->\n    <on-error-continue type=\"EXPRESSION, TRANSFORMATION, HTTP:BAD_REQUEST, HTTP:UNPROCESSABLE_ENTITY\"\n        logException=\"true\" doc:name=\"Poison Pill -> DLQ + Commit\">\n      <kafka:publish config-ref=\"Kafka_Producer_Config\"\n          topic=\"orders.created.dlq\"\n          key=\"#[vars.eventId default vars.correlationId]\">\n        <kafka:message><![CDATA[#[output application/json --- {\n          correlationId: vars.correlationId,\n          errorType: error.errorType.identifier,\n          errorDescription: error.description,\n          sourceTopic: attributes.topic,\n          partition: attributes.partition,\n          offset: attributes.offset,\n          failedAt: now() as String,\n          originalPayload: vars.rawEvent\n        }]]]></kafka:message>\n        <kafka:headers><![CDATA[#[{\n          \"X-Correlation-Id\": vars.correlationId,\n          \"X-DLQ-Reason\": error.errorType.identifier\n        }]]]></kafka:headers>\n      </kafka:publish>\n      <!-- Commit poison-pill offset AFTER DLQ publish succeeds -->\n      <kafka:commit config-ref=\"Kafka_Orders_Consumer_Config\"\n          commitKey=\"#[vars.commitKey]\" doc:name=\"Commit After DLQ\"/>\n    </on-error-continue>\n\n    <!-- INFRASTRUCTURE / TRANSIENT 5xx FAULTS: Propagate WITHOUT committing offset -->\n    <on-error-propagate type=\"HTTP:CONNECTIVITY, HTTP:TIMEOUT, HTTP:INTERNAL_SERVER_ERROR, HTTP:SERVICE_UNAVAILABLE, OS:CONNECTIVITY\"\n        logException=\"true\" doc:name=\"Downstream 5xx -> Skip Commit\">\n      <logger level=\"ERROR\"\n          message=\"#['[' ++ vars.correlationId ++ '] Transient 5xx fault on partition=' ++ (attributes.partition default -1) ++ ' offset=' ++ (attributes.offset default -1) ++ '. Offset NOT committed.']\"/>\n    </on-error-propagate>\n  </error-handler>\n</flow>"}, "dwl": {"name": "transform-avro-order.dwl", "mime": "text/plain", "content": "%dw 2.0\noutput application/json deferred=true\n---\n{\n  correlationId: vars.correlationId,\n  orderId: payload.orderId as String,\n  customerTier: upper(payload.customerTier default \"STANDARD\"),\n  currency: payload.currency default \"USD\",\n  totalCents: (payload.totalCents as Number default 0),\n  lineItems: (payload.items default []) map (item) -> {\n    sku: item.sku,\n    qty: item.quantity as Number,\n    unitPriceCents: item.unitPriceCents as Number\n  },\n  kafkaMeta: {\n    topic: attributes.topic,\n    partition: attributes.partition,\n    offset: attributes.offset,\n    timestamp: attributes.timestamp\n  }\n}"}, "avro": {"name": "order-created-v1.avsc", "mime": "application/json", "content": "{\n  \"type\": \"record\",\n  \"name\": \"OrderCreatedEvent\",\n  \"namespace\": \"com.shopkart.orders.v1\",\n  \"fields\": [\n    { \"name\": \"orderId\", \"type\": \"string\" },\n    { \"name\": \"eventVersion\", \"type\": \"string\", \"default\": \"1\" },\n    { \"name\": \"customerTier\", \"type\": \"string\", \"default\": \"STANDARD\" },\n    { \"name\": \"currency\", \"type\": \"string\", \"default\": \"USD\" },\n    { \"name\": \"totalCents\", \"type\": \"long\" },\n    {\n      \"name\": \"items\",\n      \"type\": {\n        \"type\": \"array\",\n        \"items\": {\n          \"type\": \"record\",\n          \"name\": \"OrderItem\",\n          \"fields\": [\n            { \"name\": \"sku\", \"type\": \"string\" },\n            { \"name\": \"quantity\", \"type\": \"int\" },\n            { \"name\": \"unitPriceCents\", \"type\": \"long\" }\n          ]\n        }\n      }\n    }\n  ]\n}"}};
+
+  // 1. Interactive 3-Scenario Flow Simulator
+  const scenarios = {
+    happy: {
+      cls: 'lit',
+      logs: [
+        '[Step 1 · Listener] Polled offset=48219 from orders.created.v1 (partition=2, ackMode=MANUAL).',
+        '[Step 2 · Avro] Deserialized via Confluent Schema Registry (schemaId=104) with deferred=true; X-Correlation-Id=corr-9921a.',
+        '[Step 3 · OSv2] os:contains("ORD-8821:1") returned false -> proceeding as unique event.',
+        '[Step 4 · ERP SAPI] POST /api/v1/orders returned HTTP 201 Created in 84 ms -> stored eventId in OSv2 (24h TTL).',
+        '[Step 5 · Commit] kafka:commit(commitKey) succeeded -> partition 2 offset advanced cleanly to 48220.'
+      ]
+    },
+    poison: {
+      cls: 'lit-warn',
+      logs: [
+        '[Step 1 · Listener] Polled offset=48220 (malformed currency="INVALID" violating ERP contract).',
+        '[Step 2 · Avro] Deserialized Avro record; X-Correlation-Id=corr-9922b attached.',
+        '[Step 3 · OSv2] os:contains("ORD-8822:1") returned false.',
+        '[Step 4 · ERP SAPI] POST /api/v1/orders rejected with HTTP 422 Unprocessable Entity (deterministic poison pill).',
+        '[Step 5 · on-error-continue] Published failed record + error metadata to orders.created.dlq, then called kafka:commit so partition 2 never stalls!'
+      ]
+    },
+    fault: {
+      cls: 'lit-err',
+      logs: [
+        '[Step 1 · Listener] Polled offset=48221 from orders.created.v1 (partition=2).',
+        '[Step 2 · Avro] Deserialized Avro record cleanly; X-Correlation-Id=corr-9923c.',
+        '[Step 3 · OSv2] os:contains("ORD-8823:1") returned false.',
+        '[Step 4 · ERP SAPI] Until Successful retried 3x (2s backoff) -> ERP still returning HTTP 503 Service Unavailable.',
+        '[Step 5 · on-error-propagate] Exception propagated WITHOUT calling kafka:commit! Offset remains at 48221 for automatic replay when ERP recovers.'
+      ]
+    }
+  };
+  let curSc = 'happy', timer = null;
+  const nodes = document.querySelectorAll('#aw-lane .fl-node');
+  const logEl = document.getElementById('aw-log');
+  function showStep(idx){
+    const sc = scenarios[curSc];
+    nodes.forEach((n, i) => {
+      n.classList.remove('lit','lit-warn','lit-err');
+      if(i === idx) n.classList.add(sc.cls);
+    });
+    if(logEl) logEl.textContent = sc.logs[idx] || '';
+  }
+  document.querySelectorAll('#kafka-flow-sim .aw-btn[data-sc]').forEach(b => b.addEventListener('click', () => {
+    clearInterval(timer);
+    curSc = b.dataset.sc;
+    document.querySelectorAll('#kafka-flow-sim .aw-btn[data-sc]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    showStep(0);
+  }));
+  nodes.forEach((n, i) => n.addEventListener('click', () => { clearInterval(timer); showStep(i); }));
+  document.getElementById('aw-play')?.addEventListener('click', () => {
+    clearInterval(timer);
+    let i = 0; showStep(0);
+    timer = setInterval(() => {
+      i++;
+      if(i >= 5){ clearInterval(timer); return; }
+      showStep(i);
+    }, 1300);
+  });
+  showStep(0);
+
+  // 2. Partition, Replica & Rebalance Simulator
+  const rPart = document.getElementById('r-part'), rRps = document.getElementById('r-rps'),
+        rLat = document.getElementById('r-lat'), rPoll = document.getElementById('r-poll');
+  function calcSizing(){
+    const part = Number(rPart.value), rps = Number(rRps.value), lat = Number(rLat.value), poll = Number(rPoll.value);
+    document.getElementById('v-part').textContent = part;
+    document.getElementById('v-rps').textContent = rps;
+    document.getElementById('v-lat').textContent = lat;
+    document.getElementById('v-poll').textContent = poll;
+
+    // Sustainable throughput per partition assuming sequential offset commit per partition
+    const perPartCap = Math.max(1, Math.floor(1000 / lat));
+    const totalCap = perPartCap * part;
+    const neededReps = Math.min(part, Math.max(2, Math.ceil(rps / (perPartCap * 2))));
+    const batchSec = (poll * lat) / 1000;
+    const pctInterval = Math.round((batchSec / 300) * 100);
+
+    document.getElementById('k-rep').textContent = `${neededReps} × 0.5 vCore`;
+    document.getElementById('k-batch').textContent = `${batchSec.toFixed(1)} s`;
+    document.getElementById('k-cap').textContent = `${totalCap.toLocaleString()} msg/s`;
+    const riskEl = document.getElementById('k-risk');
+    riskEl.classList.remove('ok','warn','bad');
+    if(pctInterval >= 75){
+      riskEl.classList.add('bad');
+      riskEl.textContent = `REBALANCE RISK (${pctInterval}%)`;
+    } else if(pctInterval >= 40){
+      riskEl.classList.add('warn');
+      riskEl.textContent = `TIGHT (${pctInterval}%)`;
+    } else {
+      riskEl.classList.add('ok');
+      riskEl.textContent = `SAFE (${pctInterval}%)`;
+    }
+  }
+  [rPart, rRps, rLat, rPoll].forEach(el => el?.addEventListener('input', calcSizing));
+  calcSizing();
+
+  // 3. 12-Point Checklist
+  const chks = document.querySelectorAll('.kcl-chk');
+  const LS = 'mulesoft_kafka_cl_v1';
+  let st = {};
+  try{ st = JSON.parse(localStorage.getItem(LS) || '{}'); }catch(e){}
+  function syncCL(){
+    let n = 0;
+    chks.forEach(c => { if(c.checked) n++; st[c.dataset.i] = c.checked; });
+    try{ localStorage.setItem(LS, JSON.stringify(st)); }catch(e){}
+    const pct = Math.round((n / chks.length) * 100);
+    const fill = document.getElementById('kcl-fill'), txt = document.getElementById('kcl-status');
+    if(fill) fill.style.width = pct + '%';
+    if(txt) txt.textContent = `${n} / ${chks.length} verified (${pct}%)`;
+  }
+  chks.forEach(c => { c.checked = !!st[c.dataset.i]; c.addEventListener('change', syncCL); });
+  syncCL();
+
+  // 4. Starter Kit Downloads
+  document.querySelectorAll('.kit-btn').forEach(b => b.addEventListener('click', () => {
+    const item = KIT[b.dataset.kit];
+    if(!item) return;
+    const blob = new Blob([item.content], {type: item.mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = item.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }));
+})();
+</script>
+</body>
+</html>

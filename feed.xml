@@ -4,9 +4,16 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>46 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>47 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 05 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>MuleSoft Apache Kafka Connector (v4.12): Confluent SASL_SSL, Avro &amp; Manual Commit</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html</guid>
+      <pubDate>Mon, 07 Dec 2026 16:00:00 +0000</pubDate>
+      <description>End-to-end event-driven blueprint: Confluent Cloud / AWS MSK PrivateLink, Avro sharedLibraries pom.xml, MANUAL offset commit, on-error-continue DLQ vs on-error-propagate, interactive simulator &amp; starter kit.</description>
+    </item>
     <item>
       <title>Splunk to ServiceNow Integration via MuleSoft: Complete Incident &amp; ITSM Master Guide</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide.html</link>
