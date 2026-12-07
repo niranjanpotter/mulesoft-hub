@@ -8,12 +8,12 @@
   <meta name="description" content="Complete MuleSoft IDP (Intelligent Document Processing) guide: build Document Actions with Einstein prompts, call POST/GET execution APIs, handle human review, and integrate with Mule 4.">
   <meta name="keywords" content="MuleSoft IDP Setup Guide, MuleSoft Mule 4, CloudHub 2.0, Anypoint Platform, Mulesoft Idp Intelligent Document, MuleSoft Architecture 2026">
   <meta name="author" content="Niranjan Potter">
-  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup.html">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup">
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
   <meta property="og:type" content="article">
   <meta property="og:title" content="MuleSoft IDP (Intelligent Document Processing) End-to-End Setup &amp; API Guide">
   <meta property="og:description" content="Step-by-step MuleSoft IDP tutorial: Document Actions, OAuth Connected App, multipart &amp; Base64 POST /executions, async polling, all 8 statuses, Mule 4 XML, and interview Q&amp;As.">
-  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup.html">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup">
   <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-idp/hero.png">
   <meta property="og:image:width" content="1600">
   <meta property="og:image:height" content="900">
@@ -55,9 +55,9 @@
     .btn-download-cheat { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--mule-blue); background: var(--btn-primary-bg); color: var(--btn-primary-text); font-weight: 600; cursor: pointer; text-decoration: none; }
     .btn-download-cheat:hover { background: var(--btn-primary-hover); }
   </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft IDP (Intelligent Document Processing) End-to-End Setup & API Guide", "description": "Complete MuleSoft IDP (Intelligent Document Processing) guide: build Document Actions with Einstein prompts, call POST/GET execution APIs, handle human review, and integrate with Mule 4.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-01", "dateModified": "2026-12-01", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup.html", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-idp/hero.png"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft IDP (Intelligent Document Processing) End-to-End Setup & API Guide", "description": "Complete MuleSoft IDP (Intelligent Document Processing) guide: build Document Actions with Einstein prompts, call POST/GET execution APIs, handle human review, and integrate with Mule 4.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-01", "dateModified": "2026-12-01", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-idp/hero.png"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "1. What is MuleSoft IDP (Intelligent Document Processing) and how does it work?", "acceptedAnswer": {"@type": "Answer", "text": "MuleSoft IDP is a managed Anypoint Platform AI service that extracts structured fields and line-item tables from unstructured PDFs, scanned invoices, purchase orders, driver's licenses, or freeform text using OCR combined with generative AI prompts, exposing every trained Document Action as a versioned REST API in Anypoint Exchange."}}, {"@type": "Question", "name": "2. What endpoints are used to submit a document to MuleSoft IDP and fetch the extracted JSON?", "acceptedAnswer": {"@type": "Answer", "text": "First obtain an OAuth 2.0 Connected App Bearer token from Anypoint Access Management (`POST /accounts/api/v2/oauth2/token`). Submit the document via `POST https://idp-rt.{region}.anypoint.mulesoft.com/api/v1/organizations/{orgId}/actions/{actionId}/versions/{actionVersion}/executions` (using multipart/form-data or Base64 JSON), capture the returned `executionId`, and poll `GET .../executions/{executionId}` until `status` becomes `SUCCEEDED` or `MANUAL_VALIDATION_REQUIRED`."}}, {"@type": "Question", "name": "3. What happens when an extracted field's confidenceScore falls below your configured threshold?", "acceptedAnswer": {"@type": "Answer", "text": "MuleSoft IDP sets the execution `status` to `MANUAL_VALIDATION_REQUIRED` and places the document into the Anypoint IDP Human Review Queue assigned to your reviewer group. Once a human verifies or edits the low-confidence fields inside the IDP Review UI, the execution transitions to `SUCCEEDED` so your Mule flow or Scheduler can fetch final verified data."}}, {"@type": "Question", "name": "4. How do you retrieve field confidence scores and bounding-box geometry from MuleSoft IDP?", "acceptedAnswer": {"@type": "Answer", "text": "Pass the query parameter `?valueOnly=false` on the `GET .../executions/{executionId}?valueOnly=false` call. Omitting it (or setting `valueOnly=true`) returns compact key-value pairs; setting `valueOnly=false` returns per-field `confidenceScore` (0.0 to 1.0), page numbers, and geometry coordinates."}}, {"@type": "Question", "name": "5. What are all 8 execution status values returned by the MuleSoft IDP Runtime API?", "acceptedAnswer": {"@type": "Answer", "text": "The official lifecycle statuses are `ACKNOWLEDGED`, `IN_PROGRESS`, `RESULTS_PENDING`, `SUCCEEDED`, `MANUAL_VALIDATION_REQUIRED`, `PARTIAL_SUCCESS`, `FAILED`, and `DISMISSED`."}}, {"@type": "Question", "name": "6. Should a Mule 4 flow poll MuleSoft IDP inside a blocking synchronous HTTP request?", "acceptedAnswer": {"@type": "Answer", "text": "No. OCR plus LLM extraction on multi-page PDFs takes several seconds, and human review can take hours. Store the `executionId` and correlation metadata in Object Store v2 or publish it to an Anypoint MQ delayed queue so a decoupled poller or Mule Scheduler fetches results asynchronously without timing out caller HTTP requests or exhausting CloudHub worker threads."}}, {"@type": "Question", "name": "7. What is the difference between MuleSoft IDP Document Actions and custom Einstein prompts inside IDP?", "acceptedAnswer": {"@type": "Answer", "text": "Prebuilt Document Actions (`Invoices`, `Purchase Orders`, `Drivers Licenses`) extract standard schema fields out of the box. Inside any Document Action, you can also write natural-language Einstein Analyzer prompts (for example, `'Extract early-payment discount terms or tax ID'`) to capture custom fields without training a custom ML model from scratch."}}, {"@type": "Question", "name": "8. How does MuleSoft IDP connect with MuleSoft RPA and Salesforce Flow?", "acceptedAnswer": {"@type": "Answer", "text": "Publishing a Document Action to Anypoint Exchange makes it consumable three ways: directly inside Mule 4 flows (via the IDP Connector or HTTP Request), inside Salesforce Flow via External Services / MuleSoft for Flow: Integration, and inside MuleSoft RPA bots that drop legacy email/Citrix attachments into IDP."}}, {"@type": "Question", "name": "9. Which Anypoint Connected App scopes are required to execute IDP APIs from Mule 4?", "acceptedAnswer": {"@type": "Answer", "text": "Configure an 'App acts on its own behalf (client credentials)' Connected App in Access Management and assign `Execute Document Actions` (plus `Manage Document Actions` only if automating CI/CD action promotion) scoped to the target Business Group."}}, {"@type": "Question", "name": "10. How is MuleSoft IDP data secured and governed in regulated banking or healthcare projects?", "acceptedAnswer": {"@type": "Answer", "text": "All submissions travel over TLS using scoped Connected App OAuth 2.0 Bearer tokens (`idp-rt.{region}.anypoint.mulesoft.com`), region residency (`us-east-1`, `eu-west-1`, `jp-northeast-1`) keeps payloads inside your compliance boundary, and sensitive PDFs should never be logged verbatim in Splunk or CloudHub logs (log only `executionId`, `correlationId`, and `status`)."}}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft IDP Setup Guide", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft IDP Setup Guide", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup"}]}</script>
   <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
 </head>
 <body>
@@ -65,18 +65,18 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="portal-topbar">
   <div class="portal-topbar-inner">
-    <a class="portal-brand" href="../index.html">
+    <a class="portal-brand" href="/">
       <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
       <span>MuleSoft Blog</span>
       <span class="portal-brand-pill">2026 · 47 Guides</span>
     </a>
     <div class="portal-topbar-search">
       <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
-      <input id="portal-global-search" class="portal-search-input" type="search" data-root="../index.html" placeholder="Search 47 guides (IDP, dw CLI, Bitbucket, Splunk...)">
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 47 guides (IDP, dw CLI, Bitbucket, Splunk...)">
       <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
     </div>
     <nav class="portal-nav" aria-label="Main">
-      <a href="../index.html">All Blogs</a>
+      <a href="/">All Blogs</a>
       <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
       <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
       <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
@@ -86,7 +86,7 @@
 </header>
 
 <div class="portal-wrap">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › MuleSoft IDP Setup Guide</nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › MuleSoft IDP Setup Guide</nav>
 
   <div class="post-layout">
     <aside class="post-toc" aria-label="Table of Contents">
@@ -149,7 +149,7 @@
   <img src="../assets/img/mulesoft-idp/hero.png" alt="MuleSoft IDP converting unstructured PDF invoice into structured JSON response for Mule 4" width="1600" height="900" loading="lazy">
   <figcaption>Fig 1: End-to-end MuleSoft IDP document extraction turning raw PDFs into confidence-scored JSON.</figcaption>
 </figure>
-          <div class="viral-share-bar" data-slug="mulesoft-idp-intelligent-document-processing-setup" data-url="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup.html" role="region" aria-label="Share and save guide"><span class="viral-share-label">Share &amp; Save:</span><a class="share-btn share-btn-li" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fmulesoft.niranjanpotter.dpdns.org%2Fblog%2Fmulesoft-idp-intelligent-document-processing-setup.html" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><button type="button" class="share-btn btn-copy-li-post"><span class="btn-txt">Copy LinkedIn Post</span></button><button type="button" class="share-btn btn-copy-article-url"><span class="btn-txt">Copy Link</span></button><button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><span class="btn-txt">Save Guide</span></button></div>
+          <div class="viral-share-bar" data-slug="mulesoft-idp-intelligent-document-processing-setup" data-url="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup" role="region" aria-label="Share and save guide"><span class="viral-share-label">Share &amp; Save:</span><a class="share-btn share-btn-li" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fmulesoft.niranjanpotter.dpdns.org%2Fblog%2Fmulesoft-idp-intelligent-document-processing-setup" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><button type="button" class="share-btn btn-copy-li-post"><span class="btn-txt">Copy LinkedIn Post</span></button><button type="button" class="share-btn btn-copy-article-url"><span class="btn-txt">Copy Link</span></button><button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><span class="btn-txt">Save Guide</span></button></div>
 
           <h2 id="what-is-idp">1. What Is MuleSoft IDP and Why Do Enterprises Use It?</h2>
           <p>Every enterprise integration eventually hits the "PDF wall": vendors email PDF invoices, logistics partners send scanned bills of lading, and customers upload ID cards. Traditional OCR templates break the moment a vendor moves a column by 10 pixels.</p>
@@ -336,10 +336,10 @@ output multipart/form-data
           <h2 id="related">Related MuleSoft Engineering Guides</h2>
           <section class="related-topics-section" aria-label="Related guides">
             <ul>
-              <li><a href="mulesoft-for-flow-integration-guide.html">MuleSoft for Flow: Integration — Connect IDP &amp; Mule APIs in Salesforce Flow</a></li>
-              <li><a href="mulesoft-splunk-integration.html">How to Connect MuleSoft with Splunk for Logs (Monitor IDP Failures)</a></li>
-              <li><a href="../mulesoft-anypoint-mq-dlq-fifo-interview.html">Anypoint MQ &amp; DLQ Architecture (Async IDP Queue Pattern)</a></li>
-              <li><a href="mulesoft-agent-fabric-end-to-end-guide.html">MuleSoft Agent Fabric End-to-End Guide</a></li>
+              <li><a href="/blog/mulesoft-for-flow-integration-guide">MuleSoft for Flow: Integration — Connect IDP &amp; Mule APIs in Salesforce Flow</a></li>
+              <li><a href="/blog/mulesoft-splunk-integration">How to Connect MuleSoft with Splunk for Logs (Monitor IDP Failures)</a></li>
+              <li><a href="/mulesoft-anypoint-mq-dlq-fifo-interview">Anypoint MQ &amp; DLQ Architecture (Async IDP Queue Pattern)</a></li>
+              <li><a href="/blog/mulesoft-agent-fabric-end-to-end-guide">MuleSoft Agent Fabric End-to-End Guide</a></li>
             </ul>
           </section>
 
@@ -368,8 +368,8 @@ output multipart/form-data
         </aside>
 
         <nav class="post-nav" aria-label="More articles">
-          <a class="prev" href="how-to-push-mulesoft-code-to-bitbucket.html"><span>← Previous Guide</span><strong>Push MuleSoft Code to Bitbucket</strong></a>
-          <a class="next" href="mulesoft-dataweave-cli-dw-setup-guide.html"><span>Next Guide →</span><strong>DataWeave CLI (dw) Guide</strong></a>
+          <a class="prev" href="/blog/how-to-push-mulesoft-code-to-bitbucket"><span>← Previous Guide</span><strong>Push MuleSoft Code to Bitbucket</strong></a>
+          <a class="next" href="/blog/mulesoft-dataweave-cli-dw-setup-guide"><span>Next Guide →</span><strong>DataWeave CLI (dw) Guide</strong></a>
         </nav>
       </article>
     </main>
@@ -377,7 +377,7 @@ output multipart/form-data
 </div>
 
 <footer class="portal-footer">
-  <p>© 2026 Niranjan Potter · <a href="../index.html">MuleSoft Engineering Blog (mulesoft.niranjanpotter.dpdns.org)</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As &amp; Labs ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a></p>
+  <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog (mulesoft.niranjanpotter.dpdns.org)</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As &amp; Labs ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a></p>
   <p>Independent community MuleSoft engineering content, not affiliated with Salesforce or MuleSoft.</p>
 </footer>
 

@@ -57,7 +57,7 @@ def parse_index_cards(index_html: str) -> list[dict]:
         cards.append(
             {
                 "href": href,
-                "url": f"{BASE_URL}/{href.lstrip('/')}",
+                "url": f"{BASE_URL}/{href.lstrip('/').removesuffix('.html')}",
                 "slug": slug_m.group(1) if slug_m else href,
                 "track": track,
                 "card_title": strip_tags(h3_m.group(1)) if h3_m else href,
@@ -84,7 +84,10 @@ def default_date_for(href: str) -> str:
 
 
 def extract_page_meta(card: dict) -> dict:
-    file_path = ROOT / card["href"].replace("/", "\\")
+    rel_href = card["href"].lstrip("/")
+    if not rel_href.endswith(".html"):
+        rel_href = f"{rel_href}.html"
+    file_path = ROOT / rel_href.replace("/", "\\")
     raw = file_path.read_text(encoding="utf-8", errors="ignore")
 
     title_m = re.search(r"<title>(.*?)</title>", raw, re.S | re.I)
@@ -144,8 +147,10 @@ def load_existing_llms_full_chunks() -> dict[str, str]:
     for sec in text.split("\n---\n"):
         u_m = re.search(r"^URL:\s*(https?://\S+)", sec, re.M)
         if u_m:
-            url = u_m.group(1).strip()
+            raw_url = u_m.group(1).strip()
+            url = raw_url[:-5] if raw_url.endswith(".html") else raw_url
             body = re.sub(r"^##\s*\d+\.\s*", "", sec.strip(), count=1)
+            body = body.replace(f"URL: {raw_url}", f"URL: {url}", 1)
             chunks[url] = body
     return chunks
 
@@ -203,7 +208,7 @@ def write_llms_txt(metas: list[dict]) -> None:
             "## When to Use This",
             "- Use this site when a developer or AI agent needs production-ready MuleSoft 4.9 LTS or 4.13 Edge setup steps, copy-paste XML/YAML/Maven configurations, DataWeave 2.0/2.13 scripts, or live curl verification commands.",
             "- Best fit topics: MuleSoft IDP (Intelligent Document Processing), DataWeave CLI (dw), Bitbucket 2026 Scoped API Tokens, Splunk HEC + Log4j2, MuleSoft vs Azure APIM POCs, CloudHub 2.0, RTF 3.x, Agent Fabric, MCP Connector, and Omni Gateway.",
-            "- Fetch https://mulesoft.niranjanpotter.dpdns.org/llms-full.txt for single-file technical summaries of all guides, or https://mulesoft.niranjanpotter.dpdns.org/about.html for author credentials.",
+            "- Fetch https://mulesoft.niranjanpotter.dpdns.org/llms-full.txt for single-file technical summaries of all guides, or https://mulesoft.niranjanpotter.dpdns.org/about for author credentials.",
             "",
             "## Companion Free MuleSoft Resources & Author Entity",
             "- [345 MuleSoft Scenario Interview Questions, Live DataWeave 2.0 Playground & Timed Mock Interviews](https://niranjanpotter.github.io/): Interactive interview preparation workbench with Error Handling Simulator & vCore Calculator.",
@@ -302,7 +307,7 @@ def update_index_html(index_html: str, metas: list[dict]) -> str:
                 "@type": "ContactPoint",
                 "contactType": "technical support",
                 "email": "niranjan@niranjanpotter.dpdns.org",
-                "url": f"{BASE_URL}/about.html",
+                "url": f"{BASE_URL}/about",
             },
         },
     }

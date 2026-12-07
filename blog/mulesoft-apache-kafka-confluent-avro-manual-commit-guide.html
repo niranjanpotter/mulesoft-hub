@@ -8,12 +8,12 @@
   <meta name="description" content="End-to-end MuleSoft Apache Kafka Connector v4.12 guide: Confluent Cloud SASL_SSL &amp; AWS MSK IAM, Avro Schema Registry pom.xml, MANUAL offset commit, on-error-continue DLQ vs on-error-propagate, DataWeave streaming, interactive partition simulator &amp; starter kit.">
   <meta name="keywords" content="MuleSoft Apache Kafka Connector 4.12, MuleSoft Confluent Cloud SASL_SSL, MuleSoft Avro Schema Registry, Kafka Manual Offset Commit Mule 4, MuleSoft Kafka DLQ, CloudHub 2.0 Kafka PrivateLink">
   <meta name="author" content="Niranjan Potter">
-  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide">
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
   <meta property="og:type" content="article">
   <meta property="og:title" content="MuleSoft Apache Kafka Connector (v4.12) End-to-End Setup: Confluent Cloud SASL_SSL, Avro Schema Registry &amp; Manual Commit">
   <meta property="og:description" content="End-to-end MuleSoft Apache Kafka Connector v4.12 guide: Confluent Cloud SASL_SSL &amp; AWS MSK IAM, Avro Schema Registry pom.xml, MANUAL offset commit, on-error-continue DLQ vs on-error-propagate, DataWeave streaming, interactive partition simulator &amp; starter kit.">
-  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide">
   <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/kafka-mulesoft/kafka-mulesoft-architecture.png">
   <meta property="og:image:width" content="1600">
   <meta property="og:image:height" content="900">
@@ -86,9 +86,9 @@
     .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     .table-wrap th { background: var(--surface-alt); font-weight: 700; }
   </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft Apache Kafka Connector (v4.12) End-to-End Setup: Confluent Cloud SASL_SSL, Avro Schema Registry & Manual Commit", "description": "End-to-end MuleSoft Apache Kafka Connector v4.12 guide: Confluent Cloud SASL_SSL & AWS MSK IAM, Avro Schema Registry pom.xml, MANUAL offset commit, on-error-continue DLQ vs on-error-propagate, DataWeave streaming, interactive partition simulator & starter kit.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-07", "dateModified": "2026-12-07", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/kafka-mulesoft/kafka-mulesoft-architecture.png"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft Apache Kafka Connector (v4.12) End-to-End Setup: Confluent Cloud SASL_SSL, Avro Schema Registry & Manual Commit", "description": "End-to-end MuleSoft Apache Kafka Connector v4.12 guide: Confluent Cloud SASL_SSL & AWS MSK IAM, Avro Schema Registry pom.xml, MANUAL offset commit, on-error-continue DLQ vs on-error-propagate, DataWeave streaming, interactive partition simulator & starter kit.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-07", "dateModified": "2026-12-07", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/kafka-mulesoft/kafka-mulesoft-architecture.png"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why should you use acknowledgementMode=\"MANUAL\" instead of AUTO in MuleSoft Apache Kafka Connector v4.12?", "acceptedAnswer": {"@type": "Answer", "text": "AUTO commit advances the Kafka consumer offset on a background timer even if your downstream ERP API call crashes or the CloudHub 2.0 replica restarts mid-flight, causing silent message loss. Setting acknowledgementMode=\"MANUAL\" and calling <kafka:commit> only after durable processing guarantees at-least-once delivery."}}, {"@type": "Question", "name": "What is the difference between on-error-continue and on-error-propagate in a Kafka consumer flow?", "acceptedAnswer": {"@type": "Answer", "text": "Use on-error-continue for non-retryable poison pills (bad JSON/Avro mapping, HTTP 400/422): publish the failed record to a Dead Letter Topic (orders.created.dlq) and explicitly call <kafka:commit> so one malformed record never halts the entire partition. Use on-error-propagate for downstream 5xx, timeouts, or connectivity failures so the offset is NOT committed and the message replays once the downstream system recovers."}}, {"@type": "Question", "name": "Why does Confluent KafkaAvroDeserializer throw ClassNotFoundException in Mule 4?", "acceptedAnswer": {"@type": "Answer", "text": "Mule 4 isolates connector classloaders from application dependencies. Adding io.confluent:kafka-avro-serializer and org.apache.avro:avro in <dependencies> alone is not enough — you must also declare them inside mule-maven-plugin <sharedLibraries> so the Apache Kafka Connector plugin can load the Confluent Avro classes at runtime."}}, {"@type": "Question", "name": "How many CloudHub 2.0 replicas should you deploy for a 6-partition Kafka topic?", "acceptedAnswer": {"@type": "Answer", "text": "Never deploy more consumer replicas than partitions in the subscribed topic. For a 6-partition topic, deploy 2, 3, or 6 replicas (each replica handles 3, 2, or 1 partitions cleanly). Deploying 8 replicas leaves 2 CloudHub workers completely idle consuming vCores with zero partition assignments."}}, {"@type": "Question", "name": "What causes Kafka consumer rebalance storms in CloudHub 2.0?", "acceptedAnswer": {"@type": "Answer", "text": "If a single poll batch takes longer to process than max.poll.interval.ms (default 300,000 ms), the Kafka broker assumes the consumer hung, evicts it from the consumer group, and triggers a group-wide rebalance. Lower max.poll.records (for example, 50 instead of 500) so each batch finishes well inside max.poll.interval.ms."}}, {"@type": "Question", "name": "How do you achieve effectively-once processing with MuleSoft Kafka consumers?", "acceptedAnswer": {"@type": "Answer", "text": "Kafka consumers deliver at-least-once semantics during rebalances or crashes between ERP writes and <kafka:commit>. Pair MANUAL commit with a persistent ObjectStore v2 idempotency check keyed by eventId (24h TTL) and pass Idempotency-Key + X-Correlation-Id headers to the downstream System API."}}, {"@type": "Question", "name": "When should an enterprise choose Apache Kafka over Anypoint MQ in MuleSoft?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Apache Kafka when you need high-throughput event streaming (10,000+ msg/sec), strict per-key partition ordering, multi-consumer fan-out with independent replayable offsets, or multi-day log compaction. Choose Anypoint MQ for lightweight Mule-to-Mule decoupling, FIFO order queues, and zero broker operations overhead."}}, {"@type": "Question", "name": "How do you connect CloudHub 2.0 to Confluent Cloud or Amazon MSK securely without public internet?", "acceptedAnswer": {"@type": "Answer", "text": "Provision an AWS PrivateLink endpoint (or Transit Gateway peering) attached to your CloudHub 2.0 Private Space, bind private DNS for the bootstrap brokers and Schema Registry, enforce SASL_SSL (PLAIN/SCRAM for Confluent or SASL/AWS IAM for MSK) with endpointIdentificationAlgorithm=\"https\", and bundle the CA chain in a PKCS12 truststore."}}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft Apache Kafka Connector v4.12 Guide", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft Apache Kafka Connector v4.12 Guide", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide"}]}</script>
   <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
 </head>
 <body>
@@ -96,18 +96,18 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="portal-topbar">
   <div class="portal-topbar-inner">
-    <a class="portal-brand" href="../index.html">
+    <a class="portal-brand" href="/">
       <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
       <span>MuleSoft Blog</span>
       <span class="portal-brand-pill">2026 · 47 Guides</span>
     </a>
     <div class="portal-topbar-search">
       <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
-      <input id="portal-global-search" class="portal-search-input" type="search" data-root="../index.html" placeholder="Search 47 guides (Kafka, Splunk, IDP, MCP...)">
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 47 guides (Kafka, Splunk, IDP, MCP...)">
       <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
     </div>
     <nav class="portal-nav" aria-label="Main">
-      <a href="../index.html">All Blogs</a>
+      <a href="/">All Blogs</a>
       <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
       <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
       <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
@@ -117,7 +117,7 @@
 </header>
 
 <div class="portal-wrap">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › MuleSoft Apache Kafka Connector v4.12 Setup</nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › MuleSoft Apache Kafka Connector v4.12 Setup</nav>
 
   <div class="post-layout">
     <aside class="post-toc" aria-label="Table of Contents">
@@ -616,7 +616,7 @@ output application/json deferred=true
 
 <footer class="portal-footer">
   <div class="portal-footer-inner">
-    <p>© 2026 Niranjan Potter · <a href="../index.html">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
   </div>
 </footer>
 

@@ -8,12 +8,12 @@
   <meta name="description" content="End-to-end MuleSoft for Flow: Integration guide: Flow Builder third-party connectors, Anypoint API Catalog OAS 3.0 External Services, Mule 4 System API XML, Async path best practices, and Composer vs Mule 4 comparison.">
   <meta name="keywords" content="MuleSoft for Flow Integration, Salesforce Flow Builder MuleSoft Connectors, Anypoint API Catalog Salesforce, MuleSoft for Flow vs Composer vs Anypoint, Agentforce Flow Actions MuleSoft, Salesforce External Services OAS 3.0">
   <meta name="author" content="Niranjan Potter">
-  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide.html">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide">
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
   <meta property="og:type" content="article">
   <meta property="og:title" content="MuleSoft for Flow: Integration — Architecture, Setup &amp; When to Use Mule 4 Instead">
   <meta property="og:description" content="End-to-end MuleSoft for Flow: Integration guide: Flow Builder third-party connectors, Anypoint API Catalog OAS 3.0 External Services, Mule 4 System API XML, Async path best practices, and Composer vs Mule 4 comparison.">
-  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide.html">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide">
   <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/phase1-upgrades/mulesoft-for-flow-integration-arch.png">
   <meta property="og:image:width" content="1600">
   <meta property="og:image:height" content="900">
@@ -51,9 +51,9 @@
     .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
     .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
   </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft for Flow: Integration — Architecture, Setup & When to Use Mule 4 Instead", "description": "End-to-end MuleSoft for Flow: Integration guide: Flow Builder third-party connectors, Anypoint API Catalog OAS 3.0 External Services, Mule 4 System API XML, Async path best practices, and Composer vs Mule 4 comparison.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-11-28", "dateModified": "2026-12-07", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide.html", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/phase1-upgrades/mulesoft-for-flow-integration-arch.png"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft for Flow: Integration — Architecture, Setup & When to Use Mule 4 Instead", "description": "End-to-end MuleSoft for Flow: Integration guide: Flow Builder third-party connectors, Anypoint API Catalog OAS 3.0 External Services, Mule 4 System API XML, Async path best practices, and Composer vs Mule 4 comparison.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-11-28", "dateModified": "2026-12-07", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/phase1-upgrades/mulesoft-for-flow-integration-arch.png"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does MuleSoft for Flow: Integration let you do in Salesforce Flow?", "acceptedAnswer": {"@type": "Answer", "text": "It lets Salesforce admins and builders invoke governed third-party SaaS connectors (Slack, Jira, NetSuite, Workday, Snowflake) and Anypoint Exchange APIs directly as typed Flow Actions—without writing custom @InvocableMethod Apex callouts."}}, {"@type": "Question", "name": "How is MuleSoft for Flow different from MuleSoft Composer?", "acceptedAnswer": {"@type": "Answer", "text": "MuleSoft Composer runs in a separate web UI outside Flow Builder for business ops syncs, whereas MuleSoft for Flow embeds connector and API Catalog actions natively inside Salesforce Flow Builder and Agentforce."}}, {"@type": "Question", "name": "Why must external MuleSoft actions run on an Asynchronous path in Record-Triggered Flows?", "acceptedAnswer": {"@type": "Answer", "text": "Salesforce blocks synchronous HTTP callouts after uncommitted DML in the same transaction. Placing external actions on a Run Asynchronously path avoids uncommitted-work errors and keeps user record saves fast."}}, {"@type": "Question", "name": "When should you build a Mule 4 System API instead of using a direct Flow connector?", "acceptedAnswer": {"@type": "Answer", "text": "Build a Mule 4 System API whenever you need on-premises SAP/Oracle connectivity, complex DataWeave 2.0 streaming transforms, high-volume batch processing, or Anypoint MQ DLQ retry guarantees."}}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft for Flow: Integration", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft for Flow: Integration", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide"}]}</script>
   <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
 </head>
 <body>
@@ -61,18 +61,18 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="portal-topbar">
   <div class="portal-topbar-inner">
-    <a class="portal-brand" href="../index.html">
+    <a class="portal-brand" href="/">
       <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
       <span>MuleSoft Blog</span>
       <span class="portal-brand-pill">2026 · 47 Guides</span>
     </a>
     <div class="portal-topbar-search">
       <label class="sr-only" for="portal-global-search">Search 47 MuleSoft guides, connectors, and setup steps</label>
-      <input id="portal-global-search" class="portal-search-input" type="search" data-root="../index.html" placeholder="Search 47 guides (Kafka, Splunk, IDP, MCP...)">
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 47 guides (Kafka, Splunk, IDP, MCP...)">
       <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
     </div>
     <nav class="portal-nav" aria-label="Main">
-      <a href="../index.html">All Blogs</a>
+      <a href="/">All Blogs</a>
       <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
       <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
       <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
@@ -82,7 +82,7 @@
 </header>
 
 <div class="portal-wrap">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › MuleSoft for Flow: Integration</nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › MuleSoft for Flow: Integration</nav>
   <div class="post-layout">
     <aside class="post-toc" aria-label="Table of Contents">
       <p class="toc-title">On This Page</p>
@@ -267,8 +267,8 @@ output application/json --- { error: error.description, correlationId: vars.corr
         </div>
 
         <nav class="post-nav" aria-label="More articles">
-          <a class="prev" href="mulesoft-vs-azure-api-management-poc.html"><span>← Previous Guide</span><strong>MuleSoft vs Azure APIM POC</strong></a>
-          <a class="next" href="salesforce-connect-vs-mulesoft-external-systems.html"><span>Next Guide →</span><strong>Salesforce Connect vs MuleSoft</strong></a>
+          <a class="prev" href="/blog/mulesoft-vs-azure-api-management-poc"><span>← Previous Guide</span><strong>MuleSoft vs Azure APIM POC</strong></a>
+          <a class="next" href="/blog/salesforce-connect-vs-mulesoft-external-systems"><span>Next Guide →</span><strong>Salesforce Connect vs MuleSoft</strong></a>
         </nav>
       </article>
     </main>
@@ -277,7 +277,7 @@ output application/json --- { error: error.description, correlationId: vars.corr
 
 <footer class="portal-footer">
   <div class="portal-footer-inner">
-    <p>© 2026 Niranjan Potter · <a href="../index.html">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
   </div>
 </footer>
 <script>

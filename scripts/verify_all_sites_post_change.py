@@ -218,7 +218,7 @@ def fix_github_io(gt: dict[str, int]) -> int:
 
 def _canonical_eih_tail(qa_count: int, guide_count: int, indent: str) -> str:
     return (
-        f'{indent}<a class="dots-tool-item" href="muleguard.html" style="border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.06);">\n'
+        f'{indent}<a class="dots-tool-item" href="/muleguard" style="border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.06);">\n'
         f'{indent}  <span class="dots-tool-title">🛡️ 14. MuleGuard: VS Code &amp; Maven Suite ↗</span>\n'
         f'{indent}  <span class="dots-tool-sub">Enterprise code review, security scanner, DataWeave advisor &amp; CI/CD quality gate</span>\n'
         f"{indent}</a>\n"

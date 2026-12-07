@@ -8,12 +8,12 @@
   <meta name="description" content="Step-by-step guide to set up Bitbucket and check in MuleSoft code from Anypoint Studio, Git Bash, and Anypoint Code Builder. Updated for 2026 Bitbucket API Tokens (replacing retired App Passwords), SSH keys, .gitignore, and troubleshooting.">
   <meta name="keywords" content="How to Push MuleSoft Code to Bitbucket (Anypoint Studio &amp; Git), MuleSoft Mule 4, CloudHub 2.0, Anypoint Platform, Mulesoft Bitbucket, MuleSoft Architecture 2026">
   <meta name="author" content="Niranjan Potter">
-  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket.html">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket">
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
   <meta property="og:type" content="article">
   <meta property="og:title" content="How to Push &amp; Check In MuleSoft Code to Bitbucket — Complete Setup Guide">
   <meta property="og:description" content="Complete step-by-step setup: create Bitbucket repo, generate 2026 Scoped API Tokens or SSH keys, configure MuleSoft .gitignore, check in via Anypoint Studio EGit or Git Bash, and fix common push errors.">
-  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket.html">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket">
   <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-bitbucket/hero.png">
   <meta property="og:image:width" content="1600">
   <meta property="og:image:height" content="900">
@@ -55,9 +55,9 @@
     .btn-download-cheat { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--mule-blue); background: var(--btn-primary-bg); color: var(--btn-primary-text); font-weight: 600; cursor: pointer; text-decoration: none; }
     .btn-download-cheat:hover { background: var(--btn-primary-hover); }
   </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to Push MuleSoft Code to Bitbucket (Anypoint Studio, Git Bash & 2026 API Tokens)", "description": "Complete step-by-step guide to set up Bitbucket and check in MuleSoft code from Anypoint Studio, Git Bash CLI, and Anypoint Code Builder with 2026 Scoped API Tokens, SSH Ed25519 keys, MuleSoft .gitignore, branching, Bitbucket Pipelines, and error fixes.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket.html", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-bitbucket/hero.png"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to Push MuleSoft Code to Bitbucket (Anypoint Studio, Git Bash & 2026 API Tokens)", "description": "Complete step-by-step guide to set up Bitbucket and check in MuleSoft code from Anypoint Studio, Git Bash CLI, and Anypoint Code Builder with 2026 Scoped API Tokens, SSH Ed25519 keys, MuleSoft .gitignore, branching, Bitbucket Pipelines, and error fixes.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/mulesoft-bitbucket/hero.png"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "1. How do you check in a MuleSoft project from Anypoint Studio to Bitbucket step by step?", "acceptedAnswer": {"@type": "Answer", "text": "First create a `.gitignore` file excluding `/target/`, `/.mule/`, `/.tooling/`, `.settings/`, `.classpath`, and unencrypted local properties. Right-click the project in Package Explorer -> Team -> Share Project -> Git, check 'Use or create repository in parent folder of project', and click Create Repository. Open the Git Staging view, move project files from Unstaged to Staged Changes, enter a commit message, and click Commit. Finally go to Team -> Remote -> Push (or Commit and Push), paste your Bitbucket HTTPS or SSH URL, authenticate with your Scoped API Token (or SSH Ed25519 key), and push to `main` or `develop`."}}, {"@type": "Question", "name": "2. Why did my Bitbucket App Password stop working with MuleSoft / Git in 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Atlassian disabled creation of new Bitbucket App Passwords on September 9, 2025, and permanently retired existing App Passwords on June 9, 2026. All Git HTTPS operations now require Atlassian Scoped API Tokens (created under Atlassian Account Settings -> Security -> API tokens with `read:repository:bitbucket` and `write:repository:bitbucket` scopes), Repository/Workspace Access Tokens, or SSH keys (`ed25519`)."}}, {"@type": "Question", "name": "3. Should I enter my Atlassian email address as the Git username when pushing to Bitbucket?", "acceptedAnswer": {"@type": "Answer", "text": "No. While Bitbucket REST API calls expect your Atlassian account email, Git-over-HTTPS operations (`git push`, `git clone`, and Anypoint Studio EGit Push) fail with authentication errors if you pass your email. Use your case-sensitive Bitbucket username or the static string `x-bitbucket-api-token-auth` (or `x-token-auth` for embedded CI URLs) paired with your Scoped API Token as the password."}}, {"@type": "Question", "name": "4. Which checkbox in Anypoint Studio 'Share Project' prevents committing the entire workspace?", "acceptedAnswer": {"@type": "Answer", "text": "Check 'Use or create repository in parent folder of project'. Without checking that option or selecting the right folder, EGit can initialize `.git` at your parent `studio-workspace/` level and accidentally track `.metadata/` and every unrelated Mule app in your workspace."}}, {"@type": "Question", "name": "5. Should you commit target/, .mule/, .classpath, or .project to Bitbucket?", "acceptedAnswer": {"@type": "Answer", "text": "Never commit `/target/` or `/.mule/` — they contain compiled build artifacts and local Mule runtime caches that inflate repository size and fail PR diffs. Most teams also exclude `.classpath`, `.project`, `.settings/`, and `.tooling/` because Studio regenerates them cleanly from `pom.xml`, avoiding IDE conflicts across Windows/Mac/ACB developers."}}, {"@type": "Question", "name": "6. Should secure-prod.yaml be pushed to Bitbucket?", "acceptedAnswer": {"@type": "Answer", "text": "Encrypted YAML files (`config-prod-secure.yaml` containing `![encryptedBase64]`) ARE safe and recommended to commit to Bitbucket so configuration travels with code. However, the AES/Blowfish master decryption key (`mule.key` or `secure.key`) must NEVER be pushed to Bitbucket — pass it via CloudHub Runtime Manager, Anypoint Studio `-Dmule.key=...` launch arguments, or Bitbucket encrypted Repository Variables."}}, {"@type": "Question", "name": "7. How do you resolve 'rejected - non-fast-forward' or 'refusing to merge unrelated histories' on first push?", "acceptedAnswer": {"@type": "Answer", "text": "That happens when you check 'Include a README? -> Yes' (or default `.gitignore`) while creating the Bitbucket repo, creating an initial commit on Bitbucket that does not exist locally. Run `git pull origin main --allow-unrelated-histories --rebase` in terminal, resolve any overlap, and then `git push -u origin main`. Best practice: always select 'Include a README -> No' when creating a repo for an existing Studio project."}}, {"@type": "Question", "name": "8. How do you remove target/ or a huge JAR if someone already pushed it to Bitbucket?", "acceptedAnswer": {"@type": "Answer", "text": "Simply adding `/target/` to `.gitignore` does not stop Git from tracking already-committed files. Add `/target/` to `.gitignore`, run `git rm -r --cached target/` (or `*.jar`), commit, and push. If a multi-hundred-MB JAR or plaintext password was pushed, rewrite history cleanly using `git filter-repo` and rotate the exposed secret immediately."}}, {"@type": "Question", "name": "9. What is the difference between SSH keys and Scoped API Tokens in Bitbucket?", "acceptedAnswer": {"@type": "Answer", "text": "A Scoped API Token works over HTTPS (`https://bitbucket.org/...`), requires fine-grained scopes and an expiration date, and works cleanly behind restrictive proxies on port 443. An Ed25519 SSH key works over SSH (`git@bitbucket.org:...`), does not expire on a token schedule, and removes repeated password prompts in Anypoint Studio and Git CLI — though some corporate firewalls block outbound SSH port 22 (use `ssh.bitbucket.org:443` if needed)."}}, {"@type": "Question", "name": "10. How does Bitbucket connect with MuleSoft CI/CD after code is checked in?", "acceptedAnswer": {"@type": "Answer", "text": "Teams add a `bitbucket-pipelines.yml` at the project root. Opening a Pull Request to `develop` automatically runs `mvn clean test` (executing MUnit coverage gates), while merging into `develop`, `release/*`, or `main` invokes `mvn deploy -DmuleDeploy` with Anypoint Connected App credentials and encrypted `mule.key` stored in Bitbucket Repository Variables to deploy straight to CloudHub 2.0 or Runtime Fabric."}}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Push MuleSoft Code to Bitbucket", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Push MuleSoft Code to Bitbucket", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket"}]}</script>
   <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
 </head>
 <body>
@@ -65,18 +65,18 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="portal-topbar">
   <div class="portal-topbar-inner">
-    <a class="portal-brand" href="../index.html">
+    <a class="portal-brand" href="/">
       <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
       <span>MuleSoft Blog</span>
       <span class="portal-brand-pill">2026 · 47 Guides</span>
     </a>
     <div class="portal-topbar-search">
       <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
-      <input id="portal-global-search" class="portal-search-input" type="search" data-root="../index.html" placeholder="Search 47 guides (Bitbucket, Splunk, CI/CD, MCP...)">
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 47 guides (Bitbucket, Splunk, CI/CD, MCP...)">
       <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
     </div>
     <nav class="portal-nav" aria-label="Main">
-      <a href="../index.html">All Blogs</a>
+      <a href="/">All Blogs</a>
       <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
       <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
       <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
@@ -86,7 +86,7 @@
 </header>
 
 <div class="portal-wrap">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../index.html">Home</a> › Push MuleSoft Code to Bitbucket</nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Push MuleSoft Code to Bitbucket</nav>
 
   <div class="post-layout">
     <aside class="post-toc" aria-label="Table of Contents">
@@ -160,9 +160,9 @@
   <figcaption>Fig 1: End-to-end check-in from Anypoint Studio Git Staging into a synced Bitbucket Cloud repository.</figcaption>
 </figure>
 
-          <div class="viral-share-bar" data-slug="how-to-push-mulesoft-code-to-bitbucket" data-url="https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket.html" role="region" aria-label="Share and save guide">
+          <div class="viral-share-bar" data-slug="how-to-push-mulesoft-code-to-bitbucket" data-url="https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket" role="region" aria-label="Share and save guide">
             <span class="viral-share-label">Share &amp; Save:</span>
-            <a class="share-btn share-btn-li" href="https://www.linkedin.com/sharing/share-offsite/?url=https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket.html" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a class="share-btn share-btn-li" href="https://www.linkedin.com/sharing/share-offsite/?url=https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
             <button type="button" class="share-btn btn-copy-li-post"><span class="btn-txt">Copy LinkedIn Post</span></button>
             <button type="button" class="share-btn btn-copy-article-url"><span class="btn-txt">Copy Link</span></button>
             <button type="button" class="share-btn btn-bookmark-guide" aria-pressed="false"><span class="btn-txt">Save Guide</span></button>
@@ -605,11 +605,11 @@ pipelines:
           <h2 id="related">Related MuleSoft Engineering Guides</h2>
           <section class="related-topics-section" aria-label="Related guides">
             <ul>
-              <li><a href="../mulesoft-cicd-maven-pipeline-guide.html">MuleSoft CI/CD Pipeline: Mule Maven Plugin &amp; Quality Gates</a></li>
-              <li><a href="anypoint-studio-to-acb-migration-launch-json-guide.html">Anypoint Studio to Anypoint Code Builder (ACB) Migration &amp; launch.json Guide</a></li>
-              <li><a href="../mulesoft-secure-properties-encryption-guide.html">MuleSoft Secure Properties Tool: AES-256 Encryption Playbook</a></li>
-              <li><a href="mulesoft-splunk-integration.html">How to Connect MuleSoft with Splunk for Logs (All 8 Ways &amp; Setup)</a></li>
-              <li><a href="cloudhub-dlb-tls-502-maven-4-10-4-cicd-fixes.html">Fix CloudHub DLB 502 TLS Errors &amp; Maven 4.10.4 CI/CD Builds</a></li>
+              <li><a href="/mulesoft-cicd-maven-pipeline-guide">MuleSoft CI/CD Pipeline: Mule Maven Plugin &amp; Quality Gates</a></li>
+              <li><a href="/blog/anypoint-studio-to-acb-migration-launch-json-guide">Anypoint Studio to Anypoint Code Builder (ACB) Migration &amp; launch.json Guide</a></li>
+              <li><a href="/mulesoft-secure-properties-encryption-guide">MuleSoft Secure Properties Tool: AES-256 Encryption Playbook</a></li>
+              <li><a href="/blog/mulesoft-splunk-integration">How to Connect MuleSoft with Splunk for Logs (All 8 Ways &amp; Setup)</a></li>
+              <li><a href="/blog/cloudhub-dlb-tls-502-maven-4-10-4-cicd-fixes">Fix CloudHub DLB 502 TLS Errors &amp; Maven 4.10.4 CI/CD Builds</a></li>
             </ul>
           </section>
 
@@ -637,8 +637,8 @@ pipelines:
         </aside>
 
         <nav class="post-nav" aria-label="More articles">
-          <a class="prev" href="../mulesoft-cicd-maven-pipeline-guide.html"><span>← Previous Guide</span><strong>MuleSoft CI/CD &amp; Maven Pipeline</strong></a>
-          <a class="next" href="mulesoft-splunk-integration.html"><span>Next Guide →</span><strong>MuleSoft Splunk Integration</strong></a>
+          <a class="prev" href="/mulesoft-cicd-maven-pipeline-guide"><span>← Previous Guide</span><strong>MuleSoft CI/CD &amp; Maven Pipeline</strong></a>
+          <a class="next" href="/blog/mulesoft-splunk-integration"><span>Next Guide →</span><strong>MuleSoft Splunk Integration</strong></a>
         </nav>
       </article>
     </main>
@@ -646,7 +646,7 @@ pipelines:
 </div>
 
 <footer class="portal-footer">
-  <p>© 2026 Niranjan Potter · <a href="../index.html">MuleSoft Engineering Blog (mulesoft.niranjanpotter.dpdns.org)</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As &amp; Labs ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a></p>
+  <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog (mulesoft.niranjanpotter.dpdns.org)</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As &amp; Labs ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a></p>
   <p>Independent community MuleSoft engineering content, not affiliated with Salesforce or MuleSoft.</p>
 </footer>
 

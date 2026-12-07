@@ -8,19 +8,19 @@
   <meta name="description" content="Complete production guide for Splunk to ServiceNow Incident Management &amp; ITOM/SecOps via MuleSoft Anypoint Platform: live storm simulator, ShopKart Black Friday walkthrough, 26-issue bible, 7 Mule flows, DataWeave 2.0, MUnit &amp; Native comparison.">
   <meta name="keywords" content="Splunk to ServiceNow Integration MuleSoft, MuleSoft ServiceNow Incident Management, Splunk Alert Deduplication ObjectStore v2, ServiceNow CMDB Enrichment MuleSoft, Splunk HEC Closed Loop Mule 4, MuleSoft API Manager Policies, ServiceNow vs MuleSoft Integration">
   <meta name="author" content="Niranjan Potter">
-  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide.html">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide">
   <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Splunk to ServiceNow Integration via MuleSoft — Complete 2026 Enterprise Guide">
   <meta property="og:description" content="Interactive P1 storm simulator, ShopKart 8,500→1 dedupe walkthrough, 26 production issues solved, full 7-flow Mule 4 XML, DataWeave, MUnit, and Native vs MuleSoft TCO.">
-  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide.html">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide">
   <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/splunk-servicenow/enterprise-architecture-network.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/splunk-servicenow/enterprise-architecture-network.png">
   <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){}})();</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Splunk to ServiceNow Integration for Incident Management via MuleSoft (Complete 2026 Enterprise Guide)", "description": "Exhaustive Fortune 500 Splunk to ServiceNow integration architecture using MuleSoft Anypoint Platform: live simulator, ShopKart Black Friday timeline, 26-issue bible, 7 Mule flows, DataWeave, MUnit, Native comparison, and Go-Live runbook.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-05", "dateModified": "2026-12-05", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide.html", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/splunk-servicenow/enterprise-architecture-network.png"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Splunk to ServiceNow Integration for Incident Management via MuleSoft (Complete 2026 Enterprise Guide)", "description": "Exhaustive Fortune 500 Splunk to ServiceNow integration architecture using MuleSoft Anypoint Platform: live simulator, ShopKart Black Friday timeline, 26-issue bible, 7 Mule flows, DataWeave, MUnit, Native comparison, and Go-Live runbook.", "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-05", "dateModified": "2026-12-05", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/splunk-servicenow/enterprise-architecture-network.png"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why not connect Splunk directly to ServiceNow?", "acceptedAnswer": {"@type": "Answer", "text": "For small volumes you can, but you lose cross-search deduplication, CMDB/change enrichment, fan-out, zero-loss buffering, and central governance. MuleSoft adds those as reusable APIs and isolates both platforms' upgrades from each other."}}, {"@type": "Question", "name": "How do you prevent 8,500 alerts from creating 8,500 incidents?", "acceptedAnswer": {"@type": "Answer", "text": "Three layers: Splunk throttle per host, MuleSoft SHA-256 fingerprint in persistent ObjectStore v2 with 300s sliding TTL, and SNOW correlation_id GET-before-POST as final idempotency guard."}}, {"@type": "Question", "name": "What happens if ServiceNow is down for 30 minutes?", "acceptedAnswer": {"@type": "Answer", "text": "Circuit breaker opens, messages go to Anypoint MQ; replay scheduler drains when the half-open probe succeeds. Idempotency guarantees no duplicates on replay."}}, {"@type": "Question", "name": "How do you stop infinite update loops in bi-directional sync?", "acceptedAnswer": {"@type": "Answer", "text": "SNOW business rule condition excludes the integration user, Mule checks an X-Origin header, and HEC events are tagged and excluded from correlation searches. A loop detector alerts if one INC is updated >20 times in 5 minutes."}}, {"@type": "Question", "name": "Why send impact/urgency instead of priority?", "acceptedAnswer": {"@type": "Answer", "text": "SNOW Priority Lookup Rules are the single source of truth; sending priority bypasses them and causes P4-for-P1 errors when the matrix changes."}}, {"@type": "Question", "name": "How do you handle OAuth token expiry?", "acceptedAnswer": {"@type": "Answer", "text": "Client-credentials grant with automatic refresh before expiry, forced refresh on 401 with single retry, synthetic canary, and secret rotation only through change management."}}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Splunk to ServiceNow Integration via MuleSoft", "item": "https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide.html"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Splunk to ServiceNow Integration via MuleSoft", "item": "https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide"}]}</script>
   <style>
 :root {
   --bg: #F8FAFC; --surface: #FFFFFF; --surface-alt: #F1F5F9; --border: #CBD5E1;
@@ -260,17 +260,17 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
 <body>
 <header class="portal-topbar">
   <div class="portal-topbar-inner">
-    <a class="portal-brand" href="index.html">
+    <a class="portal-brand" href="/">
       <span>MuleSoft Blog</span>
       <span class="portal-brand-pill">2026 · 47 Guides</span>
     </a>
     <div class="portal-topbar-search">
       <label class="sr-only" for="portal-global-search">Search 47 guides, connectors, and issues</label>
-      <input id="portal-global-search" class="portal-search-input" type="search" data-root="index.html" placeholder="Search 47 guides &amp; issues (Ctrl+K)...">
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 47 guides &amp; issues (Ctrl+K)...">
       <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
     </div>
     <nav class="portal-nav" aria-label="Main">
-      <a href="index.html">All Blogs</a>
+      <a href="/">All Blogs</a>
       <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
       <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
       <button type="button" class="print-btn" onclick="window.print()">🖨️ Print</button>
@@ -280,7 +280,7 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
 </header>
 
 <div class="portal-wrap">
-  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">Home</a> › Splunk to ServiceNow Integration via MuleSoft</nav>
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Splunk to ServiceNow Integration via MuleSoft</nav>
   <div class="post-layout">
     <aside class="post-toc" aria-label="Table of Contents">
       <p class="toc-title">On This Page</p>
@@ -1620,7 +1620,7 @@ tls.truststore.password: &quot;![Tr5t...]&quot;
 </div>
 
 <footer class="portal-footer">
-  <p>© 2026 Niranjan Potter · <a href="index.html">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
+  <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
 </footer>
 
 <script>/**
