@@ -1664,19 +1664,53 @@ window.__SNOW_DATA = {"timeline": [{"abs": "02:14:00", "title": "Splunk Correlat
     syncThemeLabel();
   });
 
-  // Top Search (jump/filter headings + issues)
+  // Top Search (instant 47-guide dropdown + local issue filter)
   const searchEl = document.getElementById('portal-global-search');
   document.addEventListener('keydown', (e) => {
     if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); searchEl && searchEl.focus(); }
   });
-  searchEl && searchEl.addEventListener('input', () => {
-    const q = searchEl.value.trim().toLowerCase();
-    if(!q) return;
-    const issInput = document.getElementById('iss-search');
-    if(issInput){ issInput.value = q; issInput.dispatchEvent(new Event('input')); }
-    const match = Array.from(document.querySelectorAll('main h2, main h3')).find(h => h.textContent.toLowerCase().includes(q));
-    if(match && q.length >= 4){ match.scrollIntoView({behavior:'smooth', block:'center'}); }
-  });
+  if(searchEl){
+    const wrap = searchEl.closest('.portal-topbar-search') || searchEl.parentElement;
+    if(wrap){
+      if(getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+      const dd = document.createElement('div');
+      dd.style.cssText = 'position:absolute;top:calc(100% + 6px);left:0;right:0;min-width:300px;max-height:400px;overflow-y:auto;background:var(--surface,#0f172a);color:var(--text,#f8fafc);border:1px solid rgba(56,189,248,0.35);border-radius:12px;box-shadow:0 18px 44px rgba(2,6,23,0.42);z-index:9999;padding:6px;display:none;';
+      wrap.appendChild(dd);
+      let idxCache = null;
+      const loadIdx = () => idxCache ? Promise.resolve(idxCache) : fetch('/assets/data/guides-index.json').then(r => r.ok ? r.json() : []).then(a => (idxCache = a || [])).catch(() => []);
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const render = (val) => {
+        const q = (val || '').trim().toLowerCase();
+        if(!q){ dd.style.display = 'none'; return; }
+        const parts = q.split(/\s+/);
+        loadIdx().then(items => {
+          const hits = items.filter(it => {
+            const hay = ((it.t||'') + ' ' + (it.d||'') + ' ' + (it.c||'') + ' ' + (it.s||'')).toLowerCase();
+            return parts.every(p => hay.includes(p));
+          });
+          dd.innerHTML = hits.length
+            ? hits.slice(0, 8).map(it => `<a href="${esc(it.u)}" style="display:block;padding:9px 11px;border-radius:8px;text-decoration:none;color:inherit;"><strong style="display:block;font-size:0.86rem;">${esc(it.t)}</strong><span style="font-size:0.74rem;opacity:0.78;">${esc(it.c)} · ${esc((it.d||'').slice(0,72))}</span></a>`).join('')
+            : `<div style="padding:10px;font-size:0.82rem;opacity:0.78;text-align:center;">No guides matched &ldquo;${esc(val)}&rdquo;.</div>`;
+          dd.style.display = 'block';
+        });
+      };
+      searchEl.addEventListener('focus', () => { loadIdx(); if(searchEl.value.trim()) render(searchEl.value); });
+      searchEl.addEventListener('input', () => {
+        render(searchEl.value);
+        const q = searchEl.value.trim().toLowerCase();
+        const issInput = document.getElementById('iss-search');
+        if(issInput && q){ issInput.value = q; issInput.dispatchEvent(new Event('input')); }
+      });
+      searchEl.addEventListener('keydown', (e) => {
+        if(e.key === 'Escape'){ dd.style.display = 'none'; }
+        else if(e.key === 'Enter' && searchEl.value.trim()){
+          e.preventDefault();
+          window.location.href = '/?q=' + encodeURIComponent(searchEl.value.trim());
+        }
+      });
+      document.addEventListener('click', (e) => { if(!wrap.contains(e.target)) dd.style.display = 'none'; });
+    }
+  }
 
   // Scrollspy TOC
   const tocLinks = Array.from(document.querySelectorAll('.post-toc a'));

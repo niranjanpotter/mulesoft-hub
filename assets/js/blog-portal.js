@@ -46,16 +46,170 @@
     var pills = Array.prototype.slice.call(document.querySelectorAll('.filter-pill'));
     var countEl = document.getElementById('portal-result-count');
     var emptyEl = document.getElementById('portal-empty-state');
+    var isHome = !!(heroInput || pills.length);
 
-    if (!heroInput && !pills.length) {
-      if (topInput) {
+    function tokensMatch(haystack, query) {
+      var q = (query || '').toLowerCase().trim();
+      if (!q) return true;
+      var parts = q.split(/\s+/);
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i] && haystack.indexOf(parts[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    // Instant autocomplete dropdown for topbar #portal-global-search on ALL pages (home + 47 guides)
+    if (topInput) {
+      var wrap = topInput.closest('.portal-topbar-search') || topInput.parentElement;
+      if (wrap) {
+        if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+        if (!document.getElementById('portal-search-dd-style')) {
+          var st = document.createElement('style');
+          st.id = 'portal-search-dd-style';
+          st.textContent =
+            '.portal-search-dd{position:absolute;top:calc(100% + 6px);left:0;right:0;min-width:300px;max-height:420px;overflow-y:auto;background:var(--surface,#0f172a);color:var(--text,#f8fafc);border:1px solid rgba(56,189,248,0.35);border-radius:12px;box-shadow:0 18px 44px rgba(2,6,23,0.42);z-index:9999;padding:6px;display:none;}' +
+            'html[data-theme="light"] .portal-search-dd{background:#ffffff;color:#0f172a;border-color:#cbd5e1;box-shadow:0 16px 38px rgba(15,23,42,0.16);}' +
+            '.portal-search-dd.open{display:block;}' +
+            '.portal-search-dd-item{display:block;padding:9px 11px;border-radius:8px;text-decoration:none;color:inherit;border:1px solid transparent;}' +
+            '.portal-search-dd-item:hover,.portal-search-dd-item.active{background:rgba(14,165,233,0.14);border-color:rgba(56,189,248,0.35);}' +
+            '.portal-search-dd-title{font-weight:700;font-size:0.86rem;line-height:1.3;display:block;margin-bottom:2px;}' +
+            '.portal-search-dd-meta{font-size:0.74rem;opacity:0.78;display:flex;gap:8px;align-items:center;}' +
+            '.portal-search-dd-cat{color:#0284c7;font-weight:700;}html[data-theme="dark"] .portal-search-dd-cat{color:#38bdf8;}' +
+            '.portal-search-dd-empty{padding:12px;font-size:0.83rem;opacity:0.78;text-align:center;}' +
+            '.portal-search-dd-foot{padding:7px 10px 4px;font-size:0.73rem;opacity:0.7;border-top:1px solid rgba(148,163,184,0.2);margin-top:4px;display:flex;justify-content:space-between;}';
+          document.head.appendChild(st);
+        }
+        var dd = document.createElement('div');
+        dd.className = 'portal-search-dd';
+        dd.setAttribute('role', 'listbox');
+        dd.setAttribute('aria-label', 'Matching MuleSoft guides');
+        wrap.appendChild(dd);
+
+        var indexCache = null;
+        var indexPromise = null;
+        var activeIdx = -1;
+
+        function loadGuideIndex() {
+          if (indexCache) return Promise.resolve(indexCache);
+          if (isHome) {
+            indexCache = getCards().map(function (c) {
+              var h3 = c.querySelector('h3');
+              var p = c.querySelector('p');
+              var cat = c.querySelector('.cat-pill');
+              return {
+                t: h3 ? h3.textContent.trim() : (c.getAttribute('data-slug') || ''),
+                u: c.getAttribute('href') || '/',
+                d: p ? p.textContent.trim() : '',
+                c: cat ? cat.textContent.trim() : 'MuleSoft Guide',
+                hay: (c.textContent + ' ' + (c.getAttribute('data-slug') || '')).toLowerCase()
+              };
+            });
+            return Promise.resolve(indexCache);
+          }
+          if (!indexPromise) {
+            indexPromise = fetch('/assets/data/guides-index.json')
+              .then(function (r) { return r.ok ? r.json() : []; })
+              .then(function (arr) {
+                indexCache = (arr || []).map(function (it) {
+                  return {
+                    t: it.t || '',
+                    u: it.u || '/',
+                    d: it.d || '',
+                    c: it.c || 'MuleSoft Guide',
+                    hay: ((it.t || '') + ' ' + (it.d || '') + ' ' + (it.c || '') + ' ' + (it.s || '')).toLowerCase()
+                  };
+                });
+                return indexCache;
+              })
+              .catch(function () { return []; });
+          }
+          return indexPromise;
+        }
+
+        function closeDd() {
+          dd.classList.remove('open');
+          activeIdx = -1;
+        }
+
+        function escHtml(s) {
+          return String(s).replace(/[&<>"']/g, function (ch) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+          });
+        }
+
+        function renderDd(query) {
+          var q = (query || '').trim();
+          if (!q) { closeDd(); return; }
+          loadGuideIndex().then(function (items) {
+            if ((topInput.value || '').trim() !== q) return;
+            var matches = items.filter(function (it) { return tokensMatch(it.hay, q); });
+            activeIdx = -1;
+            if (!matches.length) {
+              dd.innerHTML = '<div class="portal-search-dd-empty">No guides matched &ldquo;' + escHtml(q) + '&rdquo;. Try Kafka, Splunk, DataWeave, IDP, or MCP.</div>';
+              dd.classList.add('open');
+              return;
+            }
+            var top = matches.slice(0, 8);
+            var html = top.map(function (it, idx) {
+              return '<a class="portal-search-dd-item" role="option" data-idx="' + idx + '" href="' + escHtml(it.u) + '">' +
+                '<span class="portal-search-dd-title">' + escHtml(it.t) + '</span>' +
+                '<span class="portal-search-dd-meta"><span class="portal-search-dd-cat">' + escHtml(it.c) + '</span><span>' + escHtml((it.d || '').slice(0, 78)) + '</span></span>' +
+                '</a>';
+            }).join('');
+            html += '<div class="portal-search-dd-foot"><span>' + matches.length + ' matching guide' + (matches.length === 1 ? '' : 's') + '</span><span>↑↓ select · Enter open</span></div>';
+            dd.innerHTML = html;
+            dd.classList.add('open');
+          });
+        }
+
+        topInput.addEventListener('focus', function () {
+          loadGuideIndex();
+          if (topInput.value.trim()) renderDd(topInput.value);
+        });
+        topInput.addEventListener('input', function () { renderDd(topInput.value); });
         topInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' && topInput.value.trim()) {
-            var rootUrl = topInput.getAttribute('data-root') || 'index.html';
-            window.location.href = rootUrl + '?q=' + encodeURIComponent(topInput.value.trim());
+          var items = dd.querySelectorAll('.portal-search-dd-item');
+          if (e.key === 'Escape') { closeDd(); return; }
+          if (e.key === 'ArrowDown' && items.length) {
+            e.preventDefault();
+            activeIdx = (activeIdx + 1) % items.length;
+            items.forEach(function (el, i) { el.classList.toggle('active', i === activeIdx); });
+            items[activeIdx].scrollIntoView({ block: 'nearest' });
+            return;
+          }
+          if (e.key === 'ArrowUp' && items.length) {
+            e.preventDefault();
+            activeIdx = (activeIdx - 1 + items.length) % items.length;
+            items.forEach(function (el, i) { el.classList.toggle('active', i === activeIdx); });
+            items[activeIdx].scrollIntoView({ block: 'nearest' });
+            return;
+          }
+          if (e.key === 'Enter') {
+            if (activeIdx >= 0 && items[activeIdx]) {
+              e.preventDefault();
+              window.location.href = items[activeIdx].getAttribute('href');
+              return;
+            }
+            var val = topInput.value.trim();
+            if (!val) return;
+            e.preventDefault();
+            if (isHome) {
+              closeDd();
+              var target = document.querySelector('.docs-filter-console') || heroInput || countEl;
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+              var rootUrl = topInput.getAttribute('data-root') || '/';
+              window.location.href = rootUrl + '?q=' + encodeURIComponent(val);
+            }
           }
         });
+        document.addEventListener('click', function (e) {
+          if (!wrap.contains(e.target)) closeDd();
+        });
       }
+    }
+
+    if (!isHome) {
       return;
     }
 
@@ -74,14 +228,20 @@
     }
     if (getSavedSlugs().length > 0) updateSavedChipCount();
 
+    var initialQuery = '';
     try {
       var params = new URLSearchParams(window.location.search);
       var qParam = params.get('q') || '';
       if (qParam) {
+        initialQuery = qParam;
         if (topInput) topInput.value = qParam;
         if (heroInput) heroInput.value = qParam;
       }
     } catch (e) {}
+
+    var trackSections = Array.prototype.slice.call(document.querySelectorAll('section')).filter(function (sec) {
+      return !!sec.querySelector('.card-grid');
+    });
 
     function filterCards(sourceVal) {
       var list = getCards();
@@ -94,10 +254,19 @@
         var matchCat = activeCat === 'all'
           ? true
           : (activeCat === 'saved' ? savedSlugs.indexOf(slug) !== -1 : cats.indexOf(activeCat) !== -1);
-        var matchQ = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+        var hay = (card.textContent + ' ' + slug).toLowerCase();
+        var matchQ = tokensMatch(hay, q);
         var show = matchCat && matchQ;
         card.style.display = show ? '' : 'none';
         if (show) visible++;
+      });
+      trackSections.forEach(function (sec) {
+        var secCards = sec.querySelectorAll('.post-card');
+        var anyVis = false;
+        for (var i = 0; i < secCards.length; i++) {
+          if (secCards[i].style.display !== 'none') { anyVis = true; break; }
+        }
+        sec.style.display = anyVis ? '' : 'none';
       });
       if (countEl) {
         countEl.textContent = 'Showing ' + visible + ' of ' + list.length + ' guides';
@@ -115,6 +284,13 @@
 
     if (topInput) topInput.addEventListener('input', function () { syncInputs(topInput.value, topInput); });
     if (heroInput) heroInput.addEventListener('input', function () { syncInputs(heroInput.value, heroInput); });
+
+    if (initialQuery) {
+      setTimeout(function () {
+        var target = document.querySelector('.docs-filter-console') || heroInput || countEl;
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
 
     pills.forEach(function (pill) {
       pill.addEventListener('click', function () {

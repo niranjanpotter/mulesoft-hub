@@ -17,6 +17,7 @@ INDEX_PATH = ROOT / "index.html"
 LLMS_PATH = ROOT / "llms.txt"
 LLMS_FULL_PATH = ROOT / "llms-full.txt"
 FEED_PATH = ROOT / "feed.xml"
+GUIDES_INDEX_PATH = ROOT / "assets" / "data" / "guides-index.json"
 
 SAME_AS_URLS = [
     "https://www.linkedin.com/in/niranjan-potter-551b49171",
@@ -340,6 +341,22 @@ def update_index_html(index_html: str, metas: list[dict]) -> str:
     return updated
 
 
+def write_guides_index_json(metas: list[dict]) -> None:
+    GUIDES_INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    items = [
+        {
+            "t": m["card_title"],
+            "u": "/" + m["href"].lstrip("/").removesuffix(".html"),
+            "d": m["rss_desc"][:160],
+            "c": m["category"],
+            "l": m["difficulty"],
+            "s": m["slug"],
+        }
+        for m in metas
+    ]
+    GUIDES_INDEX_PATH.write_text(json.dumps(items, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
 def main() -> None:
     index_html = INDEX_PATH.read_text(encoding="utf-8")
     cards = parse_index_cards(index_html)
@@ -351,13 +368,15 @@ def main() -> None:
     write_llms_txt(metas)
     write_llms_full_txt(metas, existing_chunks)
     write_feed_xml(metas)
+    write_guides_index_json(metas)
     INDEX_PATH.write_text(update_index_html(index_html, metas), encoding="utf-8")
 
     print(f"Synced {len(metas)} guides successfully.")
-    print(f"  llms.txt:      {LLMS_PATH.stat().st_size} bytes")
-    print(f"  llms-full.txt: {LLMS_FULL_PATH.stat().st_size} bytes")
-    print(f"  feed.xml:      {FEED_PATH.stat().st_size} bytes")
-    print(f"  index.html:    {INDEX_PATH.stat().st_size} bytes")
+    print(f"  llms.txt:         {LLMS_PATH.stat().st_size} bytes")
+    print(f"  llms-full.txt:    {LLMS_FULL_PATH.stat().st_size} bytes")
+    print(f"  feed.xml:         {FEED_PATH.stat().st_size} bytes")
+    print(f"  guides-index.json:{GUIDES_INDEX_PATH.stat().st_size} bytes")
+    print(f"  index.html:       {INDEX_PATH.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
