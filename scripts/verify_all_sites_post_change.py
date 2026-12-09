@@ -96,6 +96,12 @@ def fix_mulesoft_hub(gt: dict[str, int]) -> int:
             txt,
         )
         txt = re.sub(
+            r'(<label[^>]*for="portal-global-search"[^>]*>Search )\d+( (?:MuleSoft )?guides)',
+            rf"\g<1>{g}\g<2>",
+            txt,
+        )
+        txt = re.sub(r"Read \d+ End-to-End Setup Blogs", f"Read {g} End-to-End Setup Blogs", txt)
+        txt = re.sub(
             r'(id="portal-global-search"[^>]*placeholder=")Search \d+ guides',
             rf"\g<1>Search {g} guides",
             txt,
@@ -103,7 +109,7 @@ def fix_mulesoft_hub(gt: dict[str, int]) -> int:
         txt = re.sub(r"\b\d+ Interview Q&amp;As\b", f"{q} Interview Q&amp;As", txt)
         txt = re.sub(r"\b\d+ scenario Q&amp;As\b", f"{q} scenario Q&amp;As", txt)
         txt = re.sub(r"\b\d+ scenario Q&As\b", f"{q} scenario Q&As", txt)
-        txt = re.sub(r"\b(?:38|41|42|43|44)\+?\s+MuleSoft Setup Guides\b", f"{g} MuleSoft Setup Guides", txt)
+        txt = re.sub(r"\b(?:38|41|42|43|44|45|46|47)\+?\s+MuleSoft Setup Guides\b", f"{g} MuleSoft Setup Guides", txt)
         txt = re.sub(r"\bAll \d+ MuleSoft Blogs\b", f"All {g} MuleSoft Blogs", txt)
         if txt != orig:
             fp.write_text(txt, encoding="utf-8")
@@ -257,8 +263,13 @@ def fix_eih(gt: dict[str, int]) -> int:
             txt,
         )
         txt = re.sub(
-            r"📝 \d+ MuleSoft Setup Guides ↗",
-            f"📝 {g} MuleSoft Setup Guides ↗",
+            r"📝 \d+ MuleSoft (?:Setup|Production) Guides ↗",
+            lambda m: m.group(0).replace(re.search(r"\d+", m.group(0)).group(0), str(g)),
+            txt,
+        )
+        txt = re.sub(
+            r'(href="https://mulesoft\.niranjanpotter\.dpdns\.org/"[^>]*>)\d+( Setup Guides</a>)',
+            rf"\g<1>{g}\g<2>",
             txt,
         )
         txt = re.sub(
@@ -311,7 +322,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append(f"[mulesoft-hub] index.html filter pill missing 'All Guides ({g})'")
 
     mh_stale_rx = re.compile(
-        r"\b(?:268|308)\s+(?:Interview|scenario)\s+Q&|\b(?:36|38|41|42|43|44|45|46)\+?\s+(?:free\s+|hands-on\s+|End-to-End\s+|MuleSoft\s+|Setup\s+|Production\s+)*(?:guides|blogs)\b",
+        r"\b(?:268|308)\s+(?:Interview|scenario)\s+Q&|\b(?:36|38|41|42|43|44|45|46|47)\+?\s+(?:free\s+|hands-on\s+|End-to-End\s+|MuleSoft\s+|Setup\s+|Production\s+)*(?:guides|blogs)\b",
         re.I,
     )
     for fp in get_mh_guide_files() + [MH_ROOT / "index.html"]:
@@ -360,7 +371,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append(f"[github.io] feed.xml items={gh_fd_items}, expected {gt['topic_count'] + 1}")
 
     gh_stale_rx = re.compile(
-        r"\b(?:268|308)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44)-?guide\b|\b(?:38|41|42|43|44)\s+(?:Free\s+)?(?:MuleSoft\s+)?(?:Setup|Production)\s+Guides\b",
+        r"\b(?:268|308)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44|45|46|47)-?guide\b|\b(?:38|41|42|43|44|45|46|47)\s+(?:Free\s+)?(?:MuleSoft\s+)?(?:Setup|Production)\s+Guides\b",
         re.I,
     )
     for fp in (
