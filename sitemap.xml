@@ -294,4 +294,28 @@
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-excel-xlsx-extraction-mule-4-guide</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/blog/december-2026-mulesoft-runtime-studio-connectors-roundup</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
 </urlset>

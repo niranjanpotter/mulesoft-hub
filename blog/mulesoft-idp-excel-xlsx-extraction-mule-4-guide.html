@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MuleSoft IDP for Excel (.xlsx): Extract Unstructured Data</title>
+  <meta name="description" content="Nov 12, 2026 MuleSoft IDP Excel (.xlsx) extraction guide: process messy multi-tab POs, invoices &amp; rate cards without Apache POI Java code, confidence gating, Mule 4 connector XML &amp; DataWeave 2.0 normalization.">
+  <meta name="keywords" content="MuleSoft IDP Excel xlsx, MuleSoft Intelligent Document Processing xlsx, Extract Unstructured Excel Mule 4, Replace Apache POI MuleSoft, IDP Document Action xlsx API, Supply Chain Finance IDP">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-excel-xlsx-extraction-mule-4-guide">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MuleSoft IDP for Excel (.xlsx): Extract Unstructured Spreadsheet Data into Mule 4 Flows">
+  <meta property="og:description" content="Extract unstructured multi-tab Excel (.xlsx) invoices, POs, and freight rate cards natively with MuleSoft IDP (Nov 12, 2026 update), confidence thresholds, Human Review Queue, and DataWeave 2.0.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-excel-xlsx-extraction-mule-4-guide">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/idp-excel-xlsx-extraction-flow.png">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/idp-excel-xlsx-extraction-flow.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322C55E'/%3E%3Cstop offset='1' stop-color='%2300A3E0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="../assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <style>
+    .post-layout { grid-template-columns: 270px minmax(0, 1fr) !important; align-items: start; }
+    .post-toc { position: sticky; top: 76px; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    figure.guide-fig { margin: 22px 0; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+    .mobile-toc-wrap { display: none; margin: 18px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    .arch-widget { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; }
+    .aw-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .aw-btn { cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.8rem; }
+    .aw-btn.active { background: var(--mule-blue); color: #FFFFFF; border-color: var(--mule-blue); }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); white-space: pre-wrap; }
+    .callout-pro { background: rgba(34,197,94,0.08); border-left: 4px solid #22C55E; border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 0.92rem; }
+    .callout-warn { background: rgba(245,158,11,0.1); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 0.92rem; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .kcl-bar { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22C55E, #00A3E0); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; padding: 8px 10px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kcl-cat { display: inline-block; font-size: 0.7rem; text-transform: uppercase; background: rgba(34,197,94,0.16); color: var(--link); padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft IDP for Excel (.xlsx): Extract Unstructured Spreadsheet Data into Mule 4 Flows", "description": "Step-by-step guide to MuleSoft Intelligent Document Processing (IDP) native Excel (.xlsx) extraction (Nov 12, 2026 release) — replacing custom Apache POI Java code with IDP Document Actions, confidence thresholds, DLQ error handling, and DataWeave 2.0.", "proficiencyLevel": "Expert", "keywords": ["MuleSoft IDP Excel xlsx", "Microsoft Office File Types Support IDP", "Extract Excel Mule 4", "Replace Apache POI MuleSoft", "MANUAL_VALIDATION_REQUIRED"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-11", "dateModified": "2026-12-11", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-excel-xlsx-extraction-mule-4-guide", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/idp-excel-xlsx-extraction-flow.png", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Extract Unstructured Excel (.xlsx) Spreadsheets Using MuleSoft IDP and Mule 4", "step": [{"@type": "HowToStep", "position": 1, "name": "Configure IDP Document Action for Excel", "text": "Create a Generic, PO, or Invoice Document Action in Anypoint IDP under Microsoft Office File Types Support and add Einstein prompts for unstructured tabs and footnotes."}, {"@type": "HowToStep", "position": 2, "name": "Package Multipart .xlsx Payload in Mule 4", "text": "Set Content-Type application/vnd.openxmlformats-officedocument.spreadsheetml.sheet on the multipart file part in DataWeave."}, {"@type": "HowToStep", "position": 3, "name": "Handle Confidence Gate and Errors", "text": "Route SUCCEEDED executions to ERP upsert and route MANUAL_VALIDATION_REQUIRED or 429/415 faults safely via Anypoint MQ."}, {"@type": "HowToStep", "position": 4, "name": "Normalize Extracted JSON via DataWeave 2.0", "text": "Map doc.fields and doc.tables arrays with safe default fallbacks before SAP/Salesforce persistence."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When should you use MuleSoft IDP (.xlsx support) instead of DataWeave application/xlsx or Apache POI?", "acceptedAnswer": {"@type": "Answer", "text": "Use DataWeave application/xlsx only for clean, uniform tabular spreadsheets with fixed column names. Whenever vendor invoices, purchase orders, or freight rate cards contain merged banners, footnotes, irregular headers, or multiple layouts across sheets, use MuleSoft IDP's Nov 12, 2026 native .xlsx engine instead of maintaining brittle custom Apache POI Java classes."}}, {"@type": "Question", "name": "How do you submit an Excel (.xlsx) file to MuleSoft IDP from Mule 4?", "acceptedAnswer": {"@type": "Answer", "text": "Send a multipart/form-data POST request (with Content-Type application/vnd.openxmlformats-officedocument.spreadsheetml.sheet on the file part) to /api/v1/organizations/{orgId}/actions/{actionId}/executions, store the returned executionId, and poll GET .../executions/{executionId} until status is SUCCEEDED or MANUAL_VALIDATION_REQUIRED."}}, {"@type": "Question", "name": "What happens when confidence scores on extracted .xlsx cells drop below your threshold?", "acceptedAnswer": {"@type": "Answer", "text": "IDP pauses automatic ERP downstream sync and routes the document to MANUAL_VALIDATION_REQUIRED in the Anypoint IDP Human Review Queue, where finance or supply-chain ops can correct ambiguous cells before Mule 4 resumes."}}, {"@type": "Question", "name": "What MIME type must you specify when uploading .xlsx files to IDP REST Execution API?", "acceptedAnswer": {"@type": "Answer", "text": "Use application/vnd.openxmlformats-officedocument.spreadsheetml.sheet on the multipart file part so IDP routes the attachment cleanly through its native Excel workbook parser."}}, {"@type": "Question", "name": "How does MuleSoft IDP handle password-protected Excel files or formula cells?", "acceptedAnswer": {"@type": "Answer", "text": "Encrypted or password-protected .xlsx files fail pre-validation with 415/422 errors and must be routed cleanly to a Dead-Letter Queue in Mule 4 error handling. For unencrypted workbooks, ensure upstream senders save evaluated cached cell values so IDP reads calculated subtotals reliably."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MuleSoft IDP for Excel (.xlsx)", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-excel-xlsx-extraction-mule-4-guide"}]}</script>
+  <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 52 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 52 guides (IDP, Excel, Kafka, Splunk...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › MuleSoft IDP for Excel (.xlsx)</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">On This Page</p>
+      <ol>
+        <li><a href="#why-xlsx">Why IDP .xlsx Replaces Apache POI</a></li>
+        <li><a href="#xlsx-flow">IDP Excel Extraction Architecture</a></li>
+        <li><a href="#before-after">Messy Workbook → Clean ERP JSON</a></li>
+        <li><a href="#mule4-xml">Mule 4 Multipart Submit &amp; Poll XML</a></li>
+        <li><a href="#error-guardrails">Guardrails, Limits &amp; Error Handler XML</a></li>
+        <li><a href="#dw-transform">DataWeave 2.0 Result Normalization</a></li>
+        <li><a href="#xlsx-sim">Interactive Confidence Gate Simulator</a></li>
+        <li><a href="#checklist-kit">Checklist, Starter Kit &amp; FAQs</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header">
+          <div class="post-header-copy">
+            <span class="post-kicker">Intelligent Document Processing · Excel .xlsx Update (Nov 12, 2026) · Mule 4</span>
+            <h1>MuleSoft IDP for Excel (.xlsx): Extract Unstructured Spreadsheet Data into Mule 4 Flows</h1>
+            <p class="post-lede">Enterprise finance and supply-chain teams constantly wrestle with unstructured Excel POs, freight rate cards, and multi-sheet quotes full of merged headers and footnotes. Here is how to use MuleSoft IDP's November 12, 2026 `.xlsx` engine end-to-end without custom Apache POI Java code.</p>
+            <div class="post-meta">
+              <span class="trend-pill">New Dec 2026</span>
+              <span>By <strong>Niranjan Potter</strong> · Integration Architect</span>
+              <span>~15 min read · Mule 4 XML + DW 2.0 + Starter Kit</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="mobile-toc-wrap">
+          <details class="qa-card">
+            <summary>Table of Contents (Jump to Any Section)</summary>
+            <ol>
+              <li><a href="#why-xlsx">Why IDP .xlsx Replaces Apache POI</a></li>
+              <li><a href="#xlsx-flow">IDP Excel Extraction Architecture</a></li>
+              <li><a href="#before-after">Messy Workbook → Clean ERP JSON</a></li>
+              <li><a href="#mule4-xml">Mule 4 Multipart Submit &amp; Poll XML</a></li>
+              <li><a href="#error-guardrails">Guardrails, Limits &amp; Error Handler XML</a></li>
+              <li><a href="#dw-transform">DataWeave 2.0 Result Normalization</a></li>
+              <li><a href="#xlsx-sim">Interactive Confidence Gate Simulator</a></li>
+              <li><a href="#checklist-kit">Checklist, Starter Kit &amp; FAQs</a></li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="quick-answer-box">
+          <strong>⚡ Quick Answer</strong>
+          <p>On <strong>November 12, 2026</strong>, <strong>MuleSoft IDP</strong> added native support for extracting unstructured data directly from <strong>Microsoft Excel (<code>.xlsx</code>)</strong> workbooks. Unlike standard DataWeave <code>application/xlsx</code> (which expects rigid uniform tables), IDP parses merged title banners, nested subtotals, multi-tab POs, and Einstein prompt fields — returning scored JSON via the same Execution REST API covered in our <a href="/blog/mulesoft-idp-intelligent-document-processing-setup">Core MuleSoft IDP Setup Guide</a>.</p>
+        </div>
+
+        <div class="post-body">
+          <section id="why-xlsx">
+            <h2>1. DataWeave Excel vs. Apache POI vs. MuleSoft IDP (<code>.xlsx</code>)</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Approach</th><th>Clean Rectangular Sheets</th><th>Merged Cells / Banners / Notes</th><th>Maintenance &amp; Classloader Risk</th></tr></thead>
+                <tbody>
+                  <tr><td>DataWeave <code>application/xlsx</code></td><td>Excellent</td><td>Breaks on variable header rows or prose cells</td><td>None (built-in)</td></tr>
+                  <tr><td>Custom Java + Apache POI</td><td>Works</td><td>Requires fragile row/cell offset heuristics per vendor</td><td>High — heavy JAR footprint &amp; Java 17 maintenance</td></tr>
+                  <tr><td><strong>MuleSoft IDP (Nov 12, 2026)</strong></td><td>Excellent</td><td><strong>Native layout + Einstein prompt extraction + Human Review</strong></td><td>Zero custom Java; declarative Action versioning in Exchange</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="xlsx-flow">
+            <h2>2. End-to-End <code>.xlsx</code> Extraction Architecture</h2>
+            <p>Incoming <code>.xlsx</code> attachments from email, SharePoint, or S3 flow directly into an IDP Document Action (Generic / Purchase Order / Invoice), get scored per field, pass through Human Review only when confidence drops below threshold (for example <code>&lt; 0.85</code>), and stream clean JSON to SAP or Salesforce:</p>
+            <figure class="guide-fig">
+              <img src="../assets/img/dec2026-releases/idp-excel-xlsx-extraction-flow.png" alt="MuleSoft IDP for Excel (.xlsx) end-to-end architecture showing SharePoint/Email upload, IDP Document Action, confidence gate, and Mule 4 ERP sync" width="1600" height="900" loading="eager">
+              <figcaption>Four-stage MuleSoft IDP .xlsx pipeline: ingest multi-tab spreadsheets, extract via Document Action, gate on confidence score, and sync to SAP/Salesforce.</figcaption>
+            </figure>
+          </section>
+
+          <section id="before-after">
+            <h2>3. Real Example: Messy Vendor Workbook → Validated ERP JSON</h2>
+            <p>Consider a real supplier quote workbook where rows 1–4 are a merged company banner, row 6 embeds shipping instructions inside a sentence, and a footnote offers a conditional Net-15 discount:</p>
+            <figure class="guide-fig">
+              <img src="../assets/img/dec2026-releases/idp-excel-before-after-json.png" alt="Before and after comparison showing unstructured vendor Excel .xlsx workbook transformed into structured MuleSoft IDP JSON output" width="1600" height="900" loading="lazy">
+              <figcaption>How IDP extracts both tabular line items and unstructured quote notes without custom Java offsets.</figcaption>
+            </figure>
+          </section>
+
+          <section id="mule4-xml">
+            <h2>4. Step-by-Step Mule 4 Flow (Multipart Submit &amp; Execution Poll)</h2>
+            <p>In Mule 4, package the incoming spreadsheet binary with the exact OpenXML MIME type (<code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code>) and submit it to your published IDP Document Action:</p>
+            <pre><code>&lt;flow name="idp-xlsx-ingest-flow"&gt;
+  &lt;http:listener config-ref="HTTP_Listener_Config" path="/api/v1/idp/excel" allowedMethods="POST"/&gt;
+  &lt;set-variable variableName="fileName" value="#[attributes.headers['x-file-name'] default 'vendor-quote.xlsx']"/&gt;
+
+  &lt;!-- 1. Build multipart/form-data payload with .xlsx MIME type --&gt;
+  &lt;ee:transform doc:name="Build Multipart Form for IDP .xlsx"&gt;
+    &lt;ee:message&gt;
+      &lt;ee:set-payload&gt;&lt;![CDATA[%dw 2.0
+import dw::module::Multipart
+output multipart/form-data
+---
+{
+  parts: {
+    file: {
+      headers: {
+        "Content-Disposition": {
+          name: "file",
+          filename: vars.fileName
+        },
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      },
+      content: payload
+    }
+  }
+}]]&gt;&lt;/ee:set-payload&gt;
+    &lt;/ee:message&gt;
+  &lt;/ee:transform&gt;
+
+  &lt;!-- 2. Submit Execution to MuleSoft IDP REST API --&gt;
+  &lt;http:request method="POST" config-ref="IDP_HTTP_Config"
+      path="/api/v1/organizations/${idp.orgId}/actions/${idp.actionId}/executions"&gt;
+    &lt;http:headers&gt;&lt;![CDATA[#[{ "Authorization": "Bearer " ++ vars.idpToken }]]]&gt;&lt;/http:headers&gt;
+  &lt;/http:request&gt;
+
+  &lt;set-variable variableName="executionId" value="#[payload.id]"/&gt;
+
+  &lt;!-- 3. Poll until SUCCEEDED or MANUAL_VALIDATION_REQUIRED --&gt;
+  &lt;until-successful maxRetries="6" millisBetweenRetries="5000"&gt;
+    &lt;http:request method="GET" config-ref="IDP_HTTP_Config"
+        path="/api/v1/organizations/${idp.orgId}/actions/${idp.actionId}/executions/{executionId}"&gt;
+      &lt;http:uri-params&gt;&lt;![CDATA[#[{ executionId: vars.executionId }]]]&gt;&lt;/http:uri-params&gt;
+    &lt;/http:request&gt;
+    &lt;validation:is-true expression="#[payload.status == 'SUCCEEDED' or payload.status == 'MANUAL_VALIDATION_REQUIRED']"/&gt;
+  &lt;/until-successful&gt;
+&lt;/flow&gt;</code></pre>
+          </section>
+
+          <section id="error-guardrails">
+            <h2>5. Production Guardrails, Office Format Limits &amp; Error Handling XML</h2>
+            <p>Under MuleSoft's <strong>Microsoft Office File Types Support</strong> documentation (Nov 12, 2026), architects migrating off Apache POI should validate three edge cases before going live:</p>
+            <ul>
+              <li><strong>Password-Protected Workbooks:</strong> Encrypted <code>.xlsx</code> attachments throw immediate <code>HTTP 415 / 422</code> rejection; trap them inside an explicit <code>on-error-continue</code> branch so Poison Mail/S3 attachments don't loop infinitely.</li>
+              <li><strong>Cached Formula Evaluation:</strong> Export systems generating programmatic `.xlsx` files must write evaluated cell values (or open/re-save) so Excel totals aren't blank strings without cached numeric output.</li>
+              <li><strong>Async Callback vs Polling:</strong> For multi-sheet workbooks exceeding 10 tabs, pair IDP execution alerts with a persistent Anypoint MQ callback queue rather than holding blocking HTTP listener threads for &gt; 30 seconds.</li>
+            </ul>
+            <pre><code>&lt;error-handler name="idp-xlsx-error-handler"&gt;
+  &lt;on-error-continue type="HTTP:CLIENT_SECURITY, HTTP:UNSUPPORTED_MEDIA_TYPE" logException="true"&gt;
+    &lt;anypoint-mq:publish config-ref="MQ_Config" destination="idp-xlsx-dlq"/&gt;
+    &lt;set-payload value='#[output application/json --- {status: "REJECTED_ENCRYPTED_OR_INVALID", file: vars.fileName}]'/&gt;
+  &lt;/on-error-continue&gt;
+  &lt;on-error-propagate type="HTTP:TOO_MANY_REQUESTS, MULE:RETRY_EXHAUSTED"&gt;
+    &lt;logger level="WARN" message="#['IDP rate limit or polling timeout for executionId=' ++ (vars.executionId default 'N/A')]"/&gt;
+  &lt;/on-error-propagate&gt;
+&lt;/error-handler&gt;</code></pre>
+          </section>
+
+          <section id="dw-transform">
+            <h2>6. DataWeave 2.0 Normalization for SAP / Salesforce Upsert</h2>
+            <p>Once <code>payload.status == "SUCCEEDED"</code>, transform extracted workbook tables and fields into your downstream ERP contract cleanly:</p>
+            <pre><code>%dw 2.0
+output application/json
+var doc = payload.pages[0] default {}
+---
+{
+  executionId: vars.executionId,
+  quoteNumber: doc.fields.quoteNumber.value default "",
+  paymentTerms: doc.fields.paymentTerms.value default "Net-30",
+  discountPct: (doc.fields.discountPct.value as Number) default 0,
+  avgConfidence: avg(valuesOf(doc.fields) map ($.confidenceScore default 1)),
+  lineItems: (doc.tables.lineItems default []) map (row) -> {
+    sku: upper(row.sku.value default ""),
+    qty: (row.qty.value as Number) default 0,
+    unitPrice: (row.unitPrice.value as Number) default 0
+  }
+}</code></pre>
+          </section>
+
+          <section id="xlsx-sim">
+            <h2>7. Interactive Excel Confidence Gate Simulator</h2>
+            <div class="arch-widget" id="idp-sim">
+              <div class="aw-tabs">
+                <button type="button" class="aw-btn active" data-x="high">Clean Quote (Confidence 0.96)</button>
+                <button type="button" class="aw-btn" data-x="low">Merged Note Ambiguous (0.71)</button>
+              </div>
+              <div class="fl-log" id="idp-sim-out"></div>
+            </div>
+          </section>
+
+          <section id="checklist-kit">
+            <h2>8. Production Checklist, Starter Kit &amp; FAQs</h2>
+            <div class="arch-widget">
+              <strong>MuleSoft IDP Excel (<code>.xlsx</code>) Go-Live Checklist</strong>
+              <div id="idp-cl-txt" style="font-size:0.85rem;color:var(--muted);margin-top:4px;">0 / 5 verified (0%)</div>
+              <div class="kcl-bar"><div class="kcl-fill" id="idp-cl-fill"></div></div>
+              <ul class="kcl-list">
+                <li><label class="kcl-item"><input type="checkbox" class="idp-chk" data-i="0"/> <span><strong class="kcl-cat">MIME</strong> Verified OpenXML MIME type set cleanly on multipart upload part.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="idp-chk" data-i="1"/> <span><strong class="kcl-cat">Action</strong> Published IDP Document Action to Exchange with prompts for unstructured notes.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="idp-chk" data-i="2"/> <span><strong class="kcl-cat">Review</strong> Configured Human Review Queue threshold (<code>0.85</code>) and ops notifications.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="idp-chk" data-i="3"/> <span><strong class="kcl-cat">Cleanup</strong> Removed legacy custom Apache POI Java classes from <code>pom.xml</code>.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="idp-chk" data-i="4"/> <span><strong class="kcl-cat">Guards</strong> Used null-safe <code>default</code> expressions verified by MuleGuard <code>MG006</code>.</span></label></li>
+              </ul>
+            </div>
+
+            <h3>Downloadable Starter Kit</h3>
+            <div class="kit-grid">
+              <button type="button" class="kit-btn" data-kit="xml">⬇ idp-xlsx-ingest-flow.xml</button>
+              <button type="button" class="kit-btn" data-kit="dwl">⬇ normalize-idp-xlsx.dwl</button>
+            </div>
+
+            <h3>Architect Interview Q&amp;As</h3>
+            <details class="qa-card"><summary>1. Why choose MuleSoft IDP over DataWeave application/xlsx?</summary><p>DataWeave expects uniform column layouts, whereas IDP extracts merged headers, multi-sheet invoices, free-text quote notes, and table rows with per-field confidence scores and Human Review fallback.</p></details>
+            <details class="qa-card"><summary>2. How should Mule 4 handle MANUAL_VALIDATION_REQUIRED responses?</summary><p>Stop automated ERP posting, emit an alert or webhook ticket linking to the IDP Human Review task, and ingest the approved result once an ops reviewer validates the workbook fields.</p></details>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const VIEWS = {
+    high: "[IDP Execution · vendor-quote.xlsx · status=SUCCEEDED]\n• Parsed 3 worksheets + Einstein prompt 'paymentTerms / discountPct'.\n• Average Confidence: 0.96 (>= 0.85 threshold).\n• Normalized 18 line items via DataWeave 2.0 -> Upserted SAP Sales Order cleanly.",
+    low: "[IDP Execution · messy-rate-card.xlsx · status=MANUAL_VALIDATION_REQUIRED]\n• Footnote 'Less 5% Net-15' conflicted with table total cell (Confidence 0.71 < 0.85).\n• Flow paused before SAP write & routed workbook to Anypoint IDP Human Review Queue.\n• Once finance approves cell override, callback resumes ERP sync cleanly."
+  };
+  const out = document.getElementById('idp-sim-out');
+  const btns = document.querySelectorAll('#idp-sim .aw-btn');
+  function show(k){
+    btns.forEach(b => b.classList.toggle('active', b.dataset.x === k));
+    if(out) out.textContent = VIEWS[k] || '';
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.x)));
+  show('high');
+
+  const chks = document.querySelectorAll('.idp-chk');
+  const LS = 'mulesoft_idpxlsx_cl_v1';
+  let st = {}; try{ st = JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){}
+  function sync(){
+    let n = 0; chks.forEach(c => { if(c.checked) n++; st[c.dataset.i] = c.checked; });
+    try{ localStorage.setItem(LS, JSON.stringify(st)); }catch(e){}
+    const pct = Math.round((n / chks.length) * 100);
+    const f = document.getElementById('idp-cl-fill'), t = document.getElementById('idp-cl-txt');
+    if(f) f.style.width = pct + '%';
+    if(t) t.textContent = n + ' / ' + chks.length + ' verified (' + pct + '%)';
+  }
+  chks.forEach(c => { c.checked = !!st[c.dataset.i]; c.addEventListener('change', sync); });
+  sync();
+
+  const KIT = {
+    xml: { name: 'idp-xlsx-ingest-flow.xml', mime: 'application/xml', content: '<flow name="idp-xlsx-ingest-flow">\n  <http:listener config-ref="HTTP_Listener_Config" path="/api/v1/idp/excel" allowedMethods="POST"/>\n  <http:request method="POST" config-ref="IDP_HTTP_Config" path="/api/v1/organizations/${idp.orgId}/actions/${idp.actionId}/executions"/>\n</flow>\n' },
+    dwl: { name: 'normalize-idp-xlsx.dwl', mime: 'text/plain', content: '%dw 2.0\noutput application/json\nvar doc = payload.pages[0] default {}\n---\n{\n  quoteNumber: doc.fields.quoteNumber.value default "",\n  lineItems: (doc.tables.lineItems default []) map {\n    sku: $.sku.value default "",\n    qty: ($.qty.value as Number) default 0\n  }\n}\n' }
+  };
+  document.querySelectorAll('.kit-btn').forEach(b => b.addEventListener('click', () => {
+    const it = KIT[b.dataset.kit]; if(!it) return;
+    const blob = new Blob([it.content], {type: it.mime}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = it.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }));
+})();
+</script>
+</body>
+</html>

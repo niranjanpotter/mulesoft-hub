@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Dec 2026 MuleSoft Patch Roundup: 4.13.2, FTPS 3.0 &amp; CH2 Rules</title>
+  <meta name="description" content="December 1–3, 2026 MuleSoft patch &amp; connector rollup: Runtime 4.13.2, 4.12.6, 4.9.24, 4.6.37 (JDK 8u514-b01 + RMA 2.7.22/2.8.7), CH2 3-month self-upgrade enforcement, Studio 7.29.2, FTPS v3.0.0 &amp; Salesforce v11.5.2 (API v68.0).">
+  <meta name="keywords" content="Mule Runtime 4.13.2, Mule Runtime 4.9.24 LTS, CloudHub 2.0 3 month self-upgrade, MuleSoft FTP FTPS v3.0.0, Salesforce Connector 11.5.2 API v68.0, Anypoint Studio 7.29.2, SAP S4HANA OData 2.9.7">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/december-2026-mulesoft-runtime-studio-connectors-roundup">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="December 2026 MuleSoft Patch &amp; Connector Roundup: Runtime 4.13.2 / 4.9.24, FTPS 3.0.0 &amp; Self-Upgrade Rules">
+  <meta property="og:description" content="Complete DevOps &amp; Architect checklist for Dec 1–3, 2026 MuleSoft patches: Runtime 4.13.2 / 4.9.24, JDK 8u514-b01, RMA 2.8.7, Studio 7.29.2, CloudHub 3-month auto-upgrade rule, FTPS v3.0.0 &amp; Salesforce v11.5.2.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/december-2026-mulesoft-runtime-studio-connectors-roundup">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/dec2026-patch-connector-matrix.png">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/dec2026-patch-connector-matrix.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23F59E0B'/%3E%3Cstop offset='1' stop-color='%2300A3E0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="../assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <style>
+    .post-layout { grid-template-columns: 270px minmax(0, 1fr) !important; align-items: start; }
+    .post-toc { position: sticky; top: 76px; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    figure.guide-fig { margin: 22px 0; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+    .mobile-toc-wrap { display: none; margin: 18px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    .arch-widget { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; }
+    .aw-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .aw-btn { cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.8rem; }
+    .aw-btn.active { background: var(--mule-blue); color: #FFFFFF; border-color: var(--mule-blue); }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(245,158,11,0.35); white-space: pre-wrap; }
+    .callout-warn { background: rgba(245,158,11,0.1); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 0.92rem; }
+    .callout-pro { background: rgba(14,165,233,0.08); border-left: 4px solid #0EA5E9; border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 0.92rem; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .kcl-bar { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #F59E0B, #22C55E); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; padding: 8px 10px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kcl-cat { display: inline-block; font-size: 0.7rem; text-transform: uppercase; background: rgba(245,158,11,0.16); color: var(--link); padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "December 2026 MuleSoft Patch & Connector Roundup: Runtime 4.13.2 / 4.9.24, FTPS 3.0.0 & Self-Upgrade Rules", "description": "DevOps & Architect upgrade checklist for Dec 1–3, 2026 MuleSoft patches: Runtime 4.13.2, 4.12.6, 4.9.24 LTS, 4.6.37 (JDK 8u514-b01, RMA 2.7.22 / 2.8.7), CloudHub 3-month self-upgrade enforcement, Studio 7.20.3 & 7.29.2, FTP/FTPS v3.0.0 (Mule 4.9.0+ & Java 17 required; standalone FTPS artifact), Salesforce v11.5.2 (API v68.0 + OpenJDK 17), Database v1.16.8, JMS v2.0.3 / v1.10.8, Object Store v1.3.5 & SAP S/4HANA OData v2.9.7.", "proficiencyLevel": "Expert", "keywords": ["Mule Runtime 4.13.2", "Mule Runtime 4.9.24 LTS", "FTP Connector 3.0.0", "FTPS Connector 3.0.0 Java 17", "CloudHub 2.0 self-upgrade rule", "Salesforce Connector 11.5.2 API v68.0", "Studio 7.29.2"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-11", "dateModified": "2026-12-11", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/december-2026-mulesoft-runtime-studio-connectors-roundup", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/dec2026-patch-connector-matrix.png", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Upgrade MuleSoft Apps to December 2026 Runtimes (4.9.24 / 4.13.2) and Connectors Safely", "step": [{"@type": "HowToStep", "position": 1, "name": "Audit Deployed CloudHub Runtime Patch Ages", "text": "Export runtimeVersion metadata via anypoint-cli-v4 to catch apps approaching the 90-day self-upgrade threshold."}, {"@type": "HowToStep", "position": 2, "name": "Verify Java 17 and Standalone FTPS 3.0.0 Dependencies", "text": "Confirm Mule 4.9.0+ with Java 17 before bumping FTP/FTPS v3.0.0, and add explicit mule-ftp-connector if used alongside standalone FTPS 3.0.0."}, {"@type": "HowToStep", "position": 3, "name": "Update Parent POM Connector Pins and Run MuleGuard", "text": "Pin Salesforce v11.5.2 (API v68.0), DB v1.16.8, JMS v2.0.3, Object Store v1.3.5, and SAP S/4HANA v2.9.7 then execute mvn muleguard:check + MUnit."}, {"@type": "HowToStep", "position": 4, "name": "Promote Sandbox to Production Canary", "text": "Roll CloudHub 2.0 replicas sequentially to 4.9.24 LTS or 4.13.2 Edge."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the December 1–3, 2026 Mule Runtime patch versions and what do they include?", "acceptedAnswer": {"@type": "Answer", "text": "MuleSoft released monthly security & stability patches 4.13.2 (Edge), 4.12.6, 4.9.24 (LTS), and 4.6.37 (legacy LTS), bundling OS CVE updates, JDK 8u514-b01, and Runtime Manager Agent 2.7.22 / 2.8.7."}}, {"@type": "Question", "name": "What are the breaking requirements in FTP / FTPS Connector v3.0.0 (Dec 2, 2026)?", "acceptedAnswer": {"@type": "Answer", "text": "Both FTP Connector v3.0.0 and FTPS Connector v3.0.0 require Mule 4.9.0+ AND Java 17 (incompatible with Mule 4.6.x Java 8 apps). In addition, FTPS Connector v3.0.0 is now completely standalone and no longer bundles the standard FTP connector dependency transitively."}}, {"@type": "Question", "name": "What is the CloudHub / CloudHub 2.0 3-month self-upgrade enforcement rule?", "acceptedAnswer": {"@type": "Answer", "text": "CloudHub and CloudHub 2.0 automatically upgrade Mule runtime patch levels for deployments running patch versions older than 3 months. DevOps teams must schedule monthly Sandbox smoke tests and rollouts to 4.9.24 LTS or 4.13.2 proactively before forced maintenance windows."}}, {"@type": "Question", "name": "What did Salesforce Connector v11.5.2 and Studio 7.29.2 add in December 2026?", "acceptedAnswer": {"@type": "Answer", "text": "Salesforce Connector v11.5.2 adds Salesforce API v68.0 support and OpenJDK 17 compatibility, pairing cleanly with Anypoint Studio 7.29.2 (and 7.20.3 maintenance branch), Database v1.16.8, JMS v2.0.3 / v1.10.8, Object Store v1.3.5, and SAP S/4HANA OData v2.9.7."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "December 2026 Patch & Connector Roundup", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/december-2026-mulesoft-runtime-studio-connectors-roundup"}]}</script>
+  <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 52 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 52 guides (4.13.2, FTPS 3.0.0, CH2, Studio...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › December 2026 Patch &amp; Connector Roundup</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">On This Page</p>
+      <ol>
+        <li><a href="#patch-matrix">Dec 1–3 Runtime, Studio &amp; Connector Matrix</a></li>
+        <li><a href="#ch2-self-upgrade">CloudHub 3-Month Self-Upgrade Rules</a></li>
+        <li><a href="#connector-highlights">FTPS 3.0.0 Breaking Changes &amp; SFDC 11.5.2</a></li>
+        <li><a href="#pom-pins">Updated pom.xml Version Pins</a></li>
+        <li><a href="#troubleshooting-dec">Upgrade Failure Fixes &amp; Rollback</a></li>
+        <li><a href="#upgrade-sim">Interactive Upgrade Checker</a></li>
+        <li><a href="#checklist-kit">DevOps Checklist, Kit &amp; FAQs</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header">
+          <div class="post-header-copy">
+            <span class="post-kicker">DevOps &amp; Platform Ops · Dec 1–3, 2026 Rollup · Runtime &amp; Connectors</span>
+            <h1>December 2026 MuleSoft Patch &amp; Connector Roundup: Runtime 4.13.2 / 4.9.24, FTPS 3.0.0 &amp; Self-Upgrade Rules</h1>
+            <p class="post-lede">Everything C4E and DevOps teams need from the December 1–3, 2026 MuleSoft patch drop: Runtime 4.13.2, 4.12.6, 4.9.24 LTS, and 4.6.37; CloudHub 2.0's 3-month runtime self-upgrade enforcement; Anypoint Studio 7.20.3 &amp; 7.29.2; FTP/FTPS v3.0.0 major bump; and Salesforce v11.5.2 (API v68.0 + OpenJDK 17).</p>
+            <div class="post-meta">
+              <span class="trend-pill">New Dec 2026</span>
+              <span>By <strong>Niranjan Potter</strong> · Principal MuleSoft Architect</span>
+              <span>~14 min read · DevOps Runbook + pom.xml Pins</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="mobile-toc-wrap">
+          <details class="qa-card">
+            <summary>Table of Contents (Jump to Any Section)</summary>
+            <ol>
+              <li><a href="#patch-matrix">Dec 1–3 Runtime, Studio &amp; Connector Matrix</a></li>
+              <li><a href="#ch2-self-upgrade">CloudHub 3-Month Self-Upgrade Rules</a></li>
+              <li><a href="#connector-highlights">FTPS 3.0.0 Breaking Changes &amp; SFDC 11.5.2</a></li>
+              <li><a href="#pom-pins">Updated pom.xml Version Pins</a></li>
+              <li><a href="#troubleshooting-dec">Upgrade Failure Fixes &amp; Rollback</a></li>
+              <li><a href="#upgrade-sim">Interactive Upgrade Checker</a></li>
+              <li><a href="#checklist-kit">DevOps Checklist, Kit &amp; FAQs</a></li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="quick-answer-box">
+          <strong>⚡ Quick Answer</strong>
+          <p>Between <strong>December 1–3, 2026</strong>, MuleSoft shipped runtime security patches <strong>4.13.2</strong>, <strong>4.12.6</strong>, <strong>4.9.24 LTS</strong>, and <strong>4.6.37</strong> (with OS patches, <strong>JDK 8u514-b01</strong>, and Runtime Manager Agent <strong>2.7.22 / 2.8.7</strong>), Studio <strong>7.20.3 &amp; 7.29.2</strong>, and major/minor connector bumps led by <strong>FTP/FTPS v3.0.0</strong> and <strong>Salesforce v11.5.2</strong> (API v68.0 + OpenJDK 17). With CloudHub / CloudHub 2.0 enforcing <strong>self-upgrades for runtimes older than 3 months</strong>, upgrade proactively now.</p>
+        </div>
+
+        <div class="post-body">
+          <section id="patch-matrix">
+            <h2>1. Complete December 1–3, 2026 Runtime, Studio &amp; Connector Matrix</h2>
+            <figure class="guide-fig">
+              <img src="../assets/img/dec2026-releases/dec2026-patch-connector-matrix.png" alt="December 2026 MuleSoft Upgrade Matrix showing Runtime 4.13.2, 4.9.24 LTS, CloudHub 3-month self-upgrade rule, Studio 7.29.2, FTPS v3.0.0, and Salesforce v11.5.2" width="1600" height="900" loading="eager">
+              <figcaption>December 2026 patch rollup across Mule runtimes, CloudHub self-upgrade policy, Anypoint Studio, and core connectors.</figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Layer</th><th>December 2026 Version(s)</th><th>Key Highlights / Action Required</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Mule Runtime Patches</strong></td><td><code>4.13.2</code> · <code>4.12.6</code> · <code>4.9.24</code> · <code>4.6.37</code></td><td>OS CVE security patches + <code>JDK 8u514-b01</code> + RMA <code>2.7.22</code> / <code>2.8.7</code></td></tr>
+                  <tr><td><strong>Anypoint Studio</strong></td><td><code>7.29.2</code> · <code>7.20.3</code></td><td>Bundled runtime updates &amp; OpenJDK 17 alignment</td></tr>
+                  <tr><td><strong>FTP / FTPS Connector</strong></td><td><strong><code>v3.0.0</code></strong></td><td><strong>Major version bump!</strong> Test breaking changes &amp; TLS cipher configs before prod</td></tr>
+                  <tr><td><strong>Salesforce Connector</strong></td><td><strong><code>v11.5.2</code></strong></td><td>Salesforce API <strong>v68.0</strong> support + OpenJDK 17 compatibility</td></tr>
+                  <tr><td><strong>Database Connector</strong></td><td><code>v1.16.8</code></td><td>Connection pooling &amp; driver stability patch</td></tr>
+                  <tr><td><strong>JMS Connector</strong></td><td><code>v2.0.3</code> / <code>v1.10.8</code></td><td>Broker session recovery &amp; acknowledgment fixes</td></tr>
+                  <tr><td><strong>Object Store Connector</strong></td><td><code>v1.3.5</code></td><td>OSv2 reliability &amp; TTL stability update</td></tr>
+                  <tr><td><strong>SAP S/4HANA OData</strong></td><td><code>v2.9.7</code></td><td>Clean Core OData v4/v2 compatibility update</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="ch2-self-upgrade">
+            <h2>2. CloudHub / CH 2.0 3-Month Self-Upgrade Enforcement</h2>
+            <p>CloudHub and CloudHub 2.0 now enforce automatic patch upgrades for applications still running patch levels older than <strong>3 months</strong>. Waiting until an unscheduled auto-upgrade risks midnight restarts on critical Integration APIs — adopt a 4-step monthly canary cadence instead:</p>
+            <figure class="guide-fig">
+              <img src="../assets/img/dec2026-releases/dec2026-self-upgrade-roadmap.png" alt="4-step CloudHub 2.0 self-upgrade roadmap and known-good December 2026 pom.xml dependency targets" width="1600" height="900" loading="lazy">
+              <figcaption>Canary upgrade sequence before CloudHub 2.0 auto-patches runtimes older than 90 days.</figcaption>
+            </figure>
+          </section>
+
+          <section id="connector-highlights">
+            <h2>3. Critical Connector Breaking Changes: FTP/FTPS v3.0.0 &amp; Salesforce v11.5.2</h2>
+            <div class="callout-warn"><strong>Breaking Change Alert (Dec 2, 2026):</strong> Both <strong>FTP Connector v3.0.0</strong> and <strong>FTPS Connector v3.0.0</strong> now strictly require <strong>Mule 4.9.0+ AND Java 17</strong> (incompatible with 4.6.x Java 8 workers). Even more important: <strong>FTPS Connector v3.0.0 is now completely standalone and no longer bundles the standard FTP connector package transitively!</strong> Any Mule app mixing <code>ftp:*</code> and <code>ftps:*</code> operations will fail build or startup unless both dependencies are declared explicitly.</div>
+            <ul>
+              <li><strong>FTP / FTPS v3.0.0 Migration Rule:</strong> Never roll a major <code>3.0.0</code> connector bump across 40 Mule apps blindly. Upgrade the app runtime to <code>4.9.24 LTS</code> + OpenJDK 17 first, declare <code>mule-ftp-connector</code> explicitly if needed, and verify TLS session resumption + passive port ranges in Sandbox.</li>
+              <li><strong>Salesforce Connector v11.5.2 (API v68.0 + OpenJDK 17):</strong> Required when targeting Spring/Winter API <code>v68.0</code> objects or running Mule 4.9 LTS / 4.13.2 on Java 17 (review our <a href="/blog/mule-4-13-dataweave-2-13-jwt-jpms-upgrade-guide">Mule 4.13 &amp; Java 17 JPMS Upgrade Guide</a> if migrating from Java 8/11).</li>
+              <li><strong>Studio 7.20.3 vs 7.29.2 Rule:</strong> Keep legacy Java 8/11 maintenance projects (<code>4.6.37</code>) on <code>Studio 7.20.3</code>, and standardize all active <code>4.9.24 LTS</code> / <code>4.13.2</code> / Java 17 services on <code>Studio 7.29.2</code> or Anypoint Code Builder (ACB).</li>
+            </ul>
+          </section>
+
+          <section id="pom-pins">
+            <h2>4. Ready-to-Paste <code>pom.xml</code> Connector Properties</h2>
+            <pre><code>&lt;properties&gt;
+  &lt;mule.runtime.version&gt;4.9.24&lt;/mule.runtime.version&gt; &lt;!-- or 4.13.2 Edge --&gt;
+  &lt;ftp.connector.version&gt;3.0.0&lt;/ftp.connector.version&gt;
+  &lt;ftps.connector.version&gt;3.0.0&lt;/ftps.connector.version&gt;
+  &lt;salesforce.connector.version&gt;11.5.2&lt;/salesforce.connector.version&gt;
+  &lt;db.connector.version&gt;1.16.8&lt;/db.connector.version&gt;
+  &lt;jms.connector.version&gt;2.0.3&lt;/jms.connector.version&gt;
+  &lt;os.connector.version&gt;1.3.5&lt;/os.connector.version&gt;
+  &lt;sap.s4hana.version&gt;2.9.7&lt;/sap.s4hana.version&gt;
+&lt;/properties&gt;</code></pre>
+          </section>
+
+          <section id="troubleshooting-dec">
+            <h2>5. Common Dec 2026 Upgrade Failure Fixes &amp; Rollback</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Failure Error</th><th>Root Cause</th><th>Verified Architect Resolution</th></tr></thead>
+                <tbody>
+                  <tr><td><code>ClassNotFoundException</code> / missing <code>ftp:config</code> after FTPS 3.0.0 bump</td><td>FTPS v3.0.0 dropped the transitive FTP connector artifact</td><td>Add explicit <code>org.mule.connectors:mule-ftp-connector:3.0.0:mule-plugin</code> or upgrade Mule Runtime to <code>4.9.24+</code> + Java 17</td></tr>
+                  <tr><td><code>UnsupportedClassVersionError</code> deploying FTPS 3.0.0 to 4.6.37</td><td>FTP/FTPS 3.0.0 compiled for Java 17 + Mule 4.9.0+</td><td>Stay on FTPS <code>2.x</code> for 4.6.x apps OR migrate runtime baseline to <code>4.9.24 LTS</code> with Java 17</td></tr>
+                  <tr><td>CloudHub 2.0 unexpected weekend pod restart</td><td>Runtime patch age crossed the 3-month self-upgrade threshold</td><td>Run monthly <code>anypoint-cli-v4</code> patch age audit and promote <code>4.9.24</code> / <code>4.13.2</code> in your own sprint window</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="upgrade-sim">
+            <h2>6. Interactive December 2026 Patch Compatibility Checker</h2>
+            <div class="arch-widget" id="patch-sim">
+              <div class="aw-tabs">
+                <button type="button" class="aw-btn active" data-p="lts">Mule 4.9 LTS Track</button>
+                <button type="button" class="aw-btn" data-p="edge">Mule 4.13 Edge Track</button>
+                <button type="button" class="aw-btn" data-p="old">Unpatched &gt; 3 Months Risk</button>
+              </div>
+              <div class="fl-log" id="patch-out"></div>
+            </div>
+          </section>
+
+          <section id="checklist-kit">
+            <h2>7. DevOps Checklist, Starter Kit &amp; FAQs</h2>
+            <div class="arch-widget">
+              <strong>December 2026 Patch Rollout Checklist</strong>
+              <div id="patch-cl-txt" style="font-size:0.85rem;color:var(--muted);margin-top:4px;">0 / 5 verified (0%)</div>
+              <div class="kcl-bar"><div class="kcl-fill" id="patch-cl-fill"></div></div>
+              <ul class="kcl-list">
+                <li><label class="kcl-item"><input type="checkbox" class="patch-chk" data-i="0"/> <span><strong class="kcl-cat">Audit</strong> Listed all CloudHub / CH 2.0 apps running patches &gt; 90 days old.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="patch-chk" data-i="1"/> <span><strong class="kcl-cat">Runtime</strong> Promoted Sandbox to <code>4.9.24</code> LTS or <code>4.13.2</code> + RMA <code>2.8.7</code>.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="patch-chk" data-i="2"/> <span><strong class="kcl-cat">FTPS</strong> Verified <code>FTP/FTPS v3.0.0</code> file transfers &amp; TLS ciphers in Sandbox.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="patch-chk" data-i="3"/> <span><strong class="kcl-cat">SFDC</strong> Updated <code>Salesforce v11.5.2</code> (API v68.0) on Studio <code>7.29.2</code> / JDK 17.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="patch-chk" data-i="4"/> <span><strong class="kcl-cat">Quality</strong> Ran <code>mvn muleguard:check</code> + full MUnit regression before prod rollout.</span></label></li>
+              </ul>
+            </div>
+
+            <h3>Downloadable Starter Kit</h3>
+            <div class="kit-grid">
+              <button type="button" class="kit-btn" data-kit="pom">⬇ dec2026-parent-pom-pins.xml</button>
+              <button type="button" class="kit-btn" data-kit="sh">⬇ audit-ch2-runtime-ages.sh</button>
+            </div>
+
+            <h3>Architect Interview Q&amp;As</h3>
+            <details class="qa-card"><summary>1. Why can CloudHub 2.0 apps get upgraded automatically in Dec 2026?</summary><p>CloudHub and CloudHub 2.0 enforce 3-month runtime self-upgrade policies to keep JDK 8u514-b01, OS CVEs, and Runtime Manager Agent current; pinning monthly updates to 4.9.24 or 4.13.2 keeps rollouts controlled.</p></details>
+            <details class="qa-card"><summary>2. What makes FTP/FTPS v3.0.0 higher risk than Database v1.16.8?</summary><p>Database v1.16.8 and Object Store v1.3.5 are minor/patch updates, whereas FTPS v3.0.0 is a major semantic bump that warrants dedicated Sandbox TLS and transfer testing.</p></details>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const VIEWS = {
+    lts: "[Recommended Enterprise LTS · Mule 4.9.24 + Studio 7.29.2]\n• Runtime: 4.9.24 LTS (OS security fixes + JDK 8u514-b01 / Java 17 compatible).\n• Connectors: Salesforce v11.5.2 (API v68.0), DB v1.16.8, JMS v2.0.3, OS v1.3.5, SAP OData v2.9.7.\n• Status: Zero forced auto-upgrade surprises for next 90 days.",
+    edge: "[Latest Feature Edge · Mule 4.13.2 + RMA 2.8.7]\n• Runtime: 4.13.2 Edge (latest monthly patch; 4.12.6 for 4.12 branch).\n• IDE: Anypoint Studio 7.29.2 + OpenJDK 17.\n• Major test item: Isolate FTP/FTPS v3.0.0 regression before prod promotion.",
+    old: "[ACTION REQUIRED · Patch > 90 Days Old]\n• CloudHub / CH 2.0 3-Month Self-Upgrade Enforcement triggers automatic patching.\n• Risk: Unplanned worker restarts or major connector drift if skipped.\n• Fix: Audit apps via Runtime Manager API and roll Sandbox -> Prod this sprint."
+  };
+  const out = document.getElementById('patch-out');
+  const btns = document.querySelectorAll('#patch-sim .aw-btn');
+  function show(k){
+    btns.forEach(b => b.classList.toggle('active', b.dataset.p === k));
+    if(out) out.textContent = VIEWS[k] || '';
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.p)));
+  show('lts');
+
+  const chks = document.querySelectorAll('.patch-chk');
+  const LS = 'mulesoft_dec2026_cl_v1';
+  let st = {}; try{ st = JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){}
+  function sync(){
+    let n = 0; chks.forEach(c => { if(c.checked) n++; st[c.dataset.i] = c.checked; });
+    try{ localStorage.setItem(LS, JSON.stringify(st)); }catch(e){}
+    const pct = Math.round((n / chks.length) * 100);
+    const f = document.getElementById('patch-cl-fill'), t = document.getElementById('patch-cl-txt');
+    if(f) f.style.width = pct + '%';
+    if(t) t.textContent = n + ' / ' + chks.length + ' verified (' + pct + '%)';
+  }
+  chks.forEach(c => { c.checked = !!st[c.dataset.i]; c.addEventListener('change', sync); });
+  sync();
+
+  const KIT = {
+    pom: { name: 'dec2026-parent-pom-pins.xml', mime: 'application/xml', content: '<properties>\n  <mule.runtime.version>4.9.24</mule.runtime.version>\n  <ftps.connector.version>3.0.0</ftps.connector.version>\n  <salesforce.connector.version>11.5.2</salesforce.connector.version>\n  <db.connector.version>1.16.8</db.connector.version>\n  <jms.connector.version>2.0.3</jms.connector.version>\n  <os.connector.version>1.3.5</os.connector.version>\n  <sap.s4hana.version>2.9.7</sap.s4hana.version>\n</properties>\n' },
+    sh: { name: 'audit-ch2-runtime-ages.sh', mime: 'text/x-shellscript', content: '#!/usr/bin/env bash\nanypoint-cli-v4 runtime-mgr cloudhub-application list --environment Production --output json | jq \'.[] | {name, runtimeVersion, status}\'\n' }
+  };
+  document.querySelectorAll('.kit-btn').forEach(b => b.addEventListener('click', () => {
+    const it = KIT[b.dataset.kit]; if(!it) return;
+    const blob = new Blob([it.content], {type: it.mime}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = it.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }));
+})();
+</script>
+</body>
+</html>

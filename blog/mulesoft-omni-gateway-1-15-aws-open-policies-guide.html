@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Omni Gateway 1.15.0 &amp; AWS API Gateway Open Policies Guide</title>
+  <meta name="description" content="End-to-end Nov–Dec 2026 MuleSoft Omni Gateway 1.15.0 (Envoy v1.40.0, Fluent Bit v5.1.3, OAS 3.1/3.2 Schema Validation, RHEL) &amp; Open Policies for AWS API Gateway (IP Allowlist, CORS, Header Injection) guide with configs, interactive policy simulator &amp; starter kit.">
+  <meta name="keywords" content="MuleSoft Omni Gateway 1.15.0, Envoy v1.40.0 MuleSoft, Fluent Bit v5.1.3 Omni Gateway, Open Policies AWS API Gateway MuleSoft, OpenAPI 3.2 Schema Validation MuleSoft, Multi-Gateway Governance Apigee Azure APIM Kong">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MuleSoft Omni Gateway 1.15.0 &amp; Open Policies for AWS API Gateway: Multi-Gateway Governance Guide">
+  <meta property="og:description" content="Upgrade to Omni Gateway 1.15.0 (Envoy v1.40.0, Fluent Bit v5.1.3, OAS 3.1/3.2 schema validation, expanded RHEL) and push MuleSoft Open Policies (IP Allowlist, CORS, Header Injection) directly to AWS API Gateway.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/omni-gateway-1-15-aws-open-policies.png">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/omni-gateway-1-15-aws-open-policies.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%23F97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="../assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <style>
+    .post-layout { grid-template-columns: 270px minmax(0, 1fr) !important; align-items: start; }
+    .post-toc { position: sticky; top: 76px; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    figure.guide-fig { margin: 22px 0; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+    .mobile-toc-wrap { display: none; margin: 18px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    .arch-widget { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; }
+    .aw-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .aw-btn { cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.8rem; }
+    .aw-btn.active { background: var(--mule-blue); color: #FFFFFF; border-color: var(--mule-blue); }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); white-space: pre-wrap; }
+    .callout-pro { background: rgba(14,165,233,0.08); border-left: 4px solid #0EA5E9; border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 0.92rem; }
+    .callout-warn { background: rgba(245,158,11,0.1); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 0.92rem; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .kcl-bar { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00A3E0, #22C55E); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; padding: 8px 10px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kcl-cat { display: inline-block; font-size: 0.7rem; text-transform: uppercase; background: rgba(0,163,224,0.14); color: var(--link); padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft Omni Gateway 1.15.0 & Open Policies for AWS API Gateway: Multi-Gateway Governance Guide", "description": "End-to-end setup guide for MuleSoft Omni Gateway 1.15.0 (Envoy v1.40.0, Fluent Bit v5.1.3, Rust 1.83 PDK outbound policies, OAS 3.1/3.2 schema validation, RHEL) and Open Policies for AWS API Gateway (IP Allowlist, CORS, Header Injection).", "proficiencyLevel": "Expert", "keywords": ["MuleSoft Omni Gateway 1.15.0", "Envoy v1.40.0", "Fluent Bit v5.1.3", "Open Policies AWS API Gateway", "OpenAPI 3.2 Schema Validation", "Rust 1.83 PDK"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-11", "dateModified": "2026-12-11", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/omni-gateway-1-15-aws-open-policies.png", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Upgrade MuleSoft Omni Gateway to 1.15.0 and Enforce Open Policies on AWS API Gateway", "step": [{"@type": "HowToStep", "position": 1, "name": "Audit Connected Gateway Replicas", "text": "Run anypoint-cli-v4 api-mgr instance list and check pod disruption budgets before rolling."}, {"@type": "HowToStep", "position": 2, "name": "Roll Helm Upgrade to Omni Gateway 1.15.0", "text": "Deploy chart version 1.15.0 with maxUnavailable=0 to roll Envoy v1.40.0 and Fluent Bit v5.1.3."}, {"@type": "HowToStep", "position": 3, "name": "Enable OAS 3.1 / 3.2 Schema Validation", "text": "Bind schema-validation policy aligned to JSON Schema 2020-12 at the Envoy edge."}, {"@type": "HowToStep", "position": 4, "name": "Sync Open Policies to AWS API Gateway", "text": "Apply Open badge policies (IP Allowlist, CORS, Header Injection) natively to AWS API Gateway stages without an extra inline proxy hop."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What changed in MuleSoft Omni Gateway 1.15.0 compared to v1.14.5?", "acceptedAnswer": {"@type": "Answer", "text": "Omni Gateway 1.15.0 (an Edge release supported through mid-2027) upgrades the data-plane proxy to Envoy v1.40.0, upgrades the log forwarder to Fluent Bit v5.1.3, updates the Policy Development Kit (PDK) with Rust 1.83 plus outbound custom policies and expanded Contract Validation, introduces OpenAPI 3.1 and 3.2 (JSON Schema 2020-12) support, and expands RHEL compatibility."}}, {"@type": "Question", "name": "What are MuleSoft Open Policies for AWS API Gateway (Nov 9, 2026)?", "acceptedAnswer": {"@type": "Answer", "text": "Open Policies (marked with an Open badge in Anypoint API Manager) allow MuleSoft control plane to translate standardized rules — IP Allowlist, CORS, Header Injection, JWT validation, and Rate Limiting — directly into native AWS API Gateway configurations without injecting a sidecar proxy hop or maintaining custom AWS Lambda authorizers."}}, {"@type": "Question", "name": "Does Omni Gateway 1.15.0 support OpenAPI 3.2 Schema Validation policies?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Omni Gateway 1.15.0 supports both OAS 3.1 and OAS 3.2 contracts aligned with JSON Schema 2020-12, including HTTP QUERY endpoints, rejecting malformed payloads in under 2 ms at the Envoy v1.40.0 edge."}}, {"@type": "Question", "name": "How do you perform a zero-downtime upgrade from Omni Gateway 1.14.5 to 1.15.0 on Kubernetes?", "acceptedAnswer": {"@type": "Answer", "text": "Verify pod disruption budgets and set maxUnavailable=0 with maxSurge=1 in your Helm upgrade values, upgrade to the 1.15.0 chart so new Envoy v1.40.0 + Fluent Bit v5.1.3 pods pass readiness checks before old 1.14.5 pods drain, and confirm telemetry delivery before enabling OAS 3.2 schema validation policies."}}, {"@type": "Question", "name": "Which gateways support unified MuleSoft Open Policies in late 2026?", "acceptedAnswer": {"@type": "Answer", "text": "MuleSoft Universal API Management supports governing Mule APIs via Omni Gateway 1.15.0 as well as external gateways including AWS API Gateway (added Nov 9, 2026), Google Apigee, Azure API Management, and Kong from a single Anypoint API Manager control plane."}}, {"@type": "Question", "name": "Can Omni Gateway 1.15.0 PDK custom policies intercept outbound backend responses?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The v1.15.0 Policy Development Kit built on Rust 1.83 adds native outbound custom policy hooks alongside an expanded Contract Validation library so teams can strip upstream headers, mask PII responses, or enrich response telemetry in Rust at microsecond speed."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Omni Gateway 1.15.0 & AWS Open Policies", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide"}]}</script>
+  <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 52 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 52 guides (Omni Gateway, AWS, MCP, IDP...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Omni Gateway 1.15.0 &amp; AWS Open Policies</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">On This Page</p>
+      <ol>
+        <li><a href="#whats-new">Nov–Dec 2026 Release Breakdown</a></li>
+        <li><a href="#multi-gw-arch">Multi-Gateway Architecture</a></li>
+        <li><a href="#omni-upgrade">Upgrade 1.14.5 → 1.15.0 (Helm &amp; RHEL)</a></li>
+        <li><a href="#oas32-schema">OAS 3.1 / 3.2 Schema Validation</a></li>
+        <li><a href="#aws-open-policies">Open Policies for AWS API Gateway</a></li>
+        <li><a href="#pdk-sizing">Rust 1.83 PDK, Sizing &amp; Parity Matrix</a></li>
+        <li><a href="#policy-sim">Interactive Multi-Gateway Simulator</a></li>
+        <li><a href="#fluent-bit">Fluent Bit v5.1.3 Telemetry &amp; Splunk</a></li>
+        <li><a href="#troubleshooting">Production Troubleshooting Playbook</a></li>
+        <li><a href="#checklist-kit">Rollout Checklist, Kit &amp; FAQs</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header">
+          <div class="post-header-copy">
+            <span class="post-kicker">Universal API Management · Omni Gateway v1.15.0 · AWS API Gateway (Nov–Dec 2026)</span>
+            <h1>MuleSoft Omni Gateway 1.15.0 &amp; Open Policies for AWS API Gateway: Multi-Gateway Governance Guide</h1>
+            <p class="post-lede">Complete production playbook for upgrading Flex/Omni Gateway to v1.15.0 (Envoy v1.40.0, Fluent Bit v5.1.3, OpenAPI 3.1 &amp; 3.2 Schema Validation, RHEL support) and enforcing MuleSoft Open Policies natively across AWS API Gateway, Apigee, Azure APIM, and Kong.</p>
+            <div class="post-meta">
+              <span class="trend-pill">New Dec 2026</span>
+              <span>By <strong>Niranjan Potter</strong> · Integration Architect</span>
+              <span>~18 min read · Helm YAML + CLI + Starter Kit</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="mobile-toc-wrap">
+          <details class="qa-card">
+            <summary>Table of Contents (Jump to Any Section)</summary>
+            <ol>
+              <li><a href="#whats-new">Nov–Dec 2026 Release Breakdown</a></li>
+              <li><a href="#multi-gw-arch">Multi-Gateway Architecture</a></li>
+              <li><a href="#omni-upgrade">Upgrade 1.14.5 → 1.15.0 (Helm &amp; RHEL)</a></li>
+              <li><a href="#oas32-schema">OAS 3.1 / 3.2 Schema Validation</a></li>
+              <li><a href="#aws-open-policies">Open Policies for AWS API Gateway</a></li>
+              <li><a href="#pdk-sizing">Rust 1.83 PDK, Sizing &amp; Parity Matrix</a></li>
+              <li><a href="#policy-sim">Interactive Multi-Gateway Simulator</a></li>
+              <li><a href="#fluent-bit">Fluent Bit v5.1.3 Telemetry &amp; Splunk</a></li>
+              <li><a href="#troubleshooting">Production Troubleshooting Playbook</a></li>
+              <li><a href="#checklist-kit">Rollout Checklist, Kit &amp; FAQs</a></li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="quick-answer-box">
+          <strong>⚡ Quick Answer</strong>
+          <p><strong>Omni Gateway v1.15.0</strong> upgrades the core proxy to <strong>Envoy v1.40.0</strong> and telemetry collector to <strong>Fluent Bit v5.1.3</strong>, adds <strong>OpenAPI 3.1 &amp; 3.2 Schema Validation</strong> policies, and expands <strong>RHEL</strong> compatibility. Paired with <strong>Open Policies for AWS API Gateway (Nov 9, 2026)</strong>, teams push identical <strong>IP Allowlist, CORS, and Header Injection</strong> rules from Anypoint API Manager directly onto AWS API Gateway alongside Omni Gateway, Apigee, Azure APIM, and Kong.</p>
+        </div>
+
+        <div class="post-body">
+          <section id="whats-new">
+            <h2>1. Nov–Dec 2026 Release Breakdown (v1.14.5 → v1.15.0)</h2>
+            <p>If your team previously deployed Flex / Omni Gateway v1.14.5 (see our <a href="/blog/mulesoft-omni-gateway-flex-gateway-pdk-redis-guide">v1.14.5 Rust PDK &amp; Redis deep dive</a>), v1.15.0 brings four major runtime upgrades alongside cross-cloud Open Policies for AWS:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Component</th><th>v1.14.5</th><th>v1.15.0 + Nov 9 AWS Update</th><th>Production Impact</th></tr></thead>
+                <tbody>
+                  <tr><td>Data-Plane Proxy</td><td>Envoy v1.3x</td><td><strong>Envoy v1.40.0</strong></td><td>HTTP/2 &amp; HTTP/3 stability fixes, lower tail latency, stricter header sanitization</td></tr>
+                  <tr><td>Telemetry Shipper</td><td>Fluent Bit v3/4</td><td><strong>Fluent Bit v5.1.3</strong></td><td>Lower memory RSS in sidecar &amp; DaemonSet pods + faster TLS log shipping</td></tr>
+                  <tr><td>API Contract Support</td><td>OAS 3.0</td><td><strong>OpenAPI 3.1 &amp; 3.2 + Schema Validation</strong></td><td>Native JSON Schema 2020-12 &amp; OAS 3.2 <code>QUERY</code> / webhook contract enforcement</td></tr>
+                  <tr><td>Linux Compatibility</td><td>Standard Ubuntu/RHEL</td><td><strong>Expanded RHEL 9 / UBI</strong></td><td>Zero-friction FIPS / enterprise hardened Linux daemon deployments</td></tr>
+                  <tr><td>AWS API Gateway</td><td>Basic discovery</td><td><strong>Open Policies (IP Allowlist, CORS, Header Injection)</strong></td><td>Push MuleSoft governance rules directly onto AWS stages without Lambda boilerplate</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="multi-gw-arch">
+            <h2>2. Unified Multi-Gateway Architecture</h2>
+            <p>Most enterprises run Mule 4 on CloudHub 2.0 / Kubernetes <em>and</em> serverless workloads behind AWS API Gateway or Azure APIM. Instead of maintaining fragmented Terraform policy templates per gateway, Anypoint API Manager acts as the single control plane pushing identical policies across every edge:</p>
+            <figure class="guide-fig">
+              <img src="../assets/img/dec2026-releases/omni-gateway-1-15-aws-open-policies.png" alt="Unified Multi-Gateway Governance diagram showing Anypoint Control Plane managing Omni Gateway 1.15.0 (Envoy 1.40.0 + Fluent Bit 5.1.3), AWS API Gateway Open Policies, Apigee, Azure APIM, and Kong" width="1600" height="900" loading="eager">
+              <figcaption>Single Anypoint Control Plane governing Omni Gateway 1.15.0, AWS API Gateway Open Policies, Apigee, Azure APIM, and Kong simultaneously.</figcaption>
+            </figure>
+          </section>
+
+          <section id="omni-upgrade">
+            <h2>3. Step-by-Step Upgrade: Omni Gateway 1.14.5 → 1.15.0 (Helm &amp; RHEL)</h2>
+            <p>Follow this zero-downtime Kubernetes rolling upgrade and RHEL package workflow:</p>
+            <h3>Step A: Pre-Flight Check on Connected Gateways</h3>
+            <pre><code># Verify connected gateway replica health before upgrading
+anypoint-cli-v4 api-mgr instance list --environment Production
+kubectl -n gateway get pods -o wide</code></pre>
+            <h3>Step B: Zero-Downtime Helm Upgrade to v1.15.0 (Envoy v1.40.0)</h3>
+            <pre><code>helm repo update
+helm upgrade omni-gateway flex-gateway/flex-gateway \
+  --namespace gateway \
+  --version 1.15.0 \
+  --set replicaCount=3 \
+  --set upgradeStrategy.rollingUpdate.maxUnavailable=0 \
+  --set upgradeStrategy.rollingUpdate.maxSurge=1 \
+  --wait --timeout 5m</code></pre>
+            <h3>Step C: Expanded RHEL 9 Host / Container Install</h3>
+            <pre><code># On hardened RHEL 9 hosts using dnf + systemd
+sudo dnf install -y flex-gateway-1.15.0
+sudo flexctl version
+# Expected: Envoy 1.40.0 | Fluent Bit 5.1.3</code></pre>
+            <figure class="guide-fig">
+              <img src="../assets/img/dec2026-releases/omni-gateway-policy-pipeline.png" alt="Omni Gateway 1.15.0 upgrade and AWS Open Policy execution pipeline comparing Envoy v1.40.0, Fluent Bit v5.1.3, OAS 3.2 validation, and AWS policies" width="1600" height="900" loading="lazy">
+              <figcaption>Four-stage edge pipeline: Register gateway, bind OAS 3.2 validation, apply Open Policies, and ship logs via Fluent Bit v5.1.3.</figcaption>
+            </figure>
+          </section>
+
+          <section id="oas32-schema">
+            <h2>4. OpenAPI 3.1 &amp; 3.2 Schema Validation Policies</h2>
+            <p>With OAS 3.1 and 3.2 support in Omni Gateway 1.15.0, invalid JSON payloads are rejected at Envoy v1.40.0 in under 2 ms before waking downstream Mule 4 workers or AWS Lambda functions:</p>
+            <pre><code># flex-gateway / omni-gateway OAS 3.2 Schema Validation policy descriptor
+apiVersion: gateway.mulesoft.com/v1alpha1
+kind: PolicyBinding
+metadata:
+  name: orders-oas32-schema-validation
+spec:
+  policyRef:
+    name: schema-validation
+    version: "1.4.0"
+  config:
+    validateRequestBody: true
+    validateRequestHeaders: true
+    validateQueryParams: true
+    specStandard: "OAS_3_2"
+    failFast: true</code></pre>
+          </section>
+
+          <section id="aws-open-policies">
+            <h2>5. Configure Open Policies for AWS API Gateway (Nov 9, 2026)</h2>
+            <p>Previously, applying consistent IP Allowlists, CORS headers, and security headers across AWS API Gateway and MuleSoft required custom AWS Lambda authorizers or hand-written CloudFormation. Marked with an <strong><code>"Open"</code> badge</strong> in Anypoint API Manager, Open Policies use <strong>native control-plane translation</strong> to compile declarative MuleSoft policies straight into AWS API Gateway stage/resource policies alongside Apigee, Azure APIM, and Kong — zero extra proxy hop latency.</p>
+            <div class="callout-pro"><strong>Architect Advantage vs Inline Proxying:</strong> Translating Open Policies natively into AWS API Gateway removes the 15–40 ms double-hop tax of fronting AWS stages behind a separate gateway container while preserving single-pane governance inside Anypoint API Manager. Ensure the Anypoint-to-AWS connector IAM role grants scoped permissions: <code>apigateway:GET</code>, <code>apigateway:PATCH</code>, and <code>apigateway:PUT</code> on target REST/HTTP API stages.</div>
+            <pre><code># Declarative Open Policy Bundle (IP Allowlist + CORS + Header Injection)
+policies:
+  - policyId: ip-allowlist
+    config:
+      ipExpression: "#[attributes.headers['x-forwarded-for'] default attributes.remoteAddress]"
+      ips:
+        - "203.0.113.0/24"
+        - "198.51.100.14/32"
+  - policyId: cors
+    config:
+      allowOrigin: "https://portal.enterprise.example"
+      allowMethods: ["GET", "POST", "QUERY"]
+      allowHeaders: ["Authorization", "X-Correlation-Id", "Content-Type"]
+      maxAgeSeconds: 3600
+  - policyId: header-injection
+    config:
+      inboundHeaders:
+        X-Gateway-Plane: "anypoint-open-policy"
+        X-Policy-Version: "2026.11"
+      outboundHeaders:
+        Strict-Transport-Security: "max-age=31536000; includeSubDomains"</code></pre>
+          </section>
+
+          <section id="pdk-sizing">
+            <h2>6. Rust 1.83 PDK Outbound Policies, Pod Sizing &amp; Cross-Gateway Matrix</h2>
+            <p>Omni Gateway 1.15.0 (an Edge channel release supported through <strong>mid-2027</strong>) upgrades the Policy Development Kit (PDK) to <strong>Rust 1.83</strong> with an expanded <strong>Contract Validation library</strong> and native <strong>outbound custom policies</strong>:</p>
+            <pre><code>// Rust 1.83 PDK (Omni Gateway 1.15.0) — Outbound Security Header Scrubber
+use pdk::hl::*;
+use pdk::logger;
+
+async fn response_filter(state: ResponseHeadersState) {
+    let headers = state.handler().headers();
+    headers.remove("x-powered-by");
+    headers.remove("server");
+    headers.add("x-content-type-options", "nosniff");
+    logger::debug!("Outbound security headers normalized in Envoy v1.40.0");
+}</code></pre>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Architecture Tier</th><th>Envoy v1.40 + Fluent Bit v5.1.3 Sizing (Per Replica)</th><th>Open Policy / OAS 3.2 Support</th><th>Best-Fit Workload</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Omni Gateway 1.15.0 (1k RPS Dev/QA)</strong></td><td>0.5 vCPU · 512 MiB RAM (2 replicas)</td><td>Full OAS 3.1/3.2 Schema Validation + Rust 1.83 PDK</td><td>CloudHub 2.0 / EKS microservices &amp; MCP Bridge tools</td></tr>
+                  <tr><td><strong>Omni Gateway 1.15.0 (10k+ RPS Prod)</strong></td><td>2 vCPU · 2 GiB RAM (3+ pods across AZs)</td><td>Full JSON Schema 2020-12 + Redis Rate Limiting</td><td>Mission-critical API-led + Agent Fabric LLM proxy</td></tr>
+                  <tr><td><strong>AWS API Gateway (Open Policies)</strong></td><td>Serverless (AWS Managed Stage)</td><td>IP Allowlist, CORS, Header Injection via native translation</td><td>AWS Lambda / Step Functions teams keeping AWS-native edge</td></tr>
+                  <tr><td><strong>Apigee / Azure APIM / Kong</strong></td><td>Vendor Managed / Self-Hosted</td><td>Unified API Manager Open Policies</td><td>Legacy brownfield acquisitions governed under one C4E</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="policy-sim">
+            <h2>7. Interactive Multi-Gateway Policy Simulator</h2>
+            <div class="arch-widget" id="omni-sim">
+              <div class="aw-tabs">
+                <button type="button" class="aw-btn active" data-m="omni">Omni Gateway 1.15.0 (Envoy 1.40)</button>
+                <button type="button" class="aw-btn" data-m="aws">AWS API Gateway (Open Policies)</button>
+                <button type="button" class="aw-btn" data-m="bad">Invalid OAS 3.2 Payload (Blocked)</button>
+              </div>
+              <div class="fl-log" id="omni-sim-out"></div>
+            </div>
+          </section>
+
+          <section id="fluent-bit">
+            <h2>8. Fluent Bit v5.1.3 Log Shipping to Splunk &amp; Datadog</h2>
+            <p>Omni Gateway 1.15.0 upgrades the embedded log shipper to <strong>Fluent Bit v5.1.3</strong>. Route structured Envoy v1.40.0 JSON access logs straight to Splunk HEC (pair with our <a href="/blog/mulesoft-splunk-integration">8-Way Splunk Integration Guide</a>) with zero sidecar container bloat:</p>
+            <pre><code>[OUTPUT]
+    Name            splunk
+    Match           envoy.access.*
+    Host            splunk-hec.internal.corp
+    Port            8088
+    Splunk_Token    ${SPLUNK_HEC_TOKEN}
+    TLS             On
+    TLS.Verify      On
+    Event_Key       $log</code></pre>
+          </section>
+
+          <section id="troubleshooting">
+            <h2>9. Production Troubleshooting Playbook (v1.15.0 &amp; AWS Open Policies)</h2>
+            <div class="callout-warn"><strong>Watch Out After Envoy v1.40.0 Upgrade:</strong> Envoy 1.40.0 enforces stricter HTTP header name validation by default. Legacy callers sending underscores inside custom headers (e.g., <code>X_Legacy_Tenant</code>) can be dropped unless normalized to hyphenated headers or explicitly allowed in gateway configuration.</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Symptom</th><th>Root Cause</th><th>Verified Architect Fix</th></tr></thead>
+                <tbody>
+                  <tr><td>AWS Open Policy shows <code>Sync Failed</code> in API Manager</td><td>IAM execution role lacks stage mutation scope after Nov 9 connector update</td><td>Add <code>apigateway:GET</code>, <code>apigateway:PATCH</code>, <code>apigateway:PUT</code> and re-trigger stage sync</td></tr>
+                  <tr><td>OAS 3.2 <code>QUERY</code> request returns <code>405</code> at edge</td><td>WAF / CDN or legacy OAS 3.0 binding rejects <code>QUERY</code> verb</td><td>Verify OAS version is <code>3.1</code>/<code>3.2</code> in Exchange and allowlist <code>QUERY</code> in CORS/WAF</td></tr>
+                  <tr><td>Fluent Bit v5.1.3 drops Splunk HEC logs after TLS bump</td><td>Strict SNI or internal CA verification enabled in Fluent Bit 5.1.3</td><td>Mount corporate root CA via Secret and verify <code>TLS.Verify On</code> matches HEC SAN</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="checklist-kit">
+            <h2>10. Upgrade Checklist, Starter Kit &amp; Architect FAQs</h2>
+            <div class="arch-widget">
+              <strong>Omni Gateway 1.15.0 + AWS Open Policy Checklist</strong>
+              <div id="omni-cl-txt" style="font-size:0.85rem;color:var(--muted);margin-top:4px;">0 / 6 verified (0%)</div>
+              <div class="kcl-bar"><div class="kcl-fill" id="omni-cl-fill"></div></div>
+              <ul class="kcl-list">
+                <li><label class="kcl-item"><input type="checkbox" class="omni-chk" data-i="0"/> <span><strong class="kcl-cat">Helm</strong> Upgraded Omni Gateway pods with <code>maxUnavailable=0</code> to Envoy <code>v1.40.0</code>.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="omni-chk" data-i="1"/> <span><strong class="kcl-cat">Telemetry</strong> Confirmed Fluent Bit <code>v5.1.3</code> delivers TLS access logs to Splunk/Datadog.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="omni-chk" data-i="2"/> <span><strong class="kcl-cat">Contracts</strong> Enabled OAS 3.1 / 3.2 Schema Validation policies on edge endpoints.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="omni-chk" data-i="3"/> <span><strong class="kcl-cat">AWS GW</strong> Synced IP Allowlist, CORS, and Header Injection Open Policies to AWS API Gateway.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="omni-chk" data-i="4"/> <span><strong class="kcl-cat">OS</strong> Validated RHEL 9 / UBI container builds in lower environments.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="omni-chk" data-i="5"/> <span><strong class="kcl-cat">Cross-GW</strong> Verified parity across Apigee, Azure APIM, Kong, and Omni instances.</span></label></li>
+              </ul>
+            </div>
+
+            <h3>Downloadable Starter Kit</h3>
+            <div class="kit-grid">
+              <button type="button" class="kit-btn" data-kit="helm">⬇ values-omni-1.15.yaml</button>
+              <button type="button" class="kit-btn" data-kit="policy">⬇ aws-open-policies.yaml</button>
+              <button type="button" class="kit-btn" data-kit="fb">⬇ fluent-bit-5.1.3-splunk.conf</button>
+            </div>
+
+            <h3>Architect Interview Q&amp;As</h3>
+            <details class="qa-card"><summary>1. What changed in MuleSoft Omni Gateway 1.15.0 compared to v1.14.5?</summary><p>Omni Gateway 1.15.0 upgrades the data-plane proxy to Envoy v1.40.0, upgrades telemetry shipping to Fluent Bit v5.1.3, introduces native OpenAPI 3.1 &amp; 3.2 Schema Validation policies, and expands RHEL compatibility.</p></details>
+            <details class="qa-card"><summary>2. How do MuleSoft Open Policies simplify AWS API Gateway governance?</summary><p>Instead of coding custom Lambda authorizers or duplicating Terraform templates, teams publish IP Allowlist, CORS, and Header Injection policies once from Anypoint API Manager to AWS API Gateway, Omni Gateway, Apigee, Azure APIM, and Kong.</p></details>
+            <details class="qa-card"><summary>3. Why enforce OAS 3.2 Schema Validation at the gateway instead of inside Mule flows?</summary><p>Rejecting malformed bodies or missing headers inside Envoy v1.40.0 drops bad traffic in under 2 ms before CloudHub 2.0 vCores, DataWeave parsers, or downstream AWS Lambdas spend compute parsing invalid requests.</p></details>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const VIEWS = {
+    omni: "[Omni Gateway v1.15.0 · Envoy v1.40.0]\n1. TLS 1.3 handshake completed in 1.1 ms on RHEL 9 K8s node.\n2. OAS 3.2 Schema Validation checked JSON Schema 2020-12 payload -> VALID.\n3. Open Policies applied: IP Allowlist PASS · CORS PASS · X-Gateway-Plane injected.\n4. Proxied to CloudHub 2.0 Private Space + streamed access log via Fluent Bit v5.1.3.",
+    aws: "[AWS API Gateway · Open Policies (Nov 9, 2026)]\n1. Synced Anypoint API Manager bundle -> AWS stage /prod.\n2. Evaluated IP Allowlist (203.0.113.0/24) + CORS + Header Injection natively.\n3. Forwarded verified request to AWS Lambda / EKS target & reported metrics back to API Manager.",
+    bad: "[REJECTED AT EDGE · HTTP 400 Bad Request]\n1. Envoy v1.40.0 inspected request against OAS 3.2 Schema Validation policy.\n2. Missing required field 'orderTotal' (or invalid enum) caught in 1.4 ms.\n3. Downstream Mule 4 worker & AWS Lambda NEVER invoked -> zero wasted vCores."
+  };
+  const out = document.getElementById('omni-sim-out');
+  const btns = document.querySelectorAll('#omni-sim .aw-btn');
+  function show(k){
+    btns.forEach(b => b.classList.toggle('active', b.dataset.m === k));
+    if(out) out.textContent = VIEWS[k] || '';
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.m)));
+  show('omni');
+
+  const chks = document.querySelectorAll('.omni-chk');
+  const LS = 'mulesoft_omni115_cl_v1';
+  let st = {}; try{ st = JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){}
+  function sync(){
+    let n = 0; chks.forEach(c => { if(c.checked) n++; st[c.dataset.i] = c.checked; });
+    try{ localStorage.setItem(LS, JSON.stringify(st)); }catch(e){}
+    const pct = Math.round((n / chks.length) * 100);
+    const f = document.getElementById('omni-cl-fill'), t = document.getElementById('omni-cl-txt');
+    if(f) f.style.width = pct + '%';
+    if(t) t.textContent = n + ' / ' + chks.length + ' verified (' + pct + '%)';
+  }
+  chks.forEach(c => { c.checked = !!st[c.dataset.i]; c.addEventListener('change', sync); });
+  sync();
+
+  const KIT = {
+    helm: { name: 'values-omni-1.15.yaml', mime: 'text/yaml', content: 'replicaCount: 3\nimage:\n  tag: "1.15.0"\nupgradeStrategy:\n  rollingUpdate:\n    maxUnavailable: 0\n    maxSurge: 1\nfeatures:\n  oas32SchemaValidation: true\n  fluentBitVersion: "5.1.3"\n' },
+    policy: { name: 'aws-open-policies.yaml', mime: 'text/yaml', content: 'gatewayType: aws-api-gateway\npolicies:\n  - ipAllowlist:\n      ips: ["203.0.113.0/24"]\n  - cors:\n      allowOrigin: "https://portal.enterprise.example"\n      allowMethods: ["GET", "POST", "QUERY"]\n  - headerInjection:\n      inbound: { X-Gateway-Plane: "anypoint-open-policy" }\n' },
+    fb: { name: 'fluent-bit-5.1.3-splunk.conf', mime: 'text/plain', content: '[OUTPUT]\n    Name splunk\n    Match envoy.access.*\n    Host splunk-hec.internal.corp\n    Port 8088\n    Splunk_Token ${SPLUNK_HEC_TOKEN}\n    TLS On\n    TLS.Verify On\n' }
+  };
+  document.querySelectorAll('.kit-btn').forEach(b => b.addEventListener('click', () => {
+    const it = KIT[b.dataset.kit]; if(!it) return;
+    const blob = new Blob([it.content], {type: it.mime}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = it.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }));
+})();
+</script>
+</body>
+</html>

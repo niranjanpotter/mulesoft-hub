@@ -4,9 +4,37 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>48 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>52 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 09 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>MuleSoft Omni Gateway 1.15.0 &amp; Open Policies for AWS API Gateway</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide</guid>
+      <pubDate>Fri, 11 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Envoy v1.40.0, Fluent Bit v5.1.3, OAS 3.1/3.2 schema validation, expanded RHEL support, and pushing IP Allowlist, CORS &amp; Header Injection Open Policies directly to AWS API Gateway.</description>
+    </item>
+    <item>
+      <title>Govern M365 Copilot &amp; ServiceNow AI Agents (+ MCP Bridge OAS 3.2)</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents</guid>
+      <pubDate>Fri, 11 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Nov 9 release: native Exchange scanners for M365 Copilot Agent Builder &amp; ServiceNow AI Agents, plus MCP Bridge OAS 3.2 HTTP QUERY tools, structuredContent toggles &amp; schema visibility.</description>
+    </item>
+    <item>
+      <title>MuleSoft IDP for Excel (.xlsx): Extract Unstructured Data into Mule 4</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-excel-xlsx-extraction-mule-4-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-excel-xlsx-extraction-mule-4-guide</guid>
+      <pubDate>Fri, 11 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Nov 12 IDP release: parse messy multi-sheet POs, invoices &amp; freight rate cards without Apache POI Java code — full multipart Mule 4 XML, confidence gating &amp; DataWeave 2.0 normalization.</description>
+    </item>
+    <item>
+      <title>Dec 2026 MuleSoft Patch Roundup: 4.13.2 / 4.9.24, FTPS 3.0.0 &amp; CH2 Rules</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/blog/december-2026-mulesoft-runtime-studio-connectors-roundup</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/december-2026-mulesoft-runtime-studio-connectors-roundup</guid>
+      <pubDate>Fri, 11 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Dec 1–3 patch rollup: Runtime 4.13.2 &amp; 4.9.24 LTS (JDK 8u514-b01, RMA 2.8.7), Studio 7.29.2, CH2 3-month self-upgrade rules, FTPS v3.0.0 major bump &amp; Salesforce v11.5.2 (API v68.0).</description>
+    </item>
     <item>
       <title>MuleGuard v1.1.1 Setup &amp; Shortcuts: VS Code, ACB, Studio Maven &amp; MCP</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-muleguard-code-review-security-maven-guide</link>

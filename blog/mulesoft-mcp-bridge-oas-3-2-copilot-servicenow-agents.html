@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MCP Bridge OAS 3.2, M365 Copilot &amp; ServiceNow Agent Scanners</title>
+  <meta name="description" content="Nov 9, 2026 MuleSoft guide: govern Microsoft 365 Copilot Agent Builder &amp; ServiceNow AI Agents in Anypoint Exchange Scanners, plus MCP Bridge OAS 3.1/3.2 QUERY operations, structuredContent &amp; schema visibility.">
+  <meta name="keywords" content="MuleSoft MCP Bridge OAS 3.2, HTTP QUERY MCP Tool, Microsoft 365 Copilot Agent Scanner MuleSoft, ServiceNow AI Agent Scanner Anypoint Exchange, Agent Fabric governance, structuredContent MCP">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="../feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Govern Microsoft 365 Copilot &amp; ServiceNow AI Agents in Anypoint Exchange (+ MCP Bridge OAS 3.2)">
+  <meta property="og:description" content="Complete setup guide for Anypoint Exchange M365 Copilot &amp; ServiceNow AI Agent Scanners plus MCP Bridge OAS 3.1/3.2 QUERY operations, structuredContent toggles &amp; input/output schema visibility.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/mcp-bridge-oas32-agent-scanners.png">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="900">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/mcp-bridge-oas32-agent-scanners.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23A855F7'/%3E%3Cstop offset='1' stop-color='%2300A3E0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(../fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(../fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="../assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <style>
+    .post-layout { grid-template-columns: 270px minmax(0, 1fr) !important; align-items: start; }
+    .post-toc { position: sticky; top: 76px; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    figure.guide-fig { margin: 22px 0; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--border); }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.86rem; color: var(--muted); text-align: center; }
+    .mobile-toc-wrap { display: none; margin: 18px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    .arch-widget { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; }
+    .aw-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .aw-btn { cursor: pointer; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.8rem; }
+    .aw-btn.active { background: var(--mule-blue); color: #FFFFFF; border-color: var(--mule-blue); }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); white-space: pre-wrap; }
+    .callout-pro { background: rgba(168,85,247,0.08); border-left: 4px solid #A855F7; border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 0.92rem; }
+    .callout-warn { background: rgba(245,158,11,0.1); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 16px; margin: 14px 0; font-size: 0.92rem; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 14px 0; }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .kcl-bar { height: 9px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #A855F7, #22C55E); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; padding: 8px 10px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kcl-cat { display: inline-block; font-size: 0.7rem; text-transform: uppercase; background: rgba(168,85,247,0.16); color: var(--link); padding: 1px 6px; border-radius: 4px; margin-right: 4px; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Govern Microsoft 365 Copilot & ServiceNow AI Agents in Anypoint Exchange (+ MCP Bridge OAS 3.2)", "description": "Nov 9, 2026 MuleSoft release setup guide: Anypoint Exchange Scanners for Microsoft 365 Copilot Agent Builder (CopilotPackages.Read.All) and ServiceNow AI Agents, plus MCP Bridge OAS 3.1/3.2 QUERY operations, structuredContent toggles & inputSchema/outputSchema JSON-RPC wire examples.", "proficiencyLevel": "Expert", "keywords": ["MuleSoft MCP Bridge OAS 3.2", "CopilotPackages.Read.All", "Microsoft 365 Copilot Agent Scanner", "ServiceNow AI Agent Scanner", "structuredContent MCP", "HTTP QUERY MCP"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-11", "dateModified": "2026-12-11", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec2026-releases/mcp-bridge-oas32-agent-scanners.png", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Connect M365 Copilot & ServiceNow Scanners to Anypoint Exchange and Expose OAS 3.2 MCP QUERY Tools", "step": [{"@type": "HowToStep", "position": 1, "name": "Grant Entra ID Read-Only Copilot Scanner Scope", "text": "Create an Entra App Registration with Microsoft Graph CopilotPackages.Read.All permission and bind client credentials to Anypoint Exchange."}, {"@type": "HowToStep", "position": 2, "name": "Connect ServiceNow AI Agent Scanner", "text": "Authenticate a read-only ServiceNow OAuth integration user to import Now Assist skills into Exchange."}, {"@type": "HowToStep", "position": 3, "name": "Publish OAS 3.2 HTTP QUERY Tool via MCP Bridge", "text": "Configure x-mcp-bridge with structuredContent=true and inspect inputSchema and outputSchema in tools/list."}, {"@type": "HowToStep", "position": 4, "name": "Enforce Agent Fabric & Omni Gateway Policies", "text": "Bind PII masking, prompt defense, and token quotas before exposing tools to Copilot or Agentforce."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What did the November 9, 2026 MuleSoft MCP Bridge update add?", "acceptedAnswer": {"@type": "Answer", "text": "MCP Bridge now natively parses OpenAPI 3.1 and OpenAPI 3.2 specifications including the HTTP QUERY method, adds structuredContent toggles for typed JSON responses, and surfaces explicit inputSchema and outputSchema visibility in tools/list and Exchange."}}, {"@type": "Question", "name": "Which Microsoft Graph permission is required for the MuleSoft Microsoft 365 Copilot Agent Scanner?", "acceptedAnswer": {"@type": "Answer", "text": "You must grant Microsoft Graph application permission CopilotPackages.Read.All on your Microsoft Entra App Registration so the Exchange Scanner can read declarative agents and custom engine bots from Microsoft 365 Copilot Agent Builder."}}, {"@type": "Question", "name": "Why use the HTTP QUERY method in OpenAPI 3.2 for MCP tools instead of GET or POST?", "acceptedAnswer": {"@type": "Answer", "text": "HTTP QUERY allows complex structured search filters inside a request body while signaling to both API gateways and LLM agents that the operation is safe and idempotent (unlike POST, which implies writes, or GET, which suffers from URL length limits)."}}, {"@type": "Question", "name": "How do the Microsoft 365 Copilot & ServiceNow AI Agent Scanners work in Anypoint Exchange?", "acceptedAnswer": {"@type": "Answer", "text": "Anypoint Exchange Registry Scanners connect to Microsoft Graph and ServiceNow AI Agent Studio on a schedule to sync bots, actions, scopes, and owner metadata into Exchange & Agent Fabric, eliminating shadow AI sprawl."}}, {"@type": "Question", "name": "What does the structuredContent toggle do in MCP Bridge?", "acceptedAnswer": {"@type": "Answer", "text": "Enabling structuredContent emits a validated structured JSON payload matching the tool's outputSchema alongside text content in tools/call responses, drastically reducing LLM parsing hallucinations and retry loops."}}, {"@type": "Question", "name": "How does governing external AI agents in Exchange tie into MuleSoft Agent Fabric?", "acceptedAnswer": {"@type": "Answer", "text": "Once M365 Copilot and ServiceNow agents appear inside Anypoint Exchange, architects govern them through Agent Fabric Agent Registry & Broker policies, enforce PII masking and token rate limits via Omni Gateway, and correlate multi-agent traces end-to-end."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "MCP Bridge OAS 3.2 & Agent Scanners", "item": "https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents"}]}</script>
+  <script defer src="../assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 52 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 52 guides (MCP, Copilot, ServiceNow, Omni...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › MCP Bridge OAS 3.2 &amp; Agent Scanners</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">On This Page</p>
+      <ol>
+        <li><a href="#nov9-context">Nov 9 Agentic Release Context</a></li>
+        <li><a href="#exchange-scanners">M365 Copilot &amp; ServiceNow Scanners</a></li>
+        <li><a href="#mcp-oas32">MCP Bridge OAS 3.1 / 3.2 &amp; QUERY</a></li>
+        <li><a href="#structured-schemas">Wire Trace: Structured Content &amp; Schemas</a></li>
+        <li><a href="#agent-sim">Interactive Agent &amp; MCP Simulator</a></li>
+        <li><a href="#governance-policies">Agent Fabric &amp; WAF Compatibility</a></li>
+        <li><a href="#checklist-kit">Checklist, Starter Kit &amp; FAQs</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header">
+          <div class="post-header-copy">
+            <span class="post-kicker">Agent Fabric &amp; MCP · Exchange Agent Scanners · OAS 3.2 (Nov 9, 2026)</span>
+            <h1>Govern Microsoft 365 Copilot &amp; ServiceNow AI Agents in Anypoint Exchange (+ MCP Bridge OAS 3.2)</h1>
+            <p class="post-lede">Building on our Agent Fabric &amp; MCP Bridge foundations: discover and catalog Microsoft 365 Copilot Agent Builder and ServiceNow AI Agents inside Anypoint Exchange, and turn OpenAPI 3.2 QUERY APIs into strongly typed MCP tools with structuredContent and outputSchema visibility.</p>
+            <div class="post-meta">
+              <span class="trend-pill">New Dec 2026</span>
+              <span>By <strong>Niranjan Potter</strong> · Principal MuleSoft Architect</span>
+              <span>~17 min read · OAS 3.2 + Scanner YAML</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="mobile-toc-wrap">
+          <details class="qa-card">
+            <summary>Table of Contents (Jump to Any Section)</summary>
+            <ol>
+              <li><a href="#nov9-context">Nov 9 Agentic Release Context</a></li>
+              <li><a href="#exchange-scanners">M365 Copilot &amp; ServiceNow Scanners</a></li>
+              <li><a href="#mcp-oas32">MCP Bridge OAS 3.1 / 3.2 &amp; QUERY</a></li>
+              <li><a href="#structured-schemas">Wire Trace: Structured Content &amp; Schemas</a></li>
+              <li><a href="#agent-sim">Interactive Agent &amp; MCP Simulator</a></li>
+              <li><a href="#governance-policies">Agent Fabric &amp; WAF Compatibility</a></li>
+              <li><a href="#checklist-kit">Checklist, Starter Kit &amp; FAQs</a></li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="quick-answer-box">
+          <strong>⚡ Quick Answer</strong>
+          <p>On <strong>November 9, 2026</strong>, MuleSoft shipped two key upgrades: (1) <strong>MCP Bridge</strong> added full <strong>OAS 3.1 &amp; OAS 3.2</strong> support (including HTTP <strong><code>QUERY</code></strong> operations), <strong><code>structuredContent</code> toggles</strong>, and explicit <code>inputSchema</code> / <code>outputSchema</code> inspection; and (2) <strong>Anypoint Exchange Scanners</strong> added native discovery for <strong>Microsoft 365 Copilot Agent Builder</strong> and <strong>ServiceNow AI Agents</strong> so C4E teams govern external enterprise bots alongside internal Mule 4 agents.</p>
+        </div>
+
+        <div class="post-body">
+          <section id="nov9-context">
+            <h2>1. Stopping Shadow AI Sprawl Across M365, ServiceNow &amp; Mule 4</h2>
+            <p>Even with strong <a href="/blog/mulesoft-agent-fabric-end-to-end-guide">Agent Fabric registries</a> and <a href="/blog/mulesoft-mcp-bridge-openapi-to-agent-tools">MCP Bridges</a>, enterprises quickly run into shadow AI: business analysts build agents inside <strong>Microsoft 365 Copilot Agent Builder</strong> while IT ops creates workflows in <strong>ServiceNow AI Agents</strong> — completely invisible to integration architects. The November 9, 2026 Anypoint Exchange Scanners pull those external agent inventories directly into Exchange alongside strongly typed OAS 3.2 MCP tools.</p>
+            <figure class="guide-fig">
+              <img src="../assets/img/dec2026-releases/mcp-bridge-oas32-agent-scanners.png" alt="MuleSoft Anypoint Exchange Scanners discovering Microsoft 365 Copilot Agent Builder and ServiceNow AI Agents alongside MCP Bridge OAS 3.2 QUERY tools" width="1600" height="900" loading="eager">
+              <figcaption>Unified AI governance: M365 Copilot &amp; ServiceNow AI Agent Scanners sync external bots into Anypoint Exchange while MCP Bridge exposes OAS 3.2 QUERY endpoints.</figcaption>
+            </figure>
+          </section>
+
+          <section id="exchange-scanners">
+            <h2>2. Setup: Microsoft 365 Copilot &amp; ServiceNow AI Agent Scanners</h2>
+            <p>Configure both external agent scanners in <strong>Anypoint Exchange → Agent &amp; API Scanners</strong> (or automate via `anypoint-cli-v4`) so agent cards, data sources, and owner contacts stay continuously synchronized:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Scanner</th><th>Discovered Metadata</th><th>Exact Graph / OAuth Scope Requirement</th><th>Governance Outcome</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Microsoft 365 Copilot Agent Builder</strong></td><td>Copilot declarative agents, custom engine bots, plugins, creator UPN</td><td>Microsoft Entra App with Graph scope <strong><code>CopilotPackages.Read.All</code></strong> (Admin Consent granted)</td><td>Cataloged in Exchange; flags over-privileged tenant scopes</td></tr>
+                  <tr><td><strong>ServiceNow AI Agents</strong></td><td>Now Assist / AI Agent Studio skills, ITSM/CMDB table ACLs, sub-flows</td><td>ServiceNow OAuth 2.0 Read-Only Integration User (<code>snc_read_only</code> + AI Agent metadata read)</td><td>Mapped to Incident/Change APIs; prevents duplicate shadow bots</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout-pro"><strong>Entra ID Step-by-Step Permission Tip:</strong> In Microsoft Entra Admin Center → <em>App registrations → API permissions → Microsoft Graph → Application permissions</em>, search for <code>CopilotPackages.Read.All</code> and click <strong>Grant admin consent</strong> before testing the Anypoint Exchange Scanner — missing this single permission causes silent <code>0 agents synced</code> or <code>403 Forbidden</code> failures.</div>
+            <pre><code># Example Exchange Agent Scanner Descriptor (agent-scanners.yaml)
+scanners:
+  - id: m365-copilot-prod-scanner
+    provider: microsoft-365-copilot
+    scheduleCron: "0 */4 * * *"
+    exchangeBusinessGroup: "Enterprise-AI-Catalog"
+    syncTags: ["m365-copilot", "governed"]
+    auth:
+      tenantId: "${ENTRA_TENANT_ID}"
+      clientId: "${secure::m365.scanner.clientId}"
+      clientSecret: "${secure::m365.scanner.clientSecret}"
+
+  - id: servicenow-ai-itsm-scanner
+    provider: servicenow-ai-agents
+    instanceUrl: "https://enterprise.service-now.com"
+    scheduleCron: "0 */4 * * *"
+    exchangeBusinessGroup: "Enterprise-AI-Catalog"
+    auth:
+      oauthClientId: "${secure::snow.scanner.clientId}"
+      oauthClientSecret: "${secure::snow.scanner.clientSecret}"</code></pre>
+          </section>
+
+          <section id="mcp-oas32">
+            <h2>3. MCP Bridge OAS 3.1 / 3.2 &amp; HTTP <code>QUERY</code> Support</h2>
+            <p>Why is <strong>OpenAPI 3.2 <code>QUERY</code></strong> a game-changer for MCP tools? Previously, complex search tools forced architects into an ugly choice: cram 12 nested filter parameters into URL query strings on <code>GET</code>, or expose a <code>POST</code> endpoint that makes LLM agents hesitate (or ask permission) because <code>POST</code> implies state mutation. HTTP <code>QUERY</code> carries a full JSON body while staying strictly safe and idempotent:</p>
+            <figure class="guide-fig">
+              <img src="../assets/img/dec2026-releases/mcp-bridge-query-structured-content.png" alt="Comparison of legacy REST LLM tool limitations vs OpenAPI 3.2 HTTP QUERY with inputSchema, outputSchema, and structuredContent toggle" width="1600" height="900" loading="lazy">
+              <figcaption>How OAS 3.2 QUERY + structuredContent + explicit outputSchema eliminate ambiguous POST searches and LLM JSON hallucinations.</figcaption>
+            </figure>
+            <pre><code>openapi: 3.2.0
+info:
+  title: Enterprise Orders Search API
+  version: 2.1.0
+paths:
+  /orders/search:
+    query:
+      operationId: searchOrdersByFilter
+      summary: Search ERP orders using structured filters without mutating state
+      x-mcp-bridge:
+        toolName: search_orders
+        structuredContent: true
+        schemaVisibility: public
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderQueryFilter'
+      responses:
+        '200':
+          description: Matched ERP orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderSearchResult'</code></pre>
+          </section>
+
+          <section id="structured-schemas">
+            <h2>4. Structured Content Toggles &amp; JSON-RPC 2.0 Wire Trace</h2>
+            <p>With the Nov 9 update, <strong>MCP Bridge</strong> renders both <code>inputSchema</code> and <code>outputSchema</code> cleanly inside Exchange and MCP <code>tools/list</code> responses, and lets you toggle <strong><code>structuredContent</code></strong> per endpoint inside <code>tools/call</code>:</p>
+            <ul>
+              <li><strong><code>structuredContent: true</code>:</strong> Returns machine-validated typed JSON alongside text content so downstream M365 Copilot, Agentforce, or Claude/MCP clients read fields deterministically without regex guessing.</li>
+              <li><strong>Schema Visibility Gating:</strong> Hide sensitive internal fields (<code>costBasis</code>, <code>internalMargin</code>) in public Exchange views while exposing full <code>outputSchema</code> contracts only to authorized Agent Fabric brokers.</li>
+            </ul>
+            <pre><code>// Live MCP Bridge JSON-RPC 2.0 Wire Response (tools/call with structuredContent=true)
+{
+  "jsonrpc": "2.0",
+  "id": "call-4920",
+  "result": {
+    "content": [
+      { "type": "text", "text": "Found 2 delayed enterprise orders matching tier=ENTERPRISE." }
+    ],
+    "structuredContent": {
+      "totalCount": 2,
+      "orders": [
+        { "orderId": "SO-90124", "status": "DELAYED", "etaDays": 2 },
+        { "orderId": "SO-90188", "status": "DELAYED", "etaDays": 4 }
+      ]
+    },
+    "isError": false
+  }
+}</code></pre>
+          </section>
+
+          <section id="agent-sim">
+            <h2>5. Interactive Agent Scanner &amp; OAS 3.2 Simulator</h2>
+            <div class="arch-widget" id="mcp32-sim">
+              <div class="aw-tabs">
+                <button type="button" class="aw-btn active" data-v="copilot">M365 Copilot Scanner</button>
+                <button type="button" class="aw-btn" data-v="snow">ServiceNow AI Scanner</button>
+                <button type="button" class="aw-btn" data-v="query">OAS 3.2 QUERY Call</button>
+              </div>
+              <div class="fl-log" id="mcp32-out"></div>
+            </div>
+          </section>
+
+          <section id="governance-policies">
+            <h2>6. Applying Agent Fabric Policies &amp; Avoiding Edge <code>QUERY</code> Blocks</h2>
+            <p>Once external Copilot and ServiceNow agents live in Exchange and your Mule 4 APIs expose OAS 3.2 MCP tools, enforce centralized guardrails via <a href="/blog/flex-gateway-ai-policies-llm-guardrails">Omni/Flex Gateway AI Policies</a> (upgraded to <a href="/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide">Omni Gateway v1.15.0 with Envoy 1.40.0</a>) for prompt injection screening, PII masking, and token rate limits — and pair with our <a href="/blog/mulesoft-mcp-connector-server-client-setup">MCP Connector Server/Client Guide</a> for stateful Mule 4 orchestrations.</p>
+            <div class="callout-warn"><strong>Edge Proxy &amp; WAF Verification Warning:</strong> Legacy corporate proxies, Cloudflare WAF rules, or older API Gateway stages often block HTTP <code>QUERY</code> with <code>405 Method Not Allowed</code> or <code>403</code>. Before promoting OAS 3.2 <code>QUERY</code> MCP tools to production, whitelist the <code>QUERY</code> verb across your edge WAF, Ingress, and Omni Gateway CORS allowlist.</div>
+          </section>
+
+          <section id="checklist-kit">
+            <h2>7. Checklist, Starter Kit &amp; Architect FAQs</h2>
+            <div class="arch-widget">
+              <strong>Agent Scanner &amp; OAS 3.2 MCP Readiness Checklist</strong>
+              <div id="mcp32-cl-txt" style="font-size:0.85rem;color:var(--muted);margin-top:4px;">0 / 6 verified (0%)</div>
+              <div class="kcl-bar"><div class="kcl-fill" id="mcp32-cl-fill"></div></div>
+              <ul class="kcl-list">
+                <li><label class="kcl-item"><input type="checkbox" class="mcp32-chk" data-i="0"/> <span><strong class="kcl-cat">Copilot</strong> Registered read-only Entra app and enabled M365 Copilot Exchange Scanner.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="mcp32-chk" data-i="1"/> <span><strong class="kcl-cat">ServiceNow</strong> Connected ServiceNow AI Agent scanner to catalog Now Assist skills.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="mcp32-chk" data-i="2"/> <span><strong class="kcl-cat">OAS 3.2</strong> Converted search endpoints from ambiguous POST to idempotent HTTP <code>QUERY</code>.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="mcp32-chk" data-i="3"/> <span><strong class="kcl-cat">Schemas</strong> Verified both <code>inputSchema</code> and <code>outputSchema</code> display cleanly in Exchange.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="mcp32-chk" data-i="4"/> <span><strong class="kcl-cat">Typed</strong> Enabled <code>structuredContent: true</code> on lookup/reporting MCP tools.</span></label></li>
+                <li><label class="kcl-item"><input type="checkbox" class="mcp32-chk" data-i="5"/> <span><strong class="kcl-cat">Gateway</strong> Bound Omni Gateway 1.15.0 OAS 3.2 validation + PII masking policies.</span></label></li>
+              </ul>
+            </div>
+
+            <h3>Downloadable Starter Kit</h3>
+            <div class="kit-grid">
+              <button type="button" class="kit-btn" data-kit="oas32">⬇ orders-search-oas3.2.yaml</button>
+              <button type="button" class="kit-btn" data-kit="scan">⬇ agent-scanners.yaml</button>
+            </div>
+
+            <h3>Architect Interview Q&amp;As</h3>
+            <details class="qa-card"><summary>1. Why does OAS 3.2 HTTP QUERY improve MCP tool reliability over POST?</summary><p>HTTP QUERY carries complex JSON filter bodies while remaining safe and idempotent, preventing LLMs from mistakenly treating read searches as state-mutating calls or hitting URL length limits on GET.</p></details>
+            <details class="qa-card"><summary>2. What problem do M365 Copilot &amp; ServiceNow Agent Scanners solve?</summary><p>They eliminate shadow-AI silos by automatically syncing Copilot Agent Builder bots and ServiceNow AI Agents into Anypoint Exchange so C4E and security teams see scopes, owners, and connected APIs in one catalog.</p></details>
+            <details class="qa-card"><summary>3. When should you toggle structuredContent=true in MCP Bridge?</summary><p>Enable it on data-lookup, analytics, and search tools that return structured records matching a strict outputSchema so agents consume typed JSON directly with zero parsing retries.</p></details>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const VIEWS = {
+    copilot: "[Anypoint Exchange Scanner · Microsoft 365 Copilot]\n• Discovered 14 Copilot Agent Builder bots in Entra tenant.\n• Synced actions, Graph API scopes & owner emails -> Enterprise-AI-Catalog.\n• Alerted C4E: 2 bots requested broad Sites.Read.All instead of scoped Site.Selected.",
+    snow: "[Anypoint Exchange Scanner · ServiceNow AI Agents]\n• Discovered 9 Now Assist ITSM & Change agents from ServiceNow instance.\n• Cataloged incident/CMDB tool bindings alongside MuleSoft Process APIs.\n• Linked external agent cards to Agent Fabric registry for auditability.",
+    query: "[MCP Bridge v2 · OAS 3.2 QUERY + structuredContent]\n• LLM invokes tool search_orders(customerTier='ENTERPRISE', status='DELAYED').\n• MCP Bridge translates to HTTP QUERY /orders/search with JSON filter body.\n• Response validated against outputSchema & returned as typed structuredContent JSON."
+  };
+  const out = document.getElementById('mcp32-out');
+  const btns = document.querySelectorAll('#mcp32-sim .aw-btn');
+  function show(k){
+    btns.forEach(b => b.classList.toggle('active', b.dataset.v === k));
+    if(out) out.textContent = VIEWS[k] || '';
+  }
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+  show('copilot');
+
+  const chks = document.querySelectorAll('.mcp32-chk');
+  const LS = 'mulesoft_mcp32_cl_v1';
+  let st = {}; try{ st = JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){}
+  function sync(){
+    let n = 0; chks.forEach(c => { if(c.checked) n++; st[c.dataset.i] = c.checked; });
+    try{ localStorage.setItem(LS, JSON.stringify(st)); }catch(e){}
+    const pct = Math.round((n / chks.length) * 100);
+    const f = document.getElementById('mcp32-cl-fill'), t = document.getElementById('mcp32-cl-txt');
+    if(f) f.style.width = pct + '%';
+    if(t) t.textContent = n + ' / ' + chks.length + ' verified (' + pct + '%)';
+  }
+  chks.forEach(c => { c.checked = !!st[c.dataset.i]; c.addEventListener('change', sync); });
+  sync();
+
+  const KIT = {
+    oas32: { name: 'orders-search-oas3.2.yaml', mime: 'text/yaml', content: 'openapi: 3.2.0\ninfo:\n  title: Enterprise Orders Search API\n  version: 2.1.0\npaths:\n  /orders/search:\n    query:\n      operationId: searchOrdersByFilter\n      x-mcp-bridge:\n        toolName: search_orders\n        structuredContent: true\n      responses:\n        "200":\n          description: OK\n' },
+    scan: { name: 'agent-scanners.yaml', mime: 'text/yaml', content: 'scanners:\n  - id: m365-copilot-prod-scanner\n    provider: microsoft-365-copilot\n    scheduleCron: "0 */4 * * *"\n  - id: servicenow-ai-itsm-scanner\n    provider: servicenow-ai-agents\n    scheduleCron: "0 */4 * * *"\n' }
+  };
+  document.querySelectorAll('.kit-btn').forEach(b => b.addEventListener('click', () => {
+    const it = KIT[b.dataset.kit]; if(!it) return;
+    const blob = new Blob([it.content], {type: it.mime}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = it.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }));
+})();
+</script>
+</body>
+</html>
