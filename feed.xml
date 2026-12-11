@@ -4,9 +4,16 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>52 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>53 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
     <lastBuildDate>Fri, 11 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Chapter 7: MuleSoft + GenAI, Hybrid RAG &amp; Vector DB (OpenAI, Gemini, Claude, Pinecone)</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-genai-rag-integration</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-genai-rag-integration</guid>
+      <pubDate>Fri, 11 Dec 2026 16:00:00 +0000</pubDate>
+      <description>8,500+ word master guide: all 8 LLM/RAG patterns, ShopKart Hinglish WhatsApp flow, 1,000 ServiceNow ticket summarization, Prompt Versioning, 25-Issue Bible, Mule XML, Python, MUnit &amp; FinOps Calculator.</description>
+    </item>
     <item>
       <title>MuleSoft Omni Gateway 1.15.0 &amp; Open Policies for AWS API Gateway</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide</link>

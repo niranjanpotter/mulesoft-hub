@@ -1,11 +1,24 @@
-# MuleSoft Engineering Blog — Complete Technical Reference (52 Guides, Updated Dec 2026)
+# MuleSoft Engineering Blog — Complete Technical Reference (53 Guides, Updated Dec 2026)
 Canonical Root: https://mulesoft.niranjanpotter.dpdns.org/
 Author: Niranjan Potter (https://www.linkedin.com/in/niranjan-potter-551b49171)
 Companion 345 Interview Hub: https://niranjanpotter.github.io/
 Tools & Integration Radar: https://niranjanpotter.dpdns.org/
 
 ---
-## 1. MuleSoft Omni Gateway 1.15.0 & Open Policies for AWS API Gateway
+## 1. Chapter 7: MuleSoft + GenAI, Hybrid RAG & Vector DB (OpenAI, Gemini, Claude, Pinecone)
+URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-genai-rag-integration
+Category: GenAI, RAG & Vector DB | Difficulty: Senior Architect | Updated: 2026-12-11
+Quick Answer: Never wire customer-facing channels directly to a raw LLM. Place MuleSoft API-Led Integration in the middle: (1) authenticate and mask PII at the edge via Omni Gateway, (2) execute parallel hybrid retrieval combining relational DB live inventory/price filters with Pinecone / pgvector semantic Top-K search, (3) assemble a strictly delimited prompt from an externalized Prompt Registry , (4) invoke a failover-protected Multi-LLM Router (OpenAI, Gemini, Claude, Azure OpenAI), and (5) log token FinOps telemetry cleanly back to OpenTelemetry and Splunk.
+Key Q&As:
+- Q: How do you connect MuleSoft to OpenAI, Gemini, Claude, and Azure OpenAI without vendor lock-in?
+  A: Define a canonical internal MuleSoft Process API prompt payload (systemPrompt, userMessage, maxTokens, responseSchema) and isolate provider dialect transformations (OpenAI Authorization Bearer, Gemini API key + systemInstruction, Claude x-api-key + anthropic-version, Azure OpenAI Private Link + Entra ID) inside interchangeable sub-flows behind a First-Successful failover router.
+- Q: Why does Hybrid Retrieval (MySQL DB + Pinecone Vector DB) prevent hallucinations in ShopKart shoe recommendations?
+  A: Semantic vector search finds shoes matching 'best lightweight running shoes' even if keywords differ, while live relational SQL verifies price_inr <= 2000 and warehouse stock > 0 at millisecond freshness so the LLM never recommends discontinued or overpriced SKUs.
+- Q: How does MuleSoft summarize 1,000 ServiceNow incidents without exceeding LLM token limits?
+  A: Use a Mule 4 Batch Job with blockSize=50 to strip noisy fields down to incident number, category, and close notes (Map phase), generate 20 compact intermediate summaries, and combine those 20 summaries in one final Reduce LLM call producing a grounded 1-paragraph executive brief.
+
+---
+## 2. MuleSoft Omni Gateway 1.15.0 & Open Policies for AWS API Gateway
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide
 Category: Omni 1.15.0 + AWS | Difficulty: Senior Architect | Updated: 2026-12-11
 Quick Answer: Omni Gateway v1.15.0 upgrades the core proxy to Envoy v1.40.0 and telemetry collector to Fluent Bit v5.1.3 , adds OpenAPI 3.1 & 3.2 Schema Validation policies, and expands RHEL compatibility. Paired with Open Policies for AWS API Gateway (Nov 9, 2026) , teams push identical IP Allowlist, CORS, and Header Injection rules from Anypoint API Manager directly onto AWS API Gateway alongside Omni Gateway, Apigee, Azure APIM, and Kong.
@@ -18,7 +31,7 @@ Key Q&As:
   A: Yes. Omni Gateway 1.15.0 supports both OAS 3.1 and OAS 3.2 contracts, allowing API Manager Schema Validation policies to validate request payloads, query parameters, and headers directly at the Envoy v1.40.0 edge before traffic hits Mule 4 runtimes or AWS Lambda.
 
 ---
-## 2. Govern M365 Copilot & ServiceNow AI Agents (+ MCP Bridge OAS 3.2)
+## 3. Govern M365 Copilot & ServiceNow AI Agents (+ MCP Bridge OAS 3.2)
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents
 Category: MCP + Agent Scanners | Difficulty: Principal Architect | Updated: 2026-12-11
 Quick Answer: On November 9, 2026 , MuleSoft shipped two key upgrades: (1) MCP Bridge added full OAS 3.1 & OAS 3.2 support (including HTTP QUERY operations), structuredContent toggles , and explicit inputSchema / outputSchema inspection; and (2) Anypoint Exchange Scanners added native discovery for Microsoft 365 Copilot Agent Builder and ServiceNow AI Agents so C4E teams govern external enterprise bots alongside internal Mule 4 agents.
@@ -31,7 +44,7 @@ Key Q&As:
   A: Configured Anypoint Exchange Scanners automatically connect to Microsoft 365 Copilot Agent Builder and ServiceNow AI Agents, discover bots, actions, scopes, and owner metadata, and sync them into Anypoint Exchange & Agent Fabric so C4E and SecOps teams stop shadow-AI sprawl.
 
 ---
-## 3. MuleSoft IDP for Excel (.xlsx): Extract Unstructured Data into Mule 4
+## 4. MuleSoft IDP for Excel (.xlsx): Extract Unstructured Data into Mule 4
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-excel-xlsx-extraction-mule-4-guide
 Category: IDP Excel (.xlsx) | Difficulty: Dev to Architect | Updated: 2026-12-11
 Quick Answer: On November 12, 2026 , MuleSoft IDP added native support for extracting unstructured data directly from Microsoft Excel ( .xlsx ) workbooks. Unlike standard DataWeave application/xlsx (which expects rigid uniform tables), IDP parses merged title banners, nested subtotals, multi-tab POs, and Einstein prompt fields — returning scored JSON via the same Execution REST API covered in our Core MuleSoft IDP Setup Guide .
@@ -44,7 +57,7 @@ Key Q&As:
   A: IDP pauses automatic ERP downstream sync and routes the document to MANUAL_VALIDATION_REQUIRED in the Anypoint IDP Human Review Queue, where finance or supply-chain ops can correct ambiguous cells before Mule 4 resumes.
 
 ---
-## 4. Dec 2026 MuleSoft Patch Roundup: 4.13.2 / 4.9.24, FTPS 3.0.0 & CH2 Rules
+## 5. Dec 2026 MuleSoft Patch Roundup: 4.13.2 / 4.9.24, FTPS 3.0.0 & CH2 Rules
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/december-2026-mulesoft-runtime-studio-connectors-roundup
 Category: Dec 2026 Patches | Difficulty: DevOps & Lead | Updated: 2026-12-11
 Quick Answer: Between December 1–3, 2026 , MuleSoft shipped runtime security patches 4.13.2 , 4.12.6 , 4.9.24 LTS , and 4.6.37 (with OS patches, JDK 8u514-b01 , and Runtime Manager Agent 2.7.22 / 2.8.7 ), Studio 7.20.3 & 7.29.2 , and major/minor connector bumps led by FTP/FTPS v3.0.0 and Salesforce v11.5.2 (API v68.0 + OpenJDK 17). With CloudHub / CloudHub 2.0 enforcing self-upgrades for runtimes older than 3 months , upgrade proactively now.
@@ -57,7 +70,7 @@ Key Q&As:
   A: FTP / FTPS v3.0.0 is a major semantic version bump (from 2.x). Teams should validate XML connector schema compatibility, TLS cipher negotiation, and connection pooling inside Sandbox before promoting to Production.
 
 ---
-## 5. MuleGuard v1.1.1 Setup & Shortcuts: VS Code, ACB, Studio Maven & MCP
+## 6. MuleGuard v1.1.1 Setup & Shortcuts: VS Code, ACB, Studio Maven & MCP
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-muleguard-code-review-security-maven-guide
 Category: MuleGuard v1.1.1 | Difficulty: Dev to Architect | Updated: 2026-12-09
 Quick Answer: MuleGuard v1.1.1 ( VS Code / ACB Extension + Maven Central 1.1.1 ) enforces 37 deterministic Mule 4 rules (9 Core, 11 Best Practices, 7 Security, and 10 RAML 1.0 rules) 100% locally with zero telemetry. Use Ctrl+Alt+M, S to scan, Ctrl+Alt+M, C for Git change review, Ctrl+Alt+M, R for the 7-step audit, Ctrl+Alt+M, L for RAML 1.0 review, and mvn muleguard:check in Anypoint Studio & CI/CD. Also explore the interactive MuleGuard Hub ↗ .
@@ -70,7 +83,7 @@ Key Q&As:
   A: MuleGuard enforces 37 deterministic rules: 9 Core rules (MG001 hardcoded secrets, MG002/MG002b error handlers, MG003 logging, MG004 API validation, MG005 MUnit coverage, MG006 DataWeave null-safety, MG007 N+1 loops, MG008 DEBUG logs), 11 Best Practice rules (BP-01 through BP-11 incl. responseTimeout and env DWL drift), 7 Security rules (S-01 through S-07 incl. insecure TLS and weak TLSv1.0/1.1), and 10 RAML 1.0 contract & APIkit alignment rules (RAML-001 through RAML-010).
 
 ---
-## 6. MuleSoft Apache Kafka Connector (v4.12): Confluent SASL_SSL, Avro & Manual Commit
+## 7. MuleSoft Apache Kafka Connector (v4.12): Confluent SASL_SSL, Avro & Manual Commit
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide
 Category: Apache Kafka v4.12 | Difficulty: Principal Architect | Updated: 2026-12-07
 Quick Answer: To run Apache Kafka Connector v4.12 reliably on Mule 4.9 LTS / CloudHub 2.0 against Confluent Cloud or Amazon MSK: configure SASL_SSL with a PKCS12 truststore over AWS PrivateLink, expose io.confluent:kafka-avro-serializer inside mule-maven-plugin <sharedLibraries> , set acknowledgementMode="MANUAL" with explicit <kafka:commit> after an ObjectStore v2 idempotency guard, handle poison pills via on-error-continue (publish to DLQ + commit offset), and handle downstream 5xx faults via on-error-propagate (skip commit so the partition retries safely).
@@ -83,7 +96,7 @@ Key Q&As:
   A: Mule 4 isolates connector classloaders from application dependencies. Adding io.confluent:kafka-avro-serializer and org.apache.avro:avro in <dependencies> alone is not enough — you must also declare them inside mule-maven-plugin <sharedLibraries> so the Apache Kafka Connector plugin can load the Confluent Avro classes at runtime.
 
 ---
-## 7. Splunk to ServiceNow Integration via MuleSoft: Complete Incident & ITSM Master Guide
+## 8. Splunk to ServiceNow Integration via MuleSoft: Complete Incident & ITSM Master Guide
 URL: https://mulesoft.niranjanpotter.dpdns.org/splunk-to-servicenow-mulesoft-complete-guide
 Category: Splunk ↔ SNOW | Difficulty: Senior Architect | Updated: 2026-12-05
 Quick Answer: To integrate Splunk and ServiceNow reliably for enterprise Incident Management via MuleSoft Anypoint Platform : terminate Splunk webhooks at an API-Manager-governed MuleSoft Experience/Process API on CloudHub 2.0 Private Space, deduplicate bursts in ObjectStore v2 / Redis using a deterministic SHA-256 fingerprint (sliding 300s TTL), enrich hostnames against ServiceNow CMDB ( cmdb_ci ) and recent Changes ( change_request ) , create idempotent Incidents via OAuth 2.0 with correlation_id upserts, fan out Slack/Teams/PagerDuty via Scatter-Gather, protect against outages using Anypoint MQ DLQ + Exponential Backoff , and close the loop back to Splunk HEC (:8088) while enforcing an echo-suppression guard ( sys_updated_by != svc_mule_splunk ) to prevent infinite loops.
@@ -96,7 +109,7 @@ Key Q&As:
   A: Circuit breaker opens, messages go to Anypoint MQ; replay scheduler drains when the half-open probe succeeds. Idempotency guarantees no duplicates on replay.
 
 ---
-## 8. MuleSoft IDP Setup Guide: Document Actions, API & Mule 4 Integration
+## 9. MuleSoft IDP Setup Guide: Document Actions, API & Mule 4 Integration
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-idp-intelligent-document-processing-setup
 Category: MuleSoft IDP | Difficulty: Beginner to Architect | Updated: 2026-12-01
 Quick Answer: To integrate MuleSoft IDP end-to-end: (1) Create and publish a versioned Document Action (for Invoices, POs, or custom PDFs with Einstein prompts) to Anypoint Exchange, (2) Create an OAuth 2.0 Connected App with Execute Document Actions permission, (3) Submit documents via POST /api/v1/organizations/{orgId}/actions/{actionId}/versions/{version}/executions , and (4) Poll GET .../executions/{executionId}?valueOnly=false asynchronously until status hits SUCCEEDED (or handle MANUAL_VALIDATION_REQUIRED in the Human Review Queue).
@@ -115,7 +128,7 @@ Key Q&As:
   A: MuleSoft IDP sets the execution `status` to `MANUAL_VALIDATION_REQUIRED` and places the document into the Anypoint IDP Human Review Queue assigned to your reviewer group. Once a human verifies or edits the low-confidence fields inside the IDP Review UI, the execution transitions to `SUCCEEDED` so your Mule flow or Scheduler can fetch final verified data.
 
 ---
-## 9. DataWeave CLI (dw v2.12.3): Run & Test DW 2.0 Locally Without Studio
+## 10. DataWeave CLI (dw v2.12.3): Run & Test DW 2.0 Locally Without Studio
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-dataweave-cli-dw-setup-guide
 Category: DataWeave CLI | Difficulty: Beginner to Architect | Updated: 2026-12-01
 Quick Answer: Install MuleSoft's official open-source DataWeave CLI ( dw ) via brew tap mulesoft-labs/data-weave && brew install dw on macOS/Linux (or extract the Windows zip from github.com/mulesoft/data-weave-cli/releases into %USERPROFILE%\.dw\bin ). Run any .dwl mapping locally in milliseconds using dw run -i payload=input.json -f map.dwl , pipe curl outputs directly into DataWeave, package reusable team scripts as Spells , and validate transforms in CI/CD without booting Anypoint Studio.
@@ -133,7 +146,7 @@ Key Q&As:
   A: Run `dw run -i payload=input.json -f transform.dwl`. You can add `-o output.json` to write directly to disk, or pass custom runtime parameters with `-p env=prod` accessible via `params.env`.
 
 ---
-## 10. How to Push MuleSoft Code to Bitbucket: Anypoint Studio, Git Bash & 2026 API Tokens
+## 11. How to Push MuleSoft Code to Bitbucket: Anypoint Studio, Git Bash & 2026 API Tokens
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/how-to-push-mulesoft-code-to-bitbucket
 Category: Git & Bitbucket | Difficulty: Beginner to Architect | Updated: 2026-11-30
 Quick Answer: To check in MuleSoft code to Bitbucket: (1) Create an empty Bitbucket repo ( Include README = No ), (2) Generate an Atlassian Scoped API Token or Ed25519 SSH key (old App Passwords were permanently retired on June 9, 2026), (3) Save a MuleSoft .gitignore excluding /target/ , /.mule/ , and local YAML secrets, (4) Run Team → Share Project → Commit in Anypoint Studio (or git init && git add . && git commit in Git Bash), and (5) Run Team → Remote → Push (or git push -u origin main ).
@@ -152,7 +165,7 @@ Key Q&As:
   A: No. While Bitbucket REST API calls expect your Atlassian account email, Git-over-HTTPS operations (`git push`, `git clone`, and Anypoint Studio EGit Push) fail with authentication errors if you pass your email. Use your case-sensitive Bitbucket username or the static string `x-bitbucket-api-token-auth` (or `x-token-auth` for embedded CI URLs) paired with your Scoped API Token as the password.
 
 ---
-## 11. How to Connect MuleSoft with Splunk for Logs: All 8 Ways, HEC & Log4j2 Setup
+## 12. How to Connect MuleSoft with Splunk for Logs: All 8 Ways, HEC & Log4j2 Setup
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-splunk-integration
 Category: Logging & Splunk | Difficulty: Intermediate | Updated: 2026-11-30
 Quick Answer: Connect CloudHub, RTF, and On-Prem Mule apps to Splunk: Log4j2 HEC, Universal Forwarder, HTTP Request, 16 SPL queries, PII masking, Slack alerts & 15 interview Q&As.
@@ -171,7 +184,7 @@ Key Q&As:
   A: HTTP calls to Splunk HEC happen over the network. If you use synchronous Root loggers and Splunk slows down or drops packets, Mule worker threads block while waiting to write log events, directly increasing API response times or causing thread starvation. Wrapping the SplunkHttp appender in AsyncRoot uses an in-memory buffer so API processing never blocks on logging.
 
 ---
-## 12. MuleSoft vs Azure API Management (APIM): 15 POC Questions & Matrix
+## 13. MuleSoft vs Azure API Management (APIM): 15 POC Questions & Matrix
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-vs-azure-api-management-poc
 Category: Architecture | Difficulty: Intermediate | Updated: 2026-11-28
 Quick Answer: Azure APIM is an API Gateway + Developer Portal; MuleSoft Anypoint is an API Gateway + Full iPaaS Runtime (Mule 4, DataWeave, Batch, 300+ connectors). To compare them fairly in a POC, you must test APIM + Logic Apps + Azure Functions together against MuleSoft, because APIM alone cannot perform multi-system orchestration, SAP RFC/IDoc, or streaming Batch ETL.
@@ -184,7 +197,7 @@ Key Q&As:
   A: Azure APIM wins when your workloads are already 90%+ Azure-native (AKS, App Service, Azure Functions), integrations are lightweight REST/gRPC pass-through proxies rather than heavy ERP/EDI transformations, and you want pay-as-you-go Azure billing without vCore licensing.
 
 ---
-## 13. MuleSoft for Flow: Integration — What It Does in Salesforce Flow
+## 14. MuleSoft for Flow: Integration — What It Does in Salesforce Flow
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-for-flow-integration-guide
 Category: Salesforce Flow | Difficulty: Intermediate | Updated: 2026-11-28
 Quick Answer: MuleSoft for Flow: Integration lets you call third-party connectors (Slack, Jira, Workday, NetSuite, Snowflake, Google Workspace) and governed Anypoint Exchange APIs directly as native Flow Actions inside Salesforce Flow Builder—eliminating boilerplate Apex HTTP callouts and Named Credential plumbing.
@@ -197,7 +210,7 @@ Key Q&As:
   A: Use Anypoint Mule 4 when you need high-volume Batch ETL, complex DataWeave transformations, on-prem SAP/DB connectivity, or strict API-led orchestration outside Salesforce Flow limits.
 
 ---
-## 14. Salesforce Connect (OData, GraphQL, SQL) vs MuleSoft External Systems
+## 15. Salesforce Connect (OData, GraphQL, SQL) vs MuleSoft External Systems
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-connect-vs-mulesoft-external-systems
 Category: External Systems | Difficulty: Intermediate | Updated: 2026-11-28
 Quick Answer: Salesforce Connect virtualizes external records on-demand inside Salesforce (zero storage cost, real-time UI/SOQL reads via OData 2.0/4.0, GraphQL, or SQL adapters). MuleSoft is best when you need to expose legacy systems as OData/GraphQL APIs, run asynchronous event-driven syncs, or orchestrate multi-system writes.
@@ -208,7 +221,7 @@ Key Q&As:
   A: Choose MuleSoft when you need event-driven synchronization, multi-system orchestration, high-volume batch ingestion, complex DataWeave transformations, or non-Salesforce consumers.
 
 ---
-## 15. Mule 4.13 & DataWeave 2.13: Native JWT & JPMS Fix Guide
+## 16. Mule 4.13 & DataWeave 2.13: Native JWT & JPMS Fix Guide
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mule-4-13-dataweave-2-13-jwt-jpms-upgrade-guide
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: 4.13.2 Edge (Java 17)
 Quick Answer: Mule 4.13.0 Edge (Oct 2026) and patch 4.13.2 (Nov 2026) bundle DataWeave 2.13.0/2.13.1 on Java 17, introducing native JWT signing via dw::util::jwt::HMAC and dw::util::jwt::RSA (no external Exchange library needed) and enforcing JDK 17+ JPMS filtering so unexported Java packages throw IllegalAccessException unless explicitly opened or refactored.
@@ -227,7 +240,7 @@ Q: What else improved in Mule 4.13.2 / DataWeave 2.13.1?
 A: November 2026 patch releases lowered memory consumption for text/plain DataWeave outputs, upgraded Jackson to 2.21.7, and improved Java map thread safety.
 
 ---
-## 16. Fix CloudHub DLB 502 TLS Errors & Maven 3.10.0 Builds
+## 17. Fix CloudHub DLB 502 TLS Errors & Maven 3.10.0 Builds
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/cloudhub-dlb-tls-502-maven-4-10-4-cicd-fixes
 Category: AI Gateway & FinOps | Difficulty: Intermediate | Target Runtime: 4.9 LTS / 4.13 Edge (CH2 / RTF)
 Quick Answer: On October 31, 2026, MuleSoft permanently stopped TLS 1.0/1.1 on all CloudHub 1.0 Dedicated Load Balancers (causing 502 Bad Gateway errors on outdated upstream TLS configs), and on November 4, 2026 released mule-maven-plugin 4.10.4 to fix CI/CD build failures triggered by Apache Maven 3.10.0 runners.
@@ -246,7 +259,7 @@ Q: What causes 'tls: certificate required' or NOT READY pods in Runtime Fabric?
 A: Usually missing mTLS certificates, duplicate image pull secrets, or corporate firewalls performing SSL inspection on *.ingest.mulesoft.com.
 
 ---
-## 17. MuleSoft Vibes (Agentforce Vibes) in Anypoint Code Builder: Complete Setup, Skills & MCP Dev Workflows
+## 18. MuleSoft Vibes (Agentforce Vibes) in Anypoint Code Builder: Complete Setup, Skills & MCP Dev Workflows
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-vibes-agentforce-acb-dev-agent-setup
 Category: Agentforce & RAG | Difficulty: Intermediate | Target Runtime: Anypoint Code Builder (VS Code) · Mule 4.9 LTS / 4.13 Edge · JDK 17
 Quick Answer: MuleSoft Vibes (Agentforce Vibes) is MuleSoft's agentic Dev Agent embedded inside Anypoint Code Builder (ACB) on VS Code. Built on Salesforce Agentforce rather than passive autocomplete, Vibes uses reusable prompt skills and Model Context Protocol (MCP) file tools to plan API specifications, scaffold Mule 4.9 / 4.13 XML flows, map DataWeave 2.0, and generate MUnit 3 suites. Enabling it requires linking an Agentforce-enabled Salesforce org under Access Management > Salesforce.
@@ -265,7 +278,7 @@ Q: Can MuleSoft Vibes generate MUnit 3 tests automatically?
 A: Yes. When prompted alongside an existing Mule flow or APIKit router, Vibes generates MUnit 3 test suites with mocked downstream HTTP/DB processors and DataWeave payload assertions aligned to your project's pom.xml version.
 
 ---
-## 18. Anypoint Studio to Anypoint Code Builder (ACB) Migration: .vscode/launch.json, Maven & Debug Playbook
+## 19. Anypoint Studio to Anypoint Code Builder (ACB) Migration: .vscode/launch.json, Maven & Debug Playbook
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/anypoint-studio-to-acb-migration-launch-json-guide
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Anypoint Code Builder (VS Code) · JDK 17 · Mule 4.9 LTS / 4.13 Edge
 Quick Answer: Migrating a Mule 4 project from Anypoint Studio to Anypoint Code Builder (ACB) succeeds when you migrate three layers explicitly: (1) upgrade pom.xml to Java 17 and Mule Maven Plugin 4.x before opening the folder, (2) translate Studio Run Configuration VM arguments (-Dmule.env, -Dmule.key, debug port 6666) into .vscode/launch.json, and (3) ensure ~/.m2/settings.xml authenticates cleanly against Mule Enterprise Nexus without Eclipse workspace metadata collisions.
@@ -284,7 +297,7 @@ Q: Why does my project build cleanly in Anypoint Studio but fail in ACB?
 A: Studio silently resolves some legacy workspace metadata and bundled Enterprise Maven credentials behind the scenes, whereas ACB strictly relies on your terminal `~/.m2/settings.xml`, Java 17 JDK, and valid pom.xml plugin declarations.
 
 ---
-## 19. MuleSoft Omni Gateway (Flex Gateway v1.14.5) Deep Dive: Custom Rust PDK (api.consumerUri), Redis Tuning & AI Policies
+## 20. MuleSoft Omni Gateway (Flex Gateway v1.14.5) Deep Dive: Custom Rust PDK (api.consumerUri), Redis Tuning & AI Policies
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-omni-gateway-flex-gateway-pdk-redis-guide
 Category: AI Gateway & FinOps | Difficulty: Advanced | Target Runtime: MuleSoft Omni Gateway 1.14.5 · Anypoint Custom PDK (Rust)
 Quick Answer: MuleSoft Omni Gateway (the evolved Envoy-based runtime replacing Flex Gateway branding in late 2026) serves as a unified high-throughput gateway governing REST APIs, MCP Servers, and LLM Model Proxies. Late-2026 releases 1.14.4 (Oct 23) and 1.14.5 (Nov 18) introduced `api.consumerUri` in Custom PDK Policy contexts, intermediate CA trust hardening, and `sharedStorage.redis` (`timeoutMilliseconds` + `maxRetries`) tuning for resilient distributed rate limiting.
@@ -303,7 +316,7 @@ Q: Why write Custom Gateway Policies in Rust PDK instead of Mule 4 XML?
 A: Rust compiles to native WebAssembly (`wasm32-wasip1`) executed directly inside Envoy C++ worker threads with sub-millisecond latency and minimal RAM — ideal for high-TPS header/JWT/signature enforcement at the edge.
 
 ---
-## 20. Anypoint Runtime Fabric (RTF 3.x) on Kubernetes (EKS/AKS): Setup, restartGeneration & Zero-Downtime Upgrades
+## 21. Anypoint Runtime Fabric (RTF 3.x) on Kubernetes (EKS/AKS): Setup, restartGeneration & Zero-Downtime Upgrades
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/anypoint-runtime-fabric-rtf-3-kubernetes-eks-setup
 Category: Core Mule 4 Playbooks | Difficulty: Advanced | Target Runtime: Anypoint Runtime Fabric 3.0.41102 · Kubernetes 1.30-1.37 · Mule 4.9 / 4.13
 Quick Answer: Anypoint Runtime Fabric (RTF) 3.x deploys Mule 4.9 LTS and 4.13 Edge workloads natively onto self-managed Kubernetes clusters (AWS EKS, Azure AKS, OpenShift, K8s 1.30-1.37). The November 19, 2026 release (v3.0.41102) bundles updated rtf-agent (3.0.41102), rtf-core-actions (1.0.10500), and rtf-cluster-ops (2.0), plus declarative rolling restarts via `spec.lifecycle.restartGeneration` so GitOps pipelines trigger zero-downtime pod recycles cleanly.
@@ -322,7 +335,7 @@ Q: What is the difference between CPU Reserved and CPU Limit in RTF deployment s
 A: CPU Reserved guarantees minimum node compute capacity scheduled for the pod (which drives licensing/bin-packing), while CPU Limit allows the JVM to burst higher during initial application startup and traffic spikes.
 
 ---
-## 21. RAML to OpenAPI (OAS 3.1) Migration in MuleSoft: Modular $ref Structure, APIKit & Exchange Governance
+## 22. RAML to OpenAPI (OAS 3.1) Migration in MuleSoft: Modular $ref Structure, APIKit & Exchange Governance
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/raml-to-openapi-oas-3-1-modular-migration-mulesoft
 Category: MCP Server & Bridge | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9 LTS / 4.13 Edge · APIKit 1.11+ · Exchange CLI v4
 Quick Answer: Enterprises are migrating MuleSoft API contracts from RAML 1.0 to OpenAPI 3.0 / 3.1 (OAS) because Salesforce Agentforce Topic Center, MuleSoft MCP Bridge (upgraded in Nov 2026 for OAS 3.1 and 3.2 QUERY operations), and external developer portals prioritize OpenAPI natively. A clean migration organizes schemas, parameters, and RFC-7807 error responses under `components/` via modular `$ref` pointers while keeping APIKit 4.x flow routing identical.
@@ -341,7 +354,7 @@ Q: Does Mule APIKit work natively with OpenAPI 3.0/3.1?
 A: Yes. APIKit supports OpenAPI specs natively, generating Mule flows per path/method and performing inbound JSON Schema validation at runtime.
 
 ---
-## 22. Salesforce Data Cloud (Data 360) Zero Copy vs. MuleSoft for Flow & Composer: Enterprise Decision Guide
+## 23. Salesforce Data Cloud (Data 360) Zero Copy vs. MuleSoft for Flow & Composer: Enterprise Decision Guide
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-data-cloud-zero-copy-vs-mulesoft-flow-composer
 Category: Agentforce & RAG | Difficulty: Intermediate | Target Runtime: Salesforce Data 360 + MuleSoft for Flow + Anypoint Platform
 Quick Answer: In 2026 Salesforce + MuleSoft architectures, use Salesforce Data Cloud (Data 360) Zero Copy for federated analytical reads from Snowflake, BigQuery, or Redshift without physically duplicating terabytes of storage. Use MuleSoft Anypoint (and MuleSoft for Flow: Integration) when processes require transactional bi-directional writes, orchestration across legacy ERPs like SAP, or strict governance. Reserve MuleSoft Composer strictly for rapid admin-led SaaS syncs (remembering Composer auto-deactivates flows after 100 consecutive errors across 10 days).
@@ -360,7 +373,7 @@ Q: Why did my MuleSoft Composer flow deactivate automatically?
 A: MuleSoft Composer includes smart error prevention: flows experiencing 100+ consecutive errors across 10 continuous days are automatically paused and owners are notified to prevent runaway resource consumption.
 
 ---
-## 23. Scatter-Gather vs. Parallel For-Each & Zero-Redeploy Dynamic DB Password Rotation in Mule 4
+## 24. Scatter-Gather vs. Parallel For-Each & Zero-Redeploy Dynamic DB Password Rotation in Mule 4
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/scatter-gather-vs-parallel-foreach-dynamic-db-secrets
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · AWS Secrets Manager / Vault + OSv2
 Quick Answer: Use Scatter-Gather when executing different heterogeneous integrations in parallel (e.g., SAP + Salesforce + Fraud DB); it outputs a numbered Map (`payload['0'].payload`). Use Parallel For-Each when running the same flow logic concurrently across items in one dynamic Array; it outputs a merged Array of results cleanly honoring `maxConcurrency`. For zero-redeploy DB password rotation, fetch rotated passwords dynamically from AWS Secrets Manager/Vault into Object Store v2 and invalidate on SQL auth error.
@@ -379,7 +392,7 @@ Q: Why should you ALWAYS configure `maxConcurrency` on Parallel For-Each?
 A: Without `maxConcurrency`, Mule attempts to execute all array elements concurrently at once — a 1,000-item payload can instantly exhaust HTTP client pools, database connections, and CloudHub fractional vCore memory.
 
 ---
-## 24. 2026 Salesforce Certified MuleSoft Developer & Platform Architect Exam Guide: Changes, Retirements & Study Plan
+## 25. 2026 Salesforce Certified MuleSoft Developer & Platform Architect Exam Guide: Changes, Retirements & Study Plan
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/salesforce-mulesoft-certification-roadmap-2026-exam-guide
 Category: Core Mule 4 Playbooks | Difficulty: Beginner | Target Runtime: Mule Runtime 4.9.x LTS · Trailhead Academy 2026
 Quick Answer: In 2026, all MuleSoft credentials live inside the Salesforce Trailhead certification ecosystem: the former MCD Level 1 is indexed as Salesforce Certified MuleSoft Developer (60 multiple-choice questions, 120 minutes, 70% passing score, annual Trailhead release maintenance), while niche credentials such as MuleSoft Catalyst Consultant and Hyperautomation Developer have been retired. Senior candidates target MuleSoft Integration Architect and Platform Architect alongside Agentforce + MCP hands-on skills.
@@ -398,7 +411,7 @@ Q: How do you renew a MuleSoft Developer or Platform Architect certification?
 A: Rather than retaking expensive proctored exams, Trailhead requires completing short online release maintenance modules by scheduled annual deadlines.
 
 ---
-## 25. MuleSoft Agent Fabric End-to-End: Agent Registry, Broker, Scanners & Governance
+## 26. MuleSoft Agent Fabric End-to-End: Agent Registry, Broker, Scanners & Governance
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-agent-fabric-end-to-end-guide
 Category: Agent Fabric & A2A | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · JDK 17
 Quick Answer: Set up MuleSoft's cross-cloud AI control plane over Agentforce, AWS Bedrock, and Vertex AI using Exchange Agent Registry, scanners, .agent Broker scripts, and Model Wallet kill switches.
@@ -410,7 +423,7 @@ Key Setup Checklist:
 - Verify Kill Switch & A2A call via curl
 
 ---
-## 26. MuleSoft MCP Connector Hands-On: Build an MCP Server & Client in Mule 4
+## 27. MuleSoft MCP Connector Hands-On: Build an MCP Server & Client in Mule 4
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-connector-server-client-setup
 Category: MCP Server & Bridge | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · JDK 17
 Quick Answer: Build an enterprise MCP Server with mule-mcp-connector over Streamable HTTP (/mcp), expose schema-validated tools, wire an MCP Client flow, and test with MCP Inspector.
@@ -422,7 +435,7 @@ Key Setup Checklist:
 - Test initialize, tools/list & tools/call via MCP Inspector
 
 ---
-## 27. MuleSoft MCP Bridge: Expose Any OpenAPI / Anypoint Exchange API as MCP Tools
+## 28. MuleSoft MCP Bridge: Expose Any OpenAPI / Anypoint Exchange API as MCP Tools
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-mcp-bridge-openapi-to-agent-tools
 Category: MCP Server & Bridge | Difficulty: Intermediate | Target Runtime: Anypoint Exchange + Flex Gateway 1.8+ · Backends on Mule 4.9 LTS
 Quick Answer: Project existing OpenAPI 3.0 & RAML Process APIs in Anypoint Exchange into curated, OAuth-OBO governed MCP tools without writing a single new Mule flow.
@@ -434,7 +447,7 @@ Key Setup Checklist:
 - Verify filtered tools/list count via curl
 
 ---
-## 28. Agent-to-Agent (A2A) Protocol in MuleSoft: Agent Cards, Delegation & Multi-Cloud Orchestration
+## 29. Agent-to-Agent (A2A) Protocol in MuleSoft: Agent Cards, Delegation & Multi-Cloud Orchestration
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-a2a-protocol-multi-agent-orchestration
 Category: Agent Fabric & A2A | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · JDK 17
 Quick Answer: Implement mule4-a2a-connector 2.0.0 in Mule 4.9 LTS to publish /.well-known/agent.json Agent Cards and coordinate stateful peer agent tasks.
@@ -446,7 +459,7 @@ Key Setup Checklist:
 - Test /.well-known/agent.json and tasks/send via curl
 
 ---
-## 29. Salesforce Agentforce + MuleSoft End-to-End: Topic Center, API Catalog & External Actions Setup
+## 30. Salesforce Agentforce + MuleSoft End-to-End: Topic Center, API Catalog & External Actions Setup
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/agentforce-mulesoft-topic-center-api-actions
 Category: Agentforce & RAG | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · JDK 17 · CloudHub 2.0
 Quick Answer: Link Salesforce and Anypoint Platform, design Topic Center instructions in ACB, sync API Catalog External Services automatically, and inspect Atlas Reasoning traces.
@@ -458,7 +471,7 @@ Key Setup Checklist:
 - Attach Topic in Agent Builder & verify Reasoning Trace
 
 ---
-## 30. MuleSoft AI Chain (MAC), Einstein Trust Layer & Inference Connector: Build Enterprise RAG in Mule 4
+## 31. MuleSoft AI Chain (MAC), Einstein Trust Layer & Inference Connector: Build Enterprise RAG in Mule 4
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-ai-chain-einstein-inference-rag-setup
 Category: Agentforce & RAG | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · JDK 17 · PostgreSQL 16 + pgvector
 Quick Answer: Compare mule4-aichain-connector, mule4-einstein-ai-connector, and mule4-inference-connector, then build a complete PostgreSQL pgvector + Einstein RAG pipeline in Mule 4.9.
@@ -470,7 +483,7 @@ Key Setup Checklist:
 - Verify grounded citations via POST /rag/ask curl
 
 ---
-## 31. Anypoint Flex Gateway AI Policies: Token Rate Limits, Prompt Guardrails, PII Masking & Semantic Cache
+## 32. Anypoint Flex Gateway AI Policies: Token Rate Limits, Prompt Guardrails, PII Masking & Semantic Cache
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/flex-gateway-ai-policies-llm-guardrails
 Category: AI Gateway & FinOps | Difficulty: Advanced | Target Runtime: Anypoint Flex Gateway 1.8+ (Docker / Kubernetes Helm)
 Quick Answer: Run Anypoint Flex Gateway as a centralized Enterprise Model Proxy in Docker and Kubernetes with PII masking, prompt defense, semantic caching, and SSE token limits.
@@ -482,7 +495,7 @@ Key Setup Checklist:
 - Verify 200 OK, Cache HIT, 400 Blocked & 429 Token Limit via curl
 
 ---
-## 32. Testing, Observability & FinOps for MuleSoft AI Agents: OpenTelemetry, MUnit Evals & Cost Guardrails
+## 33. Testing, Observability & FinOps for MuleSoft AI Agents: OpenTelemetry, MUnit Evals & Cost Guardrails
 URL: https://mulesoft.niranjanpotter.dpdns.org/blog/agent-evals-observability-finops-opentelemetry
 Category: AI Gateway & FinOps | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · MUnit 3.2+ · OpenTelemetry Collector
 Quick Answer: Trace every Agentforce-Broker-MCP-LLM hop with W3C OpenTelemetry gen_ai.* attributes, run MUnit 3 deterministic + golden-dataset CI evals, and enforce kill-switch budgets.
@@ -494,7 +507,7 @@ Key Setup Checklist:
 - Test emergency Kill Switch propagation < 1 second
 
 ---
-## 33. CloudHub 1.0 to CloudHub 2.0 Migration Guide: Enterprise 10-Point Checklist
+## 34. CloudHub 1.0 to CloudHub 2.0 Migration Guide: Enterprise 10-Point Checklist
 URL: https://mulesoft.niranjanpotter.dpdns.org/cloudhub-1-to-2-migration-guide
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · JDK 17 · Mule Maven Plugin 4.2.0
 Quick Answer: Migrate Mule 4 apps cleanly from CloudHub 1.0 to CloudHub 2.0 Private Spaces with strict port 8081 bindings, ephemeral disk safety, Ingress TLS, and Maven 4.x config.
@@ -506,7 +519,7 @@ Key Setup Checklist:
 - Verify 2/2 replicas healthy & curl Ingress endpoint
 
 ---
-## 34. DataWeave 2.0 Performance Tuning: Tail Recursion & Memory Optimization
+## 35. DataWeave 2.0 Performance Tuning: Tail Recursion & Memory Optimization
 URL: https://mulesoft.niranjanpotter.dpdns.org/dataweave-performance-tuning-patterns
 Category: Core Mule 4 Playbooks | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · DataWeave 2.6+
 Quick Answer: Eliminate JVM OutOfMemoryError and O(n^2) loops in DataWeave 2.0 using @TailRec, off-heap disk buffering, deferred streaming, and groupBy indexed joins.
@@ -518,7 +531,7 @@ Key Setup Checklist:
 - Benchmark 50MB+ payload under 0.5 vCore heap limits
 
 ---
-## 35. MuleSoft Batch Processing Interview Questions & Architecture (2026 Guide)
+## 36. MuleSoft Batch Processing Interview Questions & Architecture (2026 Guide)
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-batch-processing-interview-questions
 Category: Core Mule 4 Playbooks | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · Batch Engine (LMAX Disruptor)
 Quick Answer: Master Mule 4 Batch Jobs: LMAX Disruptor ring buffers, blockSize & thread tuning, record-scoped variables, Bulk Aggregators, and watermark crash recovery.
@@ -530,7 +543,7 @@ Key Setup Checklist:
 - Implement external watermark checkpoint for crash recovery
 
 ---
-## 36. Anypoint MQ & DLQ Architecture: Interview Questions & Best Practices
+## 37. Anypoint MQ & DLQ Architecture: Interview Questions & Best Practices
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-anypoint-mq-dlq-fifo-interview
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · Anypoint MQ Connector 4.x
 Quick Answer: Design resilient async messaging in Mule 4 using Anypoint MQ FIFO queues, manual ACK/NACK, Object Store v2 idempotency, and automated DLQ replay.
@@ -542,7 +555,7 @@ Key Setup Checklist:
 - Add Object Store v2 deduplication for idempotency
 
 ---
-## 37. Salesforce Bulk API 2.0 in MuleSoft: Complete Interview & Performance Guide
+## 38. Salesforce Bulk API 2.0 in MuleSoft: Complete Interview & Performance Guide
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-salesforce-bulk-api-2-interview
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · Salesforce Connector 10.21+
 Quick Answer: Orchestrate high-volume Salesforce ingestions using Bulk API 2.0 jobs, CSV streaming, governor quota isolation (15,000 batches / 150M records), and failure reconciliation.
@@ -554,7 +567,7 @@ Key Setup Checklist:
 - Pull & archive failedResults (Salesforce purges after 7 days)
 
 ---
-## 38. OAuth 2.0 JWT Bearer Token Flow in MuleSoft: Zero-Downtime Key Rotation
+## 39. OAuth 2.0 JWT Bearer Token Flow in MuleSoft: Zero-Downtime Key Rotation
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-oauth-jwt-bearer-token-interview
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · OpenSSL PKCS#12 (.p12)
 Quick Answer: Replace fragile passwords and security tokens with RSA-256 OAuth 2.0 JWT Bearer authentication in MuleSoft, complete with OpenSSL setup and zero-downtime key rotation.
@@ -566,7 +579,7 @@ Key Setup Checklist:
 - Encrypt storePassword & consumerKey via AES-256-GCM
 
 ---
-## 39. MuleSoft Scatter-Gather Router: Interview Questions & Error Recovery
+## 40. MuleSoft Scatter-Gather Router: Interview Questions & Error Recovery
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-scatter-gather-interview-questions
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · Core Scatter-Gather Router
 Quick Answer: Master parallel Scatter-Gather execution in Mule 4: reactive thread pool sizing, per-route Try scopes for partial failures, and flattening route outputs cleanly.
@@ -578,7 +591,7 @@ Key Setup Checklist:
 - Test partial route failure cleanly using MUnit mock-when
 
 ---
-## 40. OpenTelemetry in MuleSoft: Direct Telemetry Export & Distributed Tracing
+## 41. OpenTelemetry in MuleSoft: Direct Telemetry Export & Distributed Tracing
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-opentelemetry-tracing-observability
 Category: AI Gateway & FinOps | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · Anypoint Telemetry Exporter
 Quick Answer: Configure native OpenTelemetry traceparent context propagation and OTLP gRPC export from Mule 4.9 / CloudHub 2.0 to Datadog, Grafana Tempo, and Splunk.
@@ -590,7 +603,7 @@ Key Setup Checklist:
 - Verify connected EAPI -> PAPI -> SAPI waterfall in Tempo/Datadog
 
 ---
-## 41. MuleSoft CI/CD Pipeline Guide: Maven Plugin & GitHub Actions (2026)
+## 42. MuleSoft CI/CD Pipeline Guide: Maven Plugin & GitHub Actions (2026)
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-cicd-maven-pipeline-guide
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: GitHub Actions · JDK 17 · Mule Maven Plugin 4.2.0
 Quick Answer: Automate Mule 4.9 builds, Parent POM governance, Connected App deployments, 80%+ MUnit coverage gates, and CloudHub 2.0 promotions in GitHub Actions.
@@ -602,7 +615,7 @@ Key Setup Checklist:
 - Promote tested immutable JAR instead of recompiling for Prod
 
 ---
-## 42. MuleSoft Terraform Provider Guide: Infrastructure as Code (IaC)
+## 43. MuleSoft Terraform Provider Guide: Infrastructure as Code (IaC)
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-terraform-provider-guide
 Category: Core Mule 4 Playbooks | Difficulty: Advanced | Target Runtime: Terraform 1.8+ · MuleSoft Anypoint Provider (~> 1.8)
 Quick Answer: Manage Anypoint Business Groups, Environments, CloudHub 2.0 Private Spaces, and API Manager instances declaratively using Terraform.
@@ -614,7 +627,7 @@ Key Setup Checklist:
 - Run scheduled nightly terraform plan drift detection
 
 ---
-## 43. SAP S/4HANA OData vs JCo RFC Connector in MuleSoft: Architecture Guide
+## 44. SAP S/4HANA OData vs JCo RFC Connector in MuleSoft: Architecture Guide
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-sap-s4hana-odata-interview
 Category: Core Mule 4 Playbooks | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · SAP Connector / S/4HANA OData
 Quick Answer: Choose cleanly between SAP S/4HANA OData v4 REST and SAP JCo BAPI/tRFC IDocs in Mule 4, including TID idempotency, CSRF handling, and canonical mapping.
@@ -626,7 +639,7 @@ Key Setup Checklist:
 - Use $select & $top pagination on OData queries (avoid full entity dump)
 
 ---
-## 44. MuleSoft Snowflake Connector: High-Volume Ingestion & Staging Patterns
+## 45. MuleSoft Snowflake Connector: High-Volume Ingestion & Staging Patterns
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-snowflake-connector-patterns
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · Snowflake Connector 1.1+
 Quick Answer: Build fast Snowflake analytics pipelines in Mule 4 using RSA Key-Pair Auth, S3/Blob staging + COPY INTO (instead of slow JDBC row inserts), and streaming reads.
@@ -638,7 +651,7 @@ Key Setup Checklist:
 - Use streaming=true & fetchSize=5000 on huge SELECT queries
 
 ---
-## 45. Anypoint Partner Manager & B2B EDI X12/EDIFACT: Interview Guide
+## 46. Anypoint Partner Manager & B2B EDI X12/EDIFACT: Interview Guide
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-partner-manager-b2b-edi-interview
 Category: Core Mule 4 Playbooks | Difficulty: Advanced | Target Runtime: Anypoint Partner Manager · CloudHub 2.0 Runtime
 Quick Answer: Configure EDI X12 850/810/856 and EDIFACT flows over AS2/SFTP in Anypoint Partner Manager, including automated 997 Functional ACKs and certificate rotation.
@@ -650,7 +663,7 @@ Key Setup Checklist:
 - Map EDI structures cleanly into Canonical API contracts via DW
 
 ---
-## 46. Reusable MuleSoft Global Error Handler Plugin: Enterprise Architecture
+## 47. Reusable MuleSoft Global Error Handler Plugin: Enterprise Architecture
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-reusable-error-handler-plugin
 Category: Core Mule 4 Playbooks | Difficulty: Beginner | Target Runtime: Mule Runtime 4.9.x LTS · Reusable Mule Plugin JAR
 Quick Answer: Eliminate copy-pasted APIKit & HTTP error boilerplate across 50+ Mule microservices by building a shared Exchange Global Error Handler Plugin.
@@ -662,7 +675,7 @@ Key Setup Checklist:
 - Publish versioned plugin to Anypoint Exchange (Maven repo)
 
 ---
-## 47. MuleSoft Secure Properties Tool: AES-256-GCM Encryption Playbook
+## 48. MuleSoft Secure Properties Tool: AES-256-GCM Encryption Playbook
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-secure-properties-encryption-guide
 Category: Core Mule 4 Playbooks | Difficulty: Beginner | Target Runtime: Mule Runtime 4.9.x LTS · Secure Properties Module 1.2+
 Quick Answer: Encrypt database passwords, API secrets, and keystores per environment in Mule 4 using AES-256-GCM without committing plaintext secrets to Git.
@@ -674,7 +687,7 @@ Key Setup Checklist:
 - Maintain separate master keys for Dev, Stage & Prod
 
 ---
-## 48. Senior Java Mastery for MuleSoft Developers: JVM, Reactive Engine & Concurrency
+## 49. Senior Java Mastery for MuleSoft Developers: JVM, Reactive Engine & Concurrency
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-java-interview-mastery
 Category: Core Mule 4 Playbooks | Difficulty: Advanced | Target Runtime: Mule Runtime 4.9.x LTS · Eclipse Temurin JDK 17
 Quick Answer: Understand Mule 4.9's Java 17 upgrade, non-blocking CPU_LITE/CPU_INTENSIVE/BLOCKING_IO thread pools, Java Module invocation, and G1GC memory tuning.
@@ -686,7 +699,7 @@ Key Setup Checklist:
 - Run Anypoint Code/Mule Upgrade checks cleanly before prod deploy
 
 ---
-## 49. Top 20 MuleSoft Scenario-Based Interview Questions & Incident Solutions
+## 50. Top 20 MuleSoft Scenario-Based Interview Questions & Incident Solutions
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-scenario-based-interview-questions
 Category: Core Mule 4 Playbooks | Difficulty: Intermediate | Target Runtime: Mule Runtime 4.9.x LTS · CloudHub 2.0
 Quick Answer: Real-world production incident troubleshooting in Mule 4: timeouts, 502 Ingress errors, poison MQ loops, OAuth storms, and zero-loss backpressure.
@@ -698,7 +711,7 @@ Key Setup Checklist:
 - Avoid Thread-blocking or un-streamed payload logs in Prod
 
 ---
-## 50. MuleSoft & Salesforce Agentforce: Topic Center Actions (2026 Guide)
+## 51. MuleSoft & Salesforce Agentforce: Topic Center Actions (2026 Guide)
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-agentforce-topic-center-actions
 Category: Agentforce & RAG | Difficulty: Beginner | Target Runtime: Anypoint Code Builder + CloudHub 2.0 + Salesforce Agentforce
 Quick Answer: Quick-reference interview & architecture brief on Salesforce Agentforce Topic Center metadata, Anypoint Exchange API Catalog sync, and flat schema best practices.
@@ -710,7 +723,7 @@ Key Setup Checklist:
 - Complete full setup via Flagship Guide #5
 
 ---
-## 51. MuleSoft MCP Connector: Model Context Protocol for Enterprise AI Agents
+## 52. MuleSoft MCP Connector: Model Context Protocol for Enterprise AI Agents
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mcp-connector-ai-agents
 Category: MCP Server & Bridge | Difficulty: Beginner | Target Runtime: Mule Runtime 4.9.x LTS · JDK 17 · mule-mcp-connector 1.2.0
 Quick Answer: Quick-reference interview brief covering Streamable HTTP MCP servers, JSON Schema tool catalogs, and mutation safety guardrails in MuleSoft.
@@ -722,7 +735,7 @@ Key Setup Checklist:
 - Follow Flagship Guide #2 for full multi-tool XML
 
 ---
-## 52. MuleSoft Model Proxy: Semantic Caching & LLM Token Cost Optimization
+## 53. MuleSoft Model Proxy: Semantic Caching & LLM Token Cost Optimization
 URL: https://mulesoft.niranjanpotter.dpdns.org/mulesoft-model-proxy-semantic-cache
 Category: AI Gateway & FinOps | Difficulty: Intermediate | Target Runtime: Anypoint Flex Gateway 1.8+ + Redis Stack Vector Store
 Quick Answer: Quick architecture guide on routing enterprise AI traffic through Anypoint Flex Gateway Model Proxy with semantic vector caching and token rate limits.
