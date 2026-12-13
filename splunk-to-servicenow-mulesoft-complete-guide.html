@@ -438,7 +438,7 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
   </div>
 
   <figure class="guide-fig">
-    <img src="assets/img/splunk-servicenow/noc-war-room.jpg" alt="ShopKart SRE and NOC war room team inspecting P1 Black Friday Payment Gateway CPU spike at 02:14 AM UTC" width="1600" height="900" loading="eager">
+    <img src="assets/img/splunk-servicenow/noc-war-room.webp" alt="ShopKart SRE and NOC war room team inspecting P1 Black Friday Payment Gateway CPU spike at 02:14 AM UTC" width="1600" height="900" loading="eager">
     <figcaption>Fig 1: ShopKart SRE &amp; NOC War Room at 02:14 AM UTC — instead of manually triaging 8,500 raw alerts, MuleSoft collapses the storm into INC0010456 with CHG009988 root cause attached in 30 seconds.</figcaption>
   </figure>
 
@@ -460,7 +460,7 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
 
   <div class="fig-grid-2">
     <figure class="guide-fig">
-      <img src="assets/img/splunk-servicenow/splunk-search-alerts.png" alt="Splunk Enterprise Search showing 8500 alert burst at 02:14:00 on payment-gw-prod-01" width="1600" height="900" loading="lazy">
+      <img src="assets/img/splunk-servicenow/splunk-search-alerts.webp" alt="Splunk Enterprise Search showing 8500 alert burst at 02:14:00 on payment-gw-prod-01" width="1600" height="900" loading="lazy">
       <figcaption>Fig 2: Splunk Correlation Search capturing 8,500 raw bursts on <code>payment-gw-prod-01</code> and tracking deduplicated ACK + closure via HEC.</figcaption>
     </figure>
     <figure class="guide-fig">
@@ -617,7 +617,7 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
       <figcaption>Fig 4: Enterprise network zones, firewall ports (:443, :8088, :8081), AWS PrivateLink, and ServiceNow MID Server boundary.</figcaption>
     </figure>
     <figure class="guide-fig">
-      <img src="assets/img/splunk-servicenow/anypoint-api-manager.png" alt="Anypoint API Manager showing active policies OAuth 2.0, IP Allowlist, Spike Control, Rate Limiting SLA, and JSON Threat Protection" width="1600" height="900" loading="lazy">
+      <img src="assets/img/splunk-servicenow/anypoint-api-manager.webp" alt="Anypoint API Manager showing active policies OAuth 2.0, IP Allowlist, Spike Control, Rate Limiting SLA, and JSON Threat Protection" width="1600" height="900" loading="lazy">
       <figcaption>Fig 5: Anypoint API Manager governing <code>shopkart-splunk-incident-papi</code> with 6 stacked policies protecting ServiceNow from alert storms.</figcaption>
     </figure>
   </div>
@@ -654,7 +654,7 @@ details.qa summary { cursor: pointer; font-weight: 700; color: var(--navy); }
   <h3>3.2 Real Anypoint Studio Flow Design Visual &amp; Interactive Canvas Explorer</h3>
   <p>Before writing XML, inspect how a real production Mule 4 flow handles ingress, schema protection, HMAC signing, ObjectStore deduplication, Choice routing, ServiceNow upsert, Scatter-Gather fan-out, and separate Error Handling scopes inside <strong>Anypoint Studio 7</strong>:</p>
   <figure class="guide-fig">
-    <img src="assets/img/splunk-servicenow/real-mule-flow-canvas.jpg" alt="Real Anypoint Studio 7 Message Flow Designer Canvas showing splunk-incident-main.xml with HTTP Listener, Schema Validate, HMAC Guard, Flow Ref dedupe-cache, Choice Router, ServiceNow Create INC, Scatter-Gather, and Error Handling tray" width="1600" height="900" loading="lazy">
+    <img src="assets/img/splunk-servicenow/real-mule-flow-canvas.webp" alt="Real Anypoint Studio 7 Message Flow Designer Canvas showing splunk-incident-main.xml with HTTP Listener, Schema Validate, HMAC Guard, Flow Ref dedupe-cache, Choice Router, ServiceNow Create INC, Scatter-Gather, and Error Handling tray" width="1600" height="900" loading="lazy">
     <figcaption>Fig 5B: Real Anypoint Studio 7 Message Flow Canvas for <code>post:\v1\alerts:splunk-incident-config</code> with Choice routing, parallel Scatter-Gather war-room bridge, and dual Error Handling scopes feeding Anypoint MQ DLQ.</figcaption>
   </figure>
 
@@ -965,7 +965,7 @@ index=itsm_audit sourcetype=&quot;snow:incident_closure&quot; earliest=-14d | st
   <p>Below is the complete, copy-pasteable Mule 4.9 LTS / Java 17 project structure for <code>shopkart-splunk-snow-papi</code>. Notice how Schema Validation, HMAC authentication, Environment Guard, OSv2 Sliding TTL Dedupe, Cached CMDB Lookups, Change Correlation Scoring, Circuit Breaker, Anypoint MQ DLQ, and Echo-Safe Splunk HEC Sync work together cleanly.</p>
 
   <figure class="guide-fig">
-    <img src="assets/img/splunk-servicenow/anypoint-studio-flows.png" alt="Anypoint Studio 7.21 workbench displaying shopkart-splunk-snow-papi flows, Package Explorer, and DataWeave transformation" width="1600" height="900" loading="lazy">
+    <img src="assets/img/splunk-servicenow/anypoint-studio-flows.webp" alt="Anypoint Studio 7.21 workbench displaying shopkart-splunk-snow-papi flows, Package Explorer, and DataWeave transformation" width="1600" height="900" loading="lazy">
     <figcaption>Fig 6: Production Anypoint Studio layout with all 7 separated XML flow files, externalized DataWeave modules, encrypted YAML properties, and MUnit suites.</figcaption>
   </figure>
 

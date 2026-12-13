@@ -1,77 +1,78 @@
-#!/usr/bin/env python3
-"""
-scripts/build.py - Build & Asset Hash Script for MuleSoft Hub
-Computes sha256 content hashes of CSS/JS assets, creates hashed copies,
-and updates index.html references for aggressive caching / cache-busting.
-"""
+﻿#!/usr/bin/env python3
+"""scripts/build.py - Asset Verification & Cache-Busting Script for MuleSoft Hub.
 
-import os
-import re
+Validates that minified blog-portal assets exist, computes SHA-256 content hashes,
+and (with --apply) updates cache-busting query versions across all HTML pages.
+Respects GEMINI.md by running in read-only check mode by default.
+"""
+from __future__ import annotations
+
+import argparse
 import hashlib
-import shutil
+import re
+import sys
+from pathlib import Path
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS_DIR = os.path.join(ROOT_DIR, "assets")
-CSS_DIR = os.path.join(ASSETS_DIR, "css")
-JS_DIR = os.path.join(ASSETS_DIR, "js")
-INDEX_PATH = os.path.join(ROOT_DIR, "index.html")
+ROOT_DIR = Path(__file__).resolve().parent.parent
+CSS_MIN = ROOT_DIR / "assets" / "css" / "blog-portal.min.css"
+JS_MIN = ROOT_DIR / "assets" / "js" / "blog-portal.min.js"
 
-def get_hash(filepath):
-    with open(filepath, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()[:8]
 
-def build():
-    print("=== MuleSoft Hub Asset Build ===")
-    
-    hub_css = os.path.join(CSS_DIR, "hub.css")
-    fonts_css = os.path.join(CSS_DIR, "fonts.css")
-    hub_js = os.path.join(JS_DIR, "hub.js")
-    
-    if not os.path.exists(hub_css) or not os.path.exists(hub_js):
-        print("Error: assets/css/hub.css or assets/js/hub.js missing!")
+def sha256_short(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Verify or update MuleSoft Hub asset cache-busting versions."
+    )
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="Write updated ?v=<hash> query strings across HTML files.",
+    )
+    args = parser.parse_args()
+
+    missing = [p for p in (CSS_MIN, JS_MIN) if not p.exists()]
+    if missing:
+        for p in missing:
+            print(f"ERROR: Missing required asset: {p.relative_to(ROOT_DIR)}")
         return 1
 
-    css_hash = get_hash(hub_css)
-    js_hash = get_hash(hub_js)
-    
-    hashed_css_name = f"hub.{css_hash}.css"
-    hashed_js_name = f"hub.{js_hash}.js"
-    
-    shutil.copy2(hub_css, os.path.join(CSS_DIR, hashed_css_name))
-    shutil.copy2(hub_js, os.path.join(JS_DIR, hashed_js_name))
-    
-    print(f"Generated {hashed_css_name} (hash: {css_hash})")
-    print(f"Generated {hashed_js_name} (hash: {js_hash})")
-    
-    with open(INDEX_PATH, "r", encoding="utf-8") as f:
-        html = f.read()
+    css_hash = sha256_short(CSS_MIN)
+    js_hash = sha256_short(JS_MIN)
+    print(f"blog-portal.min.css : {CSS_MIN.stat().st_size:,} bytes (sha256: {css_hash})")
+    print(f"blog-portal.min.js  : {JS_MIN.stat().st_size:,} bytes (sha256: {js_hash})")
 
-    # Update CSS reference
-    html = re.sub(
-        r'href="assets/css/hub(?:\.[a-f0-9]+)?\.css"',
-        f'href="assets/css/{hashed_css_name}"',
-        html
-    )
-    # Update preload reference
-    html = re.sub(
-        r'href="assets/css/hub(?:\.[a-f0-9]+)?\.css"\s+as="style"',
-        f'href="assets/css/{hashed_css_name}" as="style"',
-        html
-    )
-    # Update JS reference
-    html = re.sub(
-        r'src="assets/js/hub(?:\.[a-f0-9]+)?\.js"',
-        f'src="assets/js/{hashed_js_name}"',
-        html
-    )
+    html_files = sorted(ROOT_DIR.rglob("*.html"))
+    unminified_refs = []
+    updated = 0
 
-    with open(INDEX_PATH, "w", encoding="utf-8") as f:
-        f.write(html)
-        
-    print(f"Updated index.html references to {hashed_css_name} and {hashed_js_name}.")
-    print("Build complete!")
+    css_pat = re.compile(r'blog-portal\.min\.css(?:\?v=[^\s">]+)?')
+    js_pat = re.compile(r'blog-portal\.min\.js(?:\?v=[^\s">]+)?')
+
+    for hf in html_files:
+        text = hf.read_text(encoding="utf-8", errors="ignore")
+        if "blog-portal.css" in text and "blog-portal.min.css" not in text:
+            unminified_refs.append(str(hf.relative_to(ROOT_DIR)))
+
+        if args.apply:
+            new_text = css_pat.sub(f"blog-portal.min.css?v={css_hash}", text)
+            new_text = js_pat.sub(f"blog-portal.min.js?v={js_hash}", new_text)
+            if new_text != text:
+                hf.write_text(new_text, encoding="utf-8")
+                updated += 1
+
+    if unminified_refs:
+        print(f"WARNING: Unminified blog-portal.css found in: {', '.join(unminified_refs)}")
+        return 1
+
+    if args.apply:
+        print(f"Updated cache-bust hashes in {updated} HTML files.")
+    else:
+        print(f"Check passed across {len(html_files)} HTML files (pass --apply to stamp new hashes).")
     return 0
 
+
 if __name__ == "__main__":
-    import sys
-    sys.exit(build())
+    sys.exit(main())
