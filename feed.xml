@@ -4,9 +4,16 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>53 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>54 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 11 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Salesforce Connected Apps Are Retiring: External Client Apps &amp; MuleSoft 2027 Guide</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide</guid>
+      <pubDate>Mon, 14 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Verified Dec 2026 playbook: 20 Feb 2027 Username-Password hard break, 30-day idle refresh expiry, Summer '27 EOS, 30-min org audit SOQL, Client Credentials &amp; JWT Bearer XML, 13 visuals &amp; checklist.</description>
+    </item>
     <item>
       <title>Chapter 7: MuleSoft + GenAI, Hybrid RAG &amp; Vector DB (OpenAI, Gemini, Claude, Pinecone)</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-genai-rag-integration</link>

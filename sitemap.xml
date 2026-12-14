@@ -324,4 +324,10 @@
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
 </urlset>

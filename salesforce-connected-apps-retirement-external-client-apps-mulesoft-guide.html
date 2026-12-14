@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Salesforce Connected Apps Retirement: MuleSoft 2027 Guide</title>
+  <meta name="description" content="Salesforce OAuth Username-Password breaks 20 Feb 2027 &amp; Connected Apps hit End of Support Summer '27. Audit, migrate to External Client Apps &amp; fix MuleSoft.">
+  <meta name="keywords" content="Salesforce Connected Apps retirement, External Client Apps Salesforce, Salesforce username password flow retirement, MuleSoft Salesforce OAuth, migrate Connected App to External Client App, Salesforce OAuth changes 2027">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Salesforce Connected Apps Are Retiring: What MuleSoft &amp; Salesforce Teams Must Change Before 20 Feb 2027">
+  <meta property="og:description" content="Verified Dec 2026 production playbook: 20 Feb 2027 Username-Password retirement, 30-day refresh token expiry, Summer '27 End of Support, External Client App migration, and MuleSoft Client Credentials &amp; JWT XML.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/sf-eca-migration/salesforce-connected-apps-retiring-mulesoft-hero.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/sf-eca-migration/salesforce-connected-apps-retiring-mulesoft-hero.jpg">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A1E0'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Salesforce Connected Apps Are Retiring: What MuleSoft and Salesforce Teams Must Change Before 20 Feb 2027 and Summer '27", "description": "Salesforce OAuth Username-Password breaks 20 Feb 2027 and Connected Apps reach End of Support in Summer '27. Verified audit, External Client Apps migration, and MuleSoft Client Credentials & JWT Bearer guide.", "proficiencyLevel": "Expert", "keywords": ["Salesforce Connected Apps retirement", "External Client Apps Salesforce", "Salesforce username password flow retirement", "MuleSoft Salesforce OAuth", "migrate Connected App to External Client App", "Salesforce OAuth changes 2027"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/sf-eca-migration/salesforce-connected-apps-retiring-mulesoft-hero.jpg", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Migrate MuleSoft from Salesforce Connected Apps to External Client Apps", "step": [{"@type": "HowToStep", "position": 1, "name": "Audit Connected Apps OAuth Usage and Login History", "text": "Inspect Setup > Connected Apps OAuth Usage and run SOQL against LoginHistory to identify OAuth Username-Password, User-Agent, and SOAP login() traffic."}, {"@type": "HowToStep", "position": 2, "name": "Migrate Local Connected App to External Client App", "text": "Use Setup > App Manager > Migrate to External Client App (preserving the same Consumer Key and Consumer Secret) or build a new local External Client App in Sandbox."}, {"@type": "HowToStep", "position": 3, "name": "Configure MuleSoft OAuth Client Credentials or JWT Bearer", "text": "Replace legacy MuleSoft Salesforce Connector username/password configurations with oauth-client-credentials-connection or jwt-connection backed by Secure Properties."}, {"@type": "HowToStep", "position": 4, "name": "Validate in Sandbox and Cut Over Production", "text": "Test API calls, Bulk API 2.0 loads, Run-As user permissions, and invalid_grant alerts in Sandbox before deploying to Production and revoking legacy tokens."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Will Connected Apps stop working immediately in Summer '27?", "acceptedAnswer": {"@type": "Answer", "text": "No. Summer '27 is Connected Apps End of Support, not a hard switch-off. Existing Connected Apps continue running, but Salesforce stops bug fixes, security patches, and support cases. However, OAuth Username-Password and User-Agent flows break hard on 20 Feb 2027, and SOAP login() v31.0-64.0 deactivates in Summer '27."}}, {"@type": "Question", "name": "Can we still create a new Connected App in Salesforce today?", "acceptedAnswer": {"@type": "Answer", "text": "No. Since Spring '26, creating new Connected Apps via the Setup UI and Metadata API is blocked by default except for managed package installations or temporary Salesforce Support exceptions. All new integrations must use External Client Apps."}}, {"@type": "Question", "name": "Do the Consumer Key and Consumer Secret change when migrating a Connected App to an External Client App?", "acceptedAnswer": {"@type": "Answer", "text": "No. When migrating a local Connected App via Setup > App Manager > Migrate to External Client App, Salesforce retains the exact same Consumer Key and Consumer Secret."}}, {"@type": "Question", "name": "Does an External Client App support the OAuth Username-Password flow?", "acceptedAnswer": {"@type": "Answer", "text": "No. External Client Apps intentionally omit OAuth Username-Password and User-Agent flows. You must switch MuleSoft to OAuth Client Credentials or OAuth JWT Bearer."}}, {"@type": "Question", "name": "Should MuleSoft teams choose OAuth Client Credentials or JWT Bearer?", "acceptedAnswer": {"@type": "Answer", "text": "Choose OAuth Client Credentials for fast single-Run-As-user migration and simple secret rotation. Choose OAuth JWT Bearer when InfoSec mandates X.509 certificate authentication, zero shared secrets, or dynamic multi-user impersonation."}}, {"@type": "Question", "name": "Why did our monthly Salesforce batch job suddenly fail with invalid_grant after November 2026?", "acceptedAnswer": {"@type": "Answer", "text": "On 4 Nov 2026, Salesforce enforced a 30-day idle refresh token timeout in Production. Any job running less than once every 30 days hits an expired refresh token. Moving to Client Credentials or JWT Bearer eliminates refresh token expiry."}}, {"@type": "Question", "name": "How do I check which OAuth flow my MuleSoft app uses right now?", "acceptedAnswer": {"@type": "Answer", "text": "Query Salesforce Setup > Login History filtering for LoginType = 'OAuth Username-Password' or 'Remote Access 2.0', and inspect your Mule XML global-config.xml for salesforce:basic-connection or salesforce:oauth-user-pass-connection."}}, {"@type": "Question", "name": "What if an ISV vendor like Copado, Gearset, or Flosum still uses a Managed Connected App?", "acceptedAnswer": {"@type": "Answer", "text": "Do not manually migrate a managed package Connected App. Track the vendor's official External Client App migration release notes and upgrade the managed package on their supported path."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Salesforce Connected Apps Retirement & External Client Apps Guide", "item": "https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide"}]}</script>
+  <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+  <style>
+    :root { --sf-blue: #00A1E0; --sf-navy: #0B1F4B; --sf-red: #DC2626; --sf-green: #16A34A; --sf-amber: #D97706; }
+    .post-layout { grid-template-columns: 280px minmax(0, 1fr) !important; align-items: start; gap: 28px; }
+    .post-toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    .post-header-sf { background: linear-gradient(135deg, #06132E 0%, #0B1F4B 58%, #043252 100%); color: #F8FAFC; padding: 28px; border-radius: 16px; border: 1px solid rgba(0,161,224,0.38); margin-bottom: 22px; }
+    .post-header-sf h1 { color: #FFFFFF; margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.18; }
+    .post-header-sf .post-kicker { color: #38BDF8; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block; }
+    .post-header-sf .post-lede { color: #CBD5E1; font-size: 1.02rem; max-width: 78ch; margin: 0 0 16px; }
+    .post-header-sf .post-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.84rem; color: #E2E8F0; align-items: center; }
+    .trend-pill-red { background: rgba(220,38,38,0.22); color: #FCA5A5; border: 1px solid rgba(248,113,113,0.45); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .trend-pill-green { background: rgba(22,163,74,0.22); color: #86EFAC; border: 1px solid rgba(74,222,128,0.45); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .quick-answer-box { background: rgba(0,161,224,0.08); border: 1px solid rgba(0,161,224,0.34); border-left: 5px solid #00A1E0; border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+    .warn-box { background: rgba(220,38,38,0.07); border: 1px solid rgba(220,38,38,0.32); border-left: 5px solid #DC2626; border-radius: 12px; padding: 15px 18px; margin: 18px 0; }
+    .tip-box { background: rgba(22,163,74,0.08); border: 1px solid rgba(22,163,74,0.32); border-left: 5px solid #16A34A; border-radius: 12px; padding: 15px 18px; margin: 18px 0; }
+    .mobile-toc-wrap { display: none; margin: 16px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    figure.guide-fig { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; background: var(--surface); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .pill-crit { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(220,38,38,0.14); color: #DC2626; }
+    .pill-high { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(217,119,6,0.14); color: #D97706; }
+    .pill-ok { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(22,163,74,0.14); color: #16A34A; }
+    [data-theme="dark"] .pill-crit { color: #FCA5A5; }
+    [data-theme="dark"] .pill-high { color: #FCD34D; }
+    [data-theme="dark"] .pill-ok { color: #86EFAC; }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 14px; margin: 16px 0; }
+    .team-card { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid #00A1E0; border-radius: 12px; padding: 16px; }
+    .team-card h3 { margin: 0 0 10px; font-size: 1.02rem; }
+    .team-card ul { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+    .bp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 10px; margin: 14px 0; }
+    .bp-item { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #16A34A; border-radius: 10px; padding: 11px 13px; font-size: 0.87rem; }
+    .mistake-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #DC2626; border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-size: 0.9rem; }
+    .widget-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; box-shadow: var(--shadow-sm); }
+    .kcl-bar { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00A1E0, #16A34A); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.86rem; padding: 9px 11px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid #00A1E0; background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: #00A1E0; color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+    .author-box { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid #00A1E0; border-radius: 14px; padding: 18px 20px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 54 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 54 guides (External Client App, OAuth, JWT...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Salesforce Connected Apps Retirement &amp; External Client Apps Guide</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">Migration Playbook</p>
+      <ol>
+        <li><a href="#intro">Why MuleSoft Breaks 20 Feb 2027</a></li>
+        <li><a href="#comparison">Connected App vs External Client App</a></li>
+        <li><a href="#timeline">Verified 2025–2027 Timeline</a></li>
+        <li><a href="#break-first">Which Integrations Break First</a></li>
+        <li><a href="#audit-30m">Audit Your Org in 30 Minutes</a></li>
+        <li><a href="#migration-guide">Step-by-Step Migration Guide</a></li>
+        <li><a href="#oauth-changes">OAuth Flow Replacement Matrix</a></li>
+        <li><a href="#team-tasks">Action Plan By Team</a></li>
+        <li><a href="#mulesoft-impl">MuleSoft Connector XML &amp; Security</a></li>
+        <li><a href="#best-practices">15 Production Best Practices</a></li>
+        <li><a href="#mistakes">7 Common Migration Mistakes</a></li>
+        <li><a href="#checklist">Interactive Migration Checklist</a></li>
+        <li><a href="#faq">8 Architect FAQs</a></li>
+        <li><a href="#conclusion">Next Steps &amp; Starter Kit</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header-sf">
+          <span class="post-kicker">Guide #54 · Verified Production Playbook · Dec 2026</span>
+          <h1>Salesforce Connected Apps Are Retiring: What MuleSoft and Salesforce Teams Must Change Before 20 Feb 2027 and Summer '27</h1>
+          <p class="post-lede">Your MuleSoft integration may fail in production on <strong>20 February 2027</strong>—not because of a MuleSoft outage, but because Salesforce is permanently retiring OAuth Username-Password and User-Agent flows while moving Connected Apps to End of Support in Summer '27.</p>
+          <div class="post-meta">
+            <span class="trend-pill-red">Hard Break: 20 Feb 2027</span>
+            <span class="trend-pill-green">Target: External Client Apps</span>
+            <span>Author: <strong>Niranjan Potter</strong></span>
+            <span>Verified: <strong>14 Dec 2026</strong></span>
+            <span>Read: <strong>16 min</strong></span>
+          </div>
+        </header>
+
+        <details class="mobile-toc-wrap widget-card">
+          <summary style="cursor:pointer;font-weight:800;">Jump to Section (14 Sections)</summary>
+          <ol style="margin-top:10px;padding-left:20px;">
+            <li><a href="#intro">Why MuleSoft Breaks 20 Feb 2027</a></li>
+            <li><a href="#comparison">Connected App vs External Client App</a></li>
+            <li><a href="#timeline">Verified 2025–2027 Timeline</a></li>
+            <li><a href="#break-first">Which Integrations Break First</a></li>
+            <li><a href="#audit-30m">Audit Your Org in 30 Minutes</a></li>
+            <li><a href="#migration-guide">Step-by-Step Migration Guide</a></li>
+            <li><a href="#oauth-changes">OAuth Flow Replacement Matrix</a></li>
+            <li><a href="#team-tasks">Action Plan By Team</a></li>
+            <li><a href="#mulesoft-impl">MuleSoft Connector XML &amp; Security</a></li>
+            <li><a href="#best-practices">15 Production Best Practices</a></li>
+            <li><a href="#mistakes">7 Common Migration Mistakes</a></li>
+            <li><a href="#checklist">Interactive Migration Checklist</a></li>
+            <li><a href="#faq">8 Architect FAQs</a></li>
+            <li><a href="#conclusion">Next Steps &amp; Starter Kit</a></li>
+          </ol>
+        </details>
+
+        <div class="post-body">
+          <!-- SECTION 1 -->
+          <section id="intro">
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/salesforce-connected-apps-retiring-mulesoft-hero.jpg" width="1200" height="630" alt="Salesforce Connected Apps retiring and migration to External Client Apps for MuleSoft integrations" loading="eager">
+              <figcaption>Production migration overview: Move MuleSoft integrations from retiring Connected Apps &amp; Username-Password to External Client Apps with Client Credentials or JWT Bearer before 20 Feb 2027.</figcaption>
+            </figure>
+
+            <p>If your MuleSoft apps still authenticate to Salesforce using a Connected App with OAuth Username-Password, a Security Token, or legacy SOAP <code>login()</code>, you are sitting on a scheduled production outage. The deadline that actually breaks live API traffic arrives first: <strong>20 February 2027</strong>. And the 30-day idle refresh token timeout (4 Nov 2026) and Device Flow restriction (30 Nov 2026) are already live in Production right now.</p>
+
+            <div class="quick-answer-box">
+              <strong>TL;DR — 5 Facts Every MuleSoft &amp; Salesforce Team Must Know Today</strong>
+              <ul>
+                <li><strong>Already Live (Nov–Dec 2026):</strong> Unused OAuth refresh tokens expire after <strong>30 idle days</strong> (4 Nov 2026), Device Flow is restricted to local External Client Apps with <code>localhost</code> callback (30 Nov 2026), and SOAP <code>login()</code> requires the <code>Use Any API Auth</code> permission (1 Dec 2026).</li>
+                <li><strong>Hard API Outage (20 Feb 2027):</strong> Salesforce permanently retires OAuth 2.0 <strong>Username-Password</strong>, <strong>User-Agent</strong>, and <strong>Hybrid User-Agent</strong> flows. Calls return <code>invalid_grant</code>.</li>
+                <li><strong>Summer '27 End of Support:</strong> Connected Apps do not instantly switch off in Summer '27, but receive zero bug fixes, security patches, or support cases—and SOAP <code>login()</code> endpoints (API v31.0–64.0) are deactivated.</li>
+                <li><strong>Zero-Downtime Key Retention:</strong> Migrating a local Connected App via <em>Setup &gt; App Manager &gt; Migrate to External Client App</em> preserves the exact same <strong>Consumer Key and Consumer Secret</strong>.</li>
+                <li><strong>MuleSoft Fix:</strong> External Client Apps intentionally do <strong>not</strong> support Username-Password. Switch MuleSoft Salesforce Connector to <strong>OAuth Client Credentials</strong> (<code>oauth-client-credentials-connection</code>) or <strong>OAuth JWT Bearer</strong> (<code>jwt-connection</code>).</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- SECTION 2 -->
+          <section id="comparison">
+            <h2>Connected App vs. External Client App: What Changed and Why?</h2>
+            <p>A <strong>Connected App</strong> is Salesforce's legacy monolithic framework that bundled OAuth developer configuration and subscriber org security policies into one object. An <strong>External Client App (ECA)</strong> is Salesforce's second-generation architecture that separates global developer settings from local subscriber org policies, adds strict secure-by-default OAuth controls, and supports clean 2GP packaging.</p>
+
+            <p><strong>Why Salesforce accelerated this retirement:</strong> Throughout 2025, enterprise orgs experienced widespread social engineering and vishing campaigns exploiting <em>uninstalled Connected Apps</em> and <em>OAuth Device Flow phishing</em>. Users were tricked into entering an 8-digit device code that granted attackers full API access via shadow Connected Apps that admins had never installed or reviewed. External Client Apps close those attack paths structurally.</p>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/connected-app-vs-external-client-app-salesforce.png" width="1200" height="675" alt="Side by side comparison of Legacy Connected App versus External Client App in Salesforce" loading="lazy">
+              <figcaption>Architectural comparison: Legacy Connected Apps (retiring) vs. External Client Apps (Salesforce's modern standard).</figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Capability</th><th>Connected App (Legacy)</th><th>External Client App (ECA)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>New App Creation</strong></td><td>Disabled Winter '26; blocked in UI &amp; Metadata API Spring '26 (except packages/Support).</td><td>Active default for all new local and packaged integrations.</td></tr>
+                  <tr><td><strong>Lifecycle &amp; Support</strong></td><td><strong>End of Support in Summer '27</strong> (no patches, no support cases).</td><td>Full ongoing Salesforce roadmap, security updates, and support.</td></tr>
+                  <tr><td><strong>Packaging Architecture</strong></td><td>Monolithic metadata; hard to separate ISV config from org security policies.</td><td>Clean 2GP split: Global Settings (ISV/Dev) vs. Org Policies (Subscriber Admin).</td></tr>
+                  <tr><td><strong>Supported OAuth Flows</strong></td><td>Legacy flows included (Username-Password &amp; User-Agent break 20 Feb 2027).</td><td>Modern flows only: Client Credentials, JWT Bearer, Web Server + PKCE, local Device Flow.</td></tr>
+                  <tr><td><strong>Admin Governance</strong></td><td>Uninstalled apps were historically easy to self-approve by end users.</td><td>Strict admin installation, scoped policies, and independent secret rotation.</td></tr>
+                  <tr><td><strong>Security Baseline</strong></td><td>Legacy defaults; vulnerable to uninstalled &amp; device-code phishing.</td><td>Secure-by-default; built for 30 Mar 2027 PKCE, RTR, and Proof-of-Possession rules.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION 3 -->
+          <section id="timeline">
+            <h2>Complete Verified Timeline (Sep 2025 – Summer '27)</h2>
+            <p>Every milestone below was cross-checked against official Salesforce Help, Release Notes, and MuleSoft Documentation as of <strong>December 2026</strong>. Do not confuse the Summer '27 End of Support date with the much earlier <strong>20 Feb 2027</strong> hard break.</p>
+
+            <div class="warn-box">
+              <strong>CRITICAL DISTINCTION:</strong> Summer '27 <strong>End of Support</strong> does <em>not</em> mean Salesforce turns off existing Connected Apps on day one. However, <strong>OAuth Username-Password and User-Agent flows permanently stop working on 20 February 2027</strong>, and <strong>SOAP <code>login()</code> v31.0–64.0 deactivates in Summer '27</strong>.
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Date / Release</th><th>Verified Change</th><th>Who Is Affected</th><th>Impact</th><th>Required Action &amp; Source</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Sep 2025</strong></td>
+                    <td>Uninstalled Connected Apps restricted by default; <code>Approve Uninstalled Connected Apps</code> permission introduced (SysAdmin default).</td>
+                    <td>End users, shadow IT, uninstalled OAuth tools</td>
+                    <td><span class="pill-high">Live</span> Users cannot self-approve uninstalled apps.</td>
+                    <td>Audit OAuth Usage; install trusted apps, block unknown apps. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Winter '26</strong></td>
+                    <td>New Connected App creation disabled by default in orgs.</td>
+                    <td>Salesforce Admins &amp; Dev teams</td>
+                    <td><span class="pill-high">Live</span> New integrations pushed to ECAs.</td>
+                    <td>Adopt External Client Apps as org standard. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Spring '26</strong></td>
+                    <td>New Connected Apps blocked in Setup UI &amp; Metadata API (except managed package install / temporary Support exception).</td>
+                    <td>CI/CD pipelines, DevOps, Admins</td>
+                    <td><span class="pill-high">Live</span> Metadata deployments creating new Connected Apps fail.</td>
+                    <td>Update CI/CD metadata to ECA types. <a href="https://www.salesforceben.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Ben</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>4 Nov 2026</strong><br><small>(Sandbox: 21 Oct 2026)</small></td>
+                    <td><strong>30-day idle refresh token expiry</strong> enforced in Production.</td>
+                    <td>Monthly/quarterly batch jobs, infrequent ETL &amp; BI syncs</td>
+                    <td><span class="pill-crit">LIVE BREAK</span> Idle tokens fail with <code>invalid_grant</code>.</td>
+                    <td>Move batch jobs to Client Credentials or JWT Bearer. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>30 Nov 2026</strong></td>
+                    <td>OAuth Device Flow restricted exclusively to local External Client Apps with <code>localhost</code> callback.</td>
+                    <td>CLI tools, IoT, AI agent CLIs on Connected Apps</td>
+                    <td><span class="pill-crit">LIVE BREAK</span> Device Flow stops on Connected Apps.</td>
+                    <td>Move CLI auth to local ECA or Web Server + PKCE. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>1 Dec 2026</strong><br><small>(Winter '27)</small></td>
+                    <td>SOAP API <code>login()</code> callers require <code>Use Any API Auth</code> permission.</td>
+                    <td>Legacy MuleSoft Basic Auth &amp; SOAP integrations</td>
+                    <td><span class="pill-crit">LIVE BREAK</span> Fails with <code>INSUFFICIENT_ACCESS</code>.</td>
+                    <td>Short-term: grant permission. Target: migrate to OAuth ECA. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>20 Feb 2027</strong></td>
+                    <td><strong>Hard retirement of OAuth Username-Password, User-Agent, and Hybrid User-Agent flows.</strong></td>
+                    <td>MuleSoft, Python/Java scripts, Postman, legacy SPAs/mobile</td>
+                    <td><span class="pill-crit">HARD OUTAGE</span> All calls return <code>invalid_grant</code>.</td>
+                    <td>Migrate MuleSoft to Client Credentials or JWT Bearer immediately. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Spring '27</strong></td>
+                    <td>Salesforce-to-Salesforce (S2S) retired; legacy SOAP <code>login()</code> options for Salesforce Connect cross-org adapters deprecated.</td>
+                    <td>Multi-org S2S &amp; cross-org Connect teams</td>
+                    <td><span class="pill-high">High</span> Legacy org-to-org syncs stop.</td>
+                    <td>Move to MuleSoft, Pub/Sub API, or OAuth External Data Sources. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>30 Mar 2027</strong></td>
+                    <td>New installs of Connected Apps &amp; ECAs blocked unless enforcing <strong>PKCE</strong>, <strong>Refresh Token Rotation</strong>, and <strong>Proof-of-Possession</strong> (IP Allowlist or DPoP).</td>
+                    <td>New app installs &amp; ISV packages</td>
+                    <td><span class="pill-high">High</span> Non-compliant new installs blocked (existing active apps keep running).</td>
+                    <td>Enable PKCE, RTR, and IP Allowlist/DPoP on all new ECAs. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Summer '27</strong></td>
+                    <td><strong>Connected Apps End of Support</strong> + permanent deactivation of <strong>SOAP <code>login()</code></strong> endpoints (API v31.0–64.0).</td>
+                    <td>All remaining Connected Apps &amp; SOAP login callers</td>
+                    <td><span class="pill-crit">EOS + BREAK</span> Zero bug fixes/support for Connected Apps; SOAP login dead.</td>
+                    <td>Complete full org migration to External Client Apps. <a href="https://help.salesforce.com/" target="_blank" rel="noopener noreferrer">Source: Salesforce Help</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/salesforce-connected-app-retirement-timeline-2027.png" width="1200" height="1600" alt="Vertical timeline infographic of Salesforce Connected Apps retirement and OAuth enforcement from September 2025 to Summer 2027" loading="lazy">
+              <figcaption>Verified Salesforce Connected Apps retirement &amp; OAuth enforcement timeline (Sep 2025 – Summer '27).</figcaption>
+            </figure>
+          </section>
+
+          <!-- SECTION 4 -->
+          <section id="break-first">
+            <h2>Which Integrations Break First? (Priority Risk Matrix)</h2>
+            <p>Do not try to migrate 60 integrations alphabetically. Triage by <strong>actual failure date</strong>. Monthly batch jobs and Device Flow CLIs are already failing today; MuleSoft Username-Password integrations hit the wall on <strong>20 Feb 2027</strong>.</p>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/salesforce-refresh-token-expire-30-days.png" width="1200" height="675" alt="Salesforce 30-day idle refresh token expiry causing invalid_grant error on monthly batch jobs" loading="lazy">
+              <figcaption>Why monthly finance and HR jobs started failing with <code>invalid_grant</code> after 4 Nov 2026.</figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Integration Pattern</th><th>Risk</th><th>Break Date</th><th>Production Fix</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Monthly / quarterly batch jobs using OAuth Refresh Tokens</td><td><span class="pill-crit">LIVE NOW</span></td><td>4 Nov 2026</td><td>Switch to Client Credentials or JWT Bearer (stateless, no refresh token).</td></tr>
+                  <tr><td>CLI scripts &amp; AI agents using OAuth Device Flow on Connected Apps</td><td><span class="pill-crit">LIVE NOW</span></td><td>30 Nov 2026</td><td>Move to local External Client App (<code>localhost</code> callback) or JWT.</td></tr>
+                  <tr><td>MuleSoft <code>salesforce:basic-connection</code> (SOAP <code>login()</code>)</td><td><span class="pill-crit">CRITICAL</span></td><td>1 Dec 2026 / Summer '27</td><td>Verify <code>Use Any API Auth</code> now; migrate to Client Credentials or JWT.</td></tr>
+                  <tr><td>MuleSoft, Python, Java, Postman using OAuth Username-Password</td><td><span class="pill-crit">CRITICAL</span></td><td><strong>20 Feb 2027</strong></td><td>Migrate to ECA + Client Credentials or JWT Bearer.</td></tr>
+                  <tr><td>Mobile apps &amp; SPAs using User-Agent / Hybrid User-Agent</td><td><span class="pill-crit">CRITICAL</span></td><td><strong>20 Feb 2027</strong></td><td>Replace with Authorization Code (Web Server) + PKCE.</td></tr>
+                  <tr><td>Uninstalled shadow apps in Setup &gt; OAuth Usage</td><td><span class="pill-high">HIGH</span></td><td>Sep 2025+</td><td>Install trusted apps or click Block to revoke unauthorized tokens.</td></tr>
+                  <tr><td>CI/CD pipelines deploying legacy ConnectedApp metadata</td><td><span class="pill-high">HIGH</span></td><td>Spring '26</td><td>Convert metadata to External Client App types (<code>ExtlClntApp*</code>).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION 5 -->
+          <section id="audit-30m">
+            <h2>Audit Your Entire Salesforce &amp; MuleSoft Estate in 30 Minutes</h2>
+            <p>You cannot migrate what you cannot see. Run this exact 4-step audit in Production today to capture every MuleSoft app, Boomi/Informatica job, Postman collection, Python script, and CI/CD tool (Copado, Gearset, Flosum, Jenkins) hitting your org.</p>
+
+            <h3>Step 1: Inspect Setup &gt; Connected Apps OAuth Usage</h3>
+            <p>Navigate to <strong>Setup &gt; Apps &gt; Connected Apps &gt; Connected Apps OAuth Usage</strong>. Export every row. Any app displaying an <strong>Install</strong> button is an <em>uninstalled</em> Connected App. Click the <strong>User Count</strong> number to see exact integration usernames and last-used timestamps.</p>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/salesforce-connected-apps-oauth-usage.png" width="1200" height="675" alt="Salesforce Setup Connected Apps OAuth Usage screen highlighting User Count and Install or Block actions" loading="lazy">
+              <figcaption>Setup &gt; Connected Apps OAuth Usage: Inspect active tokens via User Count; install trusted apps and block shadow IT.</figcaption>
+            </figure>
+
+            <h3>Step 2: Query Setup &gt; Login History (SOQL Audit)</h3>
+            <p>Navigate to <strong>Setup &gt; Identity &gt; Login History</strong> or run this SOQL query in Developer Console / Salesforce CLI to isolate every Username-Password, User-Agent, and SOAP <code>login()</code> caller from the last 6 months:</p>
+
+            <pre><code class="language-sql">SELECT UserId, LoginTime, LoginType, Application, SourceIp, Status, ApiVersion
+FROM LoginHistory
+WHERE LoginTime = LAST_N_DAYS:180
+  AND LoginType IN (
+    'OAuth Username-Password',
+    'Remote Access 2.0',
+    'Other Apex API',
+    'Partner Product'
+  )
+ORDER BY LoginTime DESC
+LIMIT 2000</code></pre>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/salesforce-login-history-username-password-flow.png" width="1200" height="675" alt="Salesforce Login History table highlighting OAuth Username-Password and SOAP login traffic in red" loading="lazy">
+              <figcaption>Setup &gt; Login History: Any row showing <code>OAuth Username-Password</code> breaks on 20 Feb 2027.</figcaption>
+            </figure>
+
+            <h3>Step 3: Scan All MuleSoft Repos for Legacy Connector Configs</h3>
+            <p>Run this one-liner across your MuleSoft Git workspace (or CI pipeline) to find every XML config still using Basic Auth or Username-Password:</p>
+
+            <pre><code class="language-bash">grep -rnE "salesforce:(basic-connection|oauth-user-pass-connection|sfdc-config)" src/main/mule/</code></pre>
+
+            <h3>Step 4: Build Your Migration Inventory Sheet</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>App Name</th><th>Owner</th><th>Source System</th><th>Current Flow</th><th>Last Used</th><th>Integration User</th><th>Migration Path</th><th>Priority</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>MuleSoft_ERP_Orders</code></td><td>Mule Team</td><td>CloudHub 2.0</td><td>OAuth Username-Password</td><td>Today</td><td><code>svc.mule.erp</code></td><td>App Manager Migrate + Client Creds</td><td><span class="pill-crit">P0</span></td></tr>
+                  <tr><td><code>Monthly_GL_Sync</code></td><td>Finance IT</td><td>Python Batch</td><td>Refresh Token (Idle &gt;30d)</td><td>34d ago</td><td><code>svc.fin.gl</code></td><td>New Local ECA + JWT Bearer</td><td><span class="pill-crit">P0</span></td></tr>
+                  <tr><td><code>Copado_Deploy</code></td><td>Release Eng</td><td>Copado ISV</td><td>Managed Connected App</td><td>Today</td><td><code>svc.copado</code></td><td>Track ISV Package Upgrade</td><td><span class="pill-high">P1</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION 6 -->
+          <section id="migration-guide">
+            <h2>Step-by-Step Migration Guide: Connected App to External Client App</h2>
+            <p><strong>Prerequisite permission:</strong> Ensure your Salesforce Admin profile or Permission Set has <strong>Manage External Client Apps</strong> (plus <em>Customize Application</em> and <em>Modify All Data</em> where required for policy edits). Always execute and validate in a <strong>Full or Partial Sandbox first</strong>.</p>
+
+            <h3>Path A: Migrate an Existing Local Connected App (Zero Key Change)</h3>
+            <ol>
+              <li>Open <strong>Setup &gt; Apps &gt; App Manager</strong>.</li>
+              <li>Locate your local Connected App, click the row dropdown arrow (<code>v</code>), and select <strong>Migrate to External Client App</strong>.</li>
+              <li>Confirm the migration prompt. Salesforce converts the app in-place and <strong>retains the exact same Consumer Key and Consumer Secret</strong>.</li>
+              <li>Open the newly migrated app under <strong>Setup &gt; External Client Apps &gt; External Client App Manager</strong>.</li>
+              <li>Under <strong>OAuth Settings</strong>, enable <strong>Enable Client Credentials Flow</strong> (or upload your X.509 certificate for JWT Bearer).</li>
+              <li>Under <strong>OAuth Policies</strong>, assign a dedicated <strong>Run As</strong> API-only integration user for Client Credentials and lock down IP Relaxation / Permitted Users.</li>
+            </ol>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/migrate-connected-app-to-external-client-app.png" width="1200" height="675" alt="Salesforce Setup App Manager dropdown highlighting Migrate to External Client App" loading="lazy">
+              <figcaption>Setup &gt; App Manager: Migrating a local Connected App preserves your existing Consumer Key and Consumer Secret.</figcaption>
+            </figure>
+
+            <h3>Path B: Create a Brand-New Local External Client App</h3>
+            <ol>
+              <li>Navigate to <strong>Setup &gt; External Client Apps &gt; External Client App Manager</strong> and click <strong>New External Client App</strong>.</li>
+              <li>Enter App Name (e.g., <code>MuleSoft_Orders_ECA</code>), Contact Email, and set <strong>Distribution State = Local</strong>.</li>
+              <li>Expand <strong>API (Enable OAuth Settings)</strong>, set a valid Callback URL (required even for server-to-server flows), and select minimal scopes (e.g., <code>Manage user data via APIs (api)</code> — never grant <code>full</code> unless strictly justified).</li>
+              <li>Enable <strong>Enable Client Credentials Flow</strong> (or check <strong>Use digital signatures</strong> and upload your <code>.crt</code> file for JWT Bearer).</li>
+              <li>Save, then open the <strong>Policies</strong> tab &gt; <strong>OAuth Policies</strong> &gt; set <strong>Run As</strong> to your dedicated API-only MuleSoft integration user (never a System Administrator).</li>
+            </ol>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/create-external-client-app-salesforce.png" width="1200" height="675" alt="Salesforce New External Client App configuration screen showing OAuth Client Credentials and Run As user" loading="lazy">
+              <figcaption>Creating a local External Client App with least-privilege OAuth scopes and a dedicated API-only Run-As user.</figcaption>
+            </figure>
+
+            <div class="tip-box">
+              <strong>Managed ISV Packages &amp; Uninstalled Apps:</strong> Never manually migrate a managed package Connected App (Copado, Gearset, Flosum, Conga, DocuSign). Contact the vendor for their official External Client App package upgrade. For uninstalled apps in <em>OAuth Usage</em>, click <strong>Install</strong> for approved enterprise tools and <strong>Block</strong> for untrusted apps.
+            </div>
+          </section>
+
+          <!-- SECTION 7 -->
+          <section id="oauth-changes">
+            <h2>OAuth Flow Replacement Matrix: Client Credentials vs. JWT Bearer</h2>
+            <p>Migrating the app container to an External Client App is only half the job. You must also replace any retiring OAuth grant type in MuleSoft and downstream clients.</p>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/salesforce-oauth-flow-replacement-guide.png" width="1200" height="675" alt="Salesforce OAuth 2.0 flow replacement matrix from retiring flows to approved modern flows" loading="lazy">
+              <figcaption>Approved replacements for every retiring Salesforce OAuth and SOAP login flow.</figcaption>
+            </figure>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Decision Factor</th><th>OAuth 2.0 Client Credentials</th><th>OAuth 2.0 JWT Bearer</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Auth Credential</strong></td><td>Consumer Key + Consumer Secret</td><td>Consumer Key + X.509 Private Key (<code>.jks</code> / <code>.p12</code>)</td></tr>
+                  <tr><td><strong>Salesforce User Context</strong></td><td>Fixed single <strong>Run-As</strong> user configured in ECA OAuth Policies</td><td>Dynamic <code>principal</code> username passed in signed JWT</td></tr>
+                  <tr><td><strong>Setup Complexity</strong></td><td><span class="pill-ok">Fastest</span> (15 mins; zero keystore management)</td><td>Moderate (generate cert, upload <code>.crt</code>, track expiry)</td></tr>
+                  <tr><td><strong>InfoSec Posture</strong></td><td>Strong when paired with CloudHub 2.0 static NAT IP allowlist</td><td><span class="pill-ok">Highest</span> (asymmetric crypto, zero shared secret)</td></tr>
+                  <tr><td><strong>30-Day Idle Expiry Risk?</strong></td><td>None (fetches fresh access token on demand)</td><td>None (fetches fresh access token on demand)</td></tr>
+                  <tr><td><strong>Best MuleSoft Fit</strong></td><td>Standard System APIs, ERP syncs, Bulk API 2.0 batch jobs</td><td>Regulated FSI/Healthcare orgs, multi-user impersonation</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION 8 -->
+          <section id="team-tasks">
+            <h2>Exact Changes Required From Every Team</h2>
+            <div class="team-grid">
+              <div class="team-card">
+                <h3>1. Salesforce Admin</h3>
+                <ul>
+                  <li>Export <em>Connected Apps OAuth Usage</em> &amp; 6-month <em>Login History</em>.</li>
+                  <li>Create dedicated API-Only integration users (Salesforce Integration license) with least-privilege Permission Sets.</li>
+                  <li>Migrate local Connected Apps to ECAs in Sandbox, then Prod; configure Run-As user and IP Allowlists.</li>
+                  <li>Strip <code>Approve Uninstalled Connected Apps</code> from standard user profiles.</li>
+                </ul>
+              </div>
+              <div class="team-card">
+                <h3>2. MuleSoft Developer</h3>
+                <ul>
+                  <li>Upgrade Salesforce Connector to latest Mule 4 release (see our <a href="/blog/december-2026-mulesoft-runtime-studio-connectors-roundup">December 2026 MuleSoft Connector Roundup</a>).</li>
+                  <li>Replace <code>basic-connection</code> / <code>oauth-user-pass-connection</code> with <code>oauth-client-credentials-connection</code> or <code>jwt-connection</code>.</li>
+                  <li>Move secrets into Secure Properties or Secrets Manager (see <a href="/mulesoft-secure-properties-encryption-guide">MuleSoft Secure Properties &amp; Encryption Guide</a>).</li>
+                  <li>Add explicit <code>invalid_grant</code> alerting and circuit-breaking.</li>
+                </ul>
+              </div>
+              <div class="team-card">
+                <h3>3. DevOps &amp; Release Eng</h3>
+                <ul>
+                  <li>Update CI/CD pipelines (Jenkins, GitHub Actions, Copado, Gearset) to deploy ECA metadata instead of legacy ConnectedApp XML.</li>
+                  <li>Rotate Runtime Manager / CloudHub 2.0 encrypted properties per environment (see <a href="/mulesoft-cicd-maven-pipeline-guide">MuleSoft CI/CD &amp; CloudHub 2.0 Pipeline Guide</a>).</li>
+                  <li>Add automated certificate expiry reminders 60 days before JKS renewal.</li>
+                </ul>
+              </div>
+              <div class="team-card">
+                <h3>4. Security &amp; InfoSec</h3>
+                <ul>
+                  <li>Approve Client Credentials vs. JWT Bearer policy per data tier.</li>
+                  <li>Verify PKCE, Refresh Token Rotation, and IP Allowlist/DPoP for all new installs before 30 Mar 2027.</li>
+                  <li>Enforce quarterly OAuth Usage reviews and immediate token revocation on decommissioned apps.</li>
+                </ul>
+              </div>
+              <div class="team-card">
+                <h3>5. QA &amp; UAT</h3>
+                <ul>
+                  <li>Execute end-to-end regression for REST, Composite, Platform Events, and Bulk API 2.0 flows in Sandbox.</li>
+                  <li>Verify <em>Login History</em> records show OAuth 2.0 (zero Username-Password or SOAP <code>login()</code> rows).</li>
+                  <li>Simulate expired secret / invalid token to validate P1 alert delivery without infinite retry loops.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 9 -->
+          <section id="mulesoft-impl">
+            <h2>MuleSoft Implementation: Exact Connector XML &amp; Architecture</h2>
+            <p>Below are the exact before-and-after Mule 4 Salesforce Connector architectures and production-ready XML snippets verified against <a href="https://docs.mulesoft.com/salesforce-connector/latest/" target="_blank" rel="noopener noreferrer">MuleSoft Salesforce Connector Documentation</a>. Always use encrypted placeholders (<code>${secure::salesforce.*}</code>) and never hardcode credentials.</p>
+
+            <h3>Architecture to Retire (Breaks 20 Feb 2027)</h3>
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/mulesoft-salesforce-username-password-flow-break.png" width="1200" height="675" alt="Legacy MuleSoft to Salesforce Username Password Connected App architecture breaking on 20 Feb 2027" loading="lazy">
+              <figcaption>RETIRE THIS: Username + Password + Security Token against a legacy Connected App breaks on 20 Feb 2027.</figcaption>
+            </figure>
+
+            <h3>New Pattern 1: OAuth 2.0 Client Credentials (Fastest Migration)</h3>
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/mulesoft-salesforce-client-credentials-flow.png" width="1200" height="675" alt="Recommended MuleSoft to Salesforce OAuth Client Credentials flow using External Client App and Run-As user" loading="lazy">
+              <figcaption>NEW PATTERN 1: MuleSoft <code>oauth-client-credentials-connection</code> to External Client App with dedicated API-Only Run-As user.</figcaption>
+            </figure>
+
+            <pre><code class="language-xml">&lt;salesforce:sfdc-config name="Salesforce_ECA_ClientCreds_Config"
+                        doc:name="Salesforce Config (ECA Client Credentials)"&gt;
+  &lt;salesforce:oauth-client-credentials-connection
+      clientId="${secure::salesforce.clientId}"
+      clientSecret="${secure::salesforce.clientSecret}"
+      tokenUrl="https://${salesforce.myDomain}.my.salesforce.com/services/oauth2/token"&gt;
+    &lt;reconnection&gt;
+      &lt;reconnect frequency="3000" count="3" /&gt;
+    &lt;/reconnection&gt;
+  &lt;/salesforce:oauth-client-credentials-connection&gt;
+&lt;/salesforce:sfdc-config&gt;</code></pre>
+
+            <h3>New Pattern 2: OAuth 2.0 JWT Bearer (Highest Security / Zero Shared Secret)</h3>
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/mulesoft-salesforce-jwt-bearer-flow.png" width="1200" height="675" alt="High-security MuleSoft to Salesforce OAuth JWT Bearer flow with X.509 certificate and External Client App" loading="lazy">
+              <figcaption>NEW PATTERN 2: MuleSoft <code>jwt-connection</code> signed with an X.509 certificate in a JKS keystore.</figcaption>
+            </figure>
+
+            <pre><code class="language-xml">&lt;salesforce:sfdc-config name="Salesforce_ECA_JWT_Config"
+                        doc:name="Salesforce Config (ECA JWT Bearer)"&gt;
+  &lt;salesforce:jwt-connection
+      consumerKey="${secure::salesforce.consumerKey}"
+      keyStore="certs/${salesforce.keystoreFile}"
+      storePassword="${secure::salesforce.keystorePassword}"
+      certificateAlias="${salesforce.certAlias}"
+      principal="${salesforce.integrationUser}"
+      tokenEndpoint="https://${salesforce.myDomain}.my.salesforce.com/services/oauth2/token"&gt;
+    &lt;reconnection&gt;
+      &lt;reconnect frequency="3000" count="3" /&gt;
+    &lt;/reconnection&gt;
+  &lt;/salesforce:jwt-connection&gt;
+&lt;/salesforce:sfdc-config&gt;</code></pre>
+
+            <h3>Handle <code>invalid_grant</code> Safely Without Retry Storms</h3>
+            <p>Never wrap an OAuth <code>invalid_grant</code> error inside an infinite Until-Successful loop—doing so locks out your integration user or triggers API throttling. Catch <code>SALESFORCE:CONNECTIVITY</code> / <code>SALESFORCE:INVALID_SESSION</code>, log the correlation ID, and raise a P1 PagerDuty/Slack alert immediately:</p>
+
+            <pre><code class="language-xml">&lt;on-error-propagate type="SALESFORCE:CONNECTIVITY, SALESFORCE:INVALID_SESSION"
+                    logException="true" doc:name="Alert on OAuth invalid_grant"&gt;
+  &lt;logger level="ERROR"
+          message="#['[SF-OAUTH-ALERT] corrId=' ++ correlationId ++ ' err=' ++ (error.description default 'unknown')]" /&gt;
+  &lt;flow-ref name="send-ops-p1-alert-subflow" /&gt;
+&lt;/on-error-propagate&gt;</code></pre>
+          </section>
+
+          <!-- SECTION 10 -->
+          <section id="best-practices">
+            <h2>15 Production Best Practices for Salesforce + MuleSoft OAuth</h2>
+            <div class="bp-grid">
+              <div class="bp-item"><strong>1. Ban Username-Password</strong> — Reject any PR containing <code>oauth-user-pass-connection</code> or <code>basic-connection</code>.</div>
+              <div class="bp-item"><strong>2. ECA Default</strong> — Create every new integration as an External Client App only.</div>
+              <div class="bp-item"><strong>3. One User Per System</strong> — Dedicated Salesforce Integration license user per MuleSoft domain.</div>
+              <div class="bp-item"><strong>4. Least-Privilege Scopes</strong> — Grant <code>api</code> (not <code>full</code>) and minimal object CRUD via Permission Sets.</div>
+              <div class="bp-item"><strong>5. Lock 30 Mar 2027 Controls</strong> — Enable PKCE, Refresh Token Rotation, and IP Allowlist/DPoP on new user-facing ECAs.</div>
+              <div class="bp-item"><strong>6. Trusted Apps Only</strong> — Block all uninstalled shadow apps in Setup &gt; OAuth Usage.</div>
+              <div class="bp-item"><strong>7. Rotate Secrets &amp; Certs</strong> — Schedule 180-day secret rotation and annual X.509 cert rollover.</div>
+              <div class="bp-item"><strong>8. Monthly Login Audit</strong> — Automate monthly SOQL checks ensuring zero legacy flow logins return.</div>
+              <div class="bp-item"><strong>9. Alert on <code>invalid_grant</code></strong> — Route auth failures straight to PagerDuty/Slack; never retry forever.</div>
+              <div class="bp-item"><strong>10. Sandbox First</strong> — Always test full Bulk API 2.0 &amp; Platform Event flows in Full/Partial Sandbox.</div>
+              <div class="bp-item"><strong>11. Document Owners</strong> — Record business owner, MuleSoft app name, and Run-As user on every ECA.</div>
+              <div class="bp-item"><strong>12. Revoke Dead Apps</strong> — Delete unused Connected Apps and revoke stale OAuth tokens quarterly.</div>
+              <div class="bp-item"><strong>13. Lock Uninstalled Approval</strong> — Never grant <code>Approve Uninstalled Connected Apps</code> to standard users.</div>
+              <div class="bp-item"><strong>14. Enforce CloudHub Static IPs</strong> — Restrict ECA OAuth policies to CloudHub 2.0 Private Space NAT IPs.</div>
+              <div class="bp-item"><strong>15. Certificate Expiry Calendar</strong> — Track every JKS cert expiration at 60/30/7 days before expiry.</div>
+            </div>
+          </section>
+
+          <!-- SECTION 11 -->
+          <section id="mistakes">
+            <h2>7 Common Migration Mistakes That Cause Production Outages</h2>
+            <div class="mistake-card"><strong>1. Migrating to ECA but keeping Username-Password in MuleSoft:</strong> External Client Apps do not support Username-Password. You must update both Salesforce and MuleSoft connector config together.</div>
+            <div class="mistake-card"><strong>2. Manually migrating a Managed ISV Connected App:</strong> Touching Copado, Gearset, or Flosum managed apps breaks vendor upgrades. Always follow the ISV's official package release.</div>
+            <div class="mistake-card"><strong>3. Forgetting monthly/quarterly jobs:</strong> Because they didn't run during your 7-day Login History check, they fail silently after 30 idle days. Always query <strong>180 days</strong> of Login History.</div>
+            <div class="mistake-card"><strong>4. Setting a System Administrator as the ECA Run-As User:</strong> A leaked secret or misconfigured MuleSoft flow then has full org admin blast radius. Always use an API-Only integration user.</div>
+            <div class="mistake-card"><strong>5. Using <code>login.salesforce.com</code> instead of My Domain:</strong> Client Credentials requires your org's exact <strong>My Domain</strong> token endpoint (<code>https://yourorg.my.salesforce.com/services/oauth2/token</code>).</div>
+            <div class="mistake-card"><strong>6. Leaving legacy ConnectedApp XML in Git CI/CD:</strong> The next automated deployment fails or reverts org policies. Clean up Salesforce DX / Git metadata immediately after migration.</div>
+            <div class="mistake-card"><strong>7. Skipping negative token tests:</strong> Teams verify the happy path but never test how MuleSoft behaves when a secret is rotated or revoked. Test <code>invalid_grant</code> handling in Sandbox.</div>
+          </section>
+
+          <!-- SECTION 12 -->
+          <section id="checklist">
+            <h2>Interactive Production Migration Checklist</h2>
+            <p>Track your team's progress directly in your browser (saved automatically in LocalStorage). Aim to complete Sandbox sign-off by <strong>mid-January 2027</strong> so you have a full month of buffer before the <strong>20 February 2027</strong> hard break.</p>
+
+            <figure class="guide-fig">
+              <img src="assets/img/sf-eca-migration/salesforce-connected-app-migration-checklist.png" width="1200" height="675" alt="6-step Salesforce Connected App to External Client App migration checklist visual" loading="lazy">
+              <figcaption>6-phase execution roadmap from 30-minute org audit to Production cutover and token revocation.</figcaption>
+            </figure>
+
+            <div class="widget-card" id="sf-eca-checklist-widget">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong>Migration Readiness Tracker</strong>
+                <span id="sf-kcl-pct" style="font-weight:800;color:#00A1E0;">0 / 11 Completed (0%)</span>
+              </div>
+              <div class="kcl-bar"><div class="kcl-fill" id="sf-kcl-fill"></div></div>
+              <ul class="kcl-list" id="sf-kcl-list">
+                <li class="kcl-item"><input type="checkbox" data-k="c1"><span><strong>[Audit]</strong> Export Setup &gt; Connected Apps OAuth Usage (flag uninstalled apps)</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c2"><span><strong>[Audit]</strong> Run 180-day LoginHistory SOQL for Username-Password &amp; SOAP login()</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c3"><span><strong>[Audit]</strong> Grep all MuleSoft repos for basic-connection &amp; oauth-user-pass-connection</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c4"><span><strong>[Sandbox]</strong> Create API-Only Integration User + least-privilege Permission Set</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c5"><span><strong>[Sandbox]</strong> Migrate local Connected App to ECA (or create new local ECA)</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c6"><span><strong>[Sandbox]</strong> Update MuleSoft XML to Client Credentials or JWT + Secure Properties</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c7"><span><strong>[Sandbox]</strong> Verify REST, Bulk API 2.0, Platform Events &amp; invalid_grant alert</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c8"><span><strong>[DevOps]</strong> Update CI/CD metadata &amp; CloudHub 2.0 encrypted properties</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c9"><span><strong>[Prod]</strong> Deploy ECA + MuleSoft updates &amp; verify OAuth 2.0 in Prod Login History</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c10"><span><strong>[Security]</strong> Revoke old refresh tokens &amp; block untrusted uninstalled apps</span></li>
+                <li class="kcl-item"><input type="checkbox" data-k="c11"><span><strong>[Governance]</strong> Set 60-day cert/secret rotation reminders &amp; confirm ISV ECA roadmap</span></li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- SECTION 13 -->
+          <section id="faq">
+            <h2>8 Frequently Asked Questions (Verified Dec 2026)</h2>
+            <details class="qa-card" open><summary>1. Will Connected Apps stop working immediately in Summer '27?</summary><p>No. Summer '27 is <strong>End of Support</strong>, not an immediate kill switch. Existing Connected Apps continue running, but Salesforce stops bug fixes, security patches, and support tickets. The hard break that stops traffic earlier is <strong>20 Feb 2027</strong> (Username-Password &amp; User-Agent retirement), followed by SOAP <code>login()</code> deactivation in Summer '27.</p></details>
+            <details class="qa-card"><summary>2. Can we still create a new Connected App in Salesforce today?</summary><p>No. Since Spring '26, new Connected App creation in the Setup UI and Metadata API is blocked by default except for managed package installations or temporary Salesforce Support exceptions. Use External Client Apps for all new integrations.</p></details>
+            <details class="qa-card"><summary>3. Do the Consumer Key and Consumer Secret change when we migrate?</summary><p>No. Migrating a local Connected App via <em>Setup &gt; App Manager &gt; Migrate to External Client App</em> preserves the exact same Consumer Key and Consumer Secret.</p></details>
+            <details class="qa-card"><summary>4. Does an External Client App support the OAuth Username-Password flow?</summary><p>No. External Client Apps intentionally omit the Username-Password and User-Agent flows. You must switch MuleSoft to OAuth Client Credentials or OAuth JWT Bearer.</p></details>
+            <details class="qa-card"><summary>5. Should MuleSoft teams pick OAuth Client Credentials or JWT Bearer?</summary><p>Pick <strong>Client Credentials</strong> for the fastest migration with a single dedicated Run-As user and zero keystore maintenance. Pick <strong>JWT Bearer</strong> when InfoSec requires asymmetric X.509 certificates, zero shared secrets, or dynamic multi-user impersonation.</p></details>
+            <details class="qa-card"><summary>6. Why did our monthly Salesforce batch job start failing with <code>invalid_grant</code>?</summary><p>On 4 Nov 2026, Salesforce enforced a 30-day idle refresh token timeout in Production. Any job running less frequently than every 30 days hits an expired refresh token. Moving to Client Credentials or JWT Bearer fixes this permanently.</p></details>
+            <details class="qa-card"><summary>7. How do I check which OAuth flow my MuleSoft app uses right now?</summary><p>Query <em>Setup &gt; Login History</em> for <code>LoginType = 'OAuth Username-Password'</code> or <code>Remote Access 2.0</code>, and grep your MuleSoft XML files for <code>salesforce:basic-connection</code> or <code>salesforce:oauth-user-pass-connection</code>.</p></details>
+            <details class="qa-card"><summary>8. What if an ISV vendor (Copado, Gearset, Flosum) still uses a Connected App?</summary><p>Do not manually migrate a managed package Connected App. Follow the vendor's official External Client App migration release notes and install their updated managed package when available.</p></details>
+          </section>
+
+          <!-- SECTION 14 -->
+          <section id="conclusion">
+            <h2>Conclusion &amp; Downloadable Migration Starter Kit</h2>
+            <p>Do not wait until February 2027 to discover that a critical ERP sync or monthly finance job still relies on OAuth Username-Password. Run the 30-minute audit today, migrate one low-risk MuleSoft System API in Sandbox this week, and lock in a clean production cutover well ahead of <strong>20 February 2027</strong>.</p>
+
+            <div class="widget-card">
+              <strong>Download Ready-to-Use Migration Starter Kit</strong>
+              <p style="font-size:0.88rem;color:var(--muted);margin:6px 0 0;">Download clean, placeholder-safe XML configs and SOQL audit queries directly to your workstation:</p>
+              <div class="kit-grid">
+                <button type="button" class="kit-btn" id="dl-client-creds">⬇ salesforce-eca-client-creds.xml<br><small>Mule 4 Client Credentials + alert</small></button>
+                <button type="button" class="kit-btn" id="dl-jwt-xml">⬇ salesforce-eca-jwt.xml<br><small>Mule 4 JWT Bearer JKS config</small></button>
+                <button type="button" class="kit-btn" id="dl-audit-soql">⬇ sf-oauth-audit-180d.soql<br><small>180-day LoginHistory audit query</small></button>
+              </div>
+            </div>
+
+            <div class="tip-box">
+              <strong>Related Production Playbooks on MuleSoft Hub:</strong>
+              <ul>
+                <li><a href="/blog/december-2026-mulesoft-runtime-studio-connectors-roundup">December 2026 MuleSoft Patch &amp; Connector Roundup (Salesforce Connector v11.5.2 &amp; API v68.0)</a></li>
+                <li><a href="/mulesoft-oauth-jwt-bearer-token-interview">OAuth 2.0 JWT Bearer Token Flow in MuleSoft: Zero-Downtime Key Rotation</a></li>
+                <li><a href="/mulesoft-secure-properties-encryption-guide">MuleSoft Secure Properties Tool: AES-256-GCM Encryption Playbook</a></li>
+                <li><a href="/blog/mulesoft-agent-fabric-end-to-end-guide">MuleSoft Agent Fabric End-to-End: Registry, Broker, Scanners &amp; Governance</a></li>
+              </ul>
+            </div>
+
+            <div class="author-box">
+              <strong>About the Author — Niranjan Potter</strong>
+              <p style="margin:8px 0 0;font-size:0.92rem;">Senior MuleSoft &amp; Salesforce Integration Architect specializing in high-throughput API-led connectivity, CloudHub 2.0, OAuth/mTLS security migrations, and Agentforce/MCP governance. Need an org audit or production migration review before 20 Feb 2027? Connect on <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>.</p>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a> · <a href="/about">About</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const KEY = "sf_eca_migration_checklist_v1";
+  const checks = Array.from(document.querySelectorAll('#sf-kcl-list input[type="checkbox"]'));
+  const fill = document.getElementById('sf-kcl-fill');
+  const pct = document.getElementById('sf-kcl-pct');
+  function loadState(){
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ return {}; }
+  }
+  function saveState(st){
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){}
+  }
+  function render(){
+    const done = checks.filter(c => c.checked).length;
+    const total = checks.length || 1;
+    const p = Math.round((done / total) * 100);
+    if(fill) fill.style.width = p + "%";
+    if(pct) pct.textContent = done + " / " + total + " Completed (" + p + "%)";
+  }
+  const state = loadState();
+  checks.forEach(c => {
+    const k = c.getAttribute('data-k');
+    if(state[k]) c.checked = true;
+    c.addEventListener('change', () => {
+      const st = loadState();
+      st[k] = c.checked;
+      saveState(st);
+      render();
+    });
+  });
+  render();
+
+  function downloadFile(name, content){
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 250);
+  }
+  const clientXml = [
+    '<salesforce:sfdc-config name="Salesforce_ECA_ClientCreds_Config">',
+    '  <salesforce:oauth-client-credentials-connection',
+    '      clientId="${secure::salesforce.clientId}"',
+    '      clientSecret="${secure::salesforce.clientSecret}"',
+    '      tokenUrl="https://${salesforce.myDomain}.my.salesforce.com/services/oauth2/token">',
+    '    <reconnection><reconnect frequency="3000" count="3"/></reconnection>',
+    '  </salesforce:oauth-client-credentials-connection>',
+    '</salesforce:sfdc-config>'
+  ].join("\n");
+  const jwtXml = [
+    '<salesforce:sfdc-config name="Salesforce_ECA_JWT_Config">',
+    '  <salesforce:jwt-connection',
+    '      consumerKey="${secure::salesforce.consumerKey}"',
+    '      keyStore="certs/${salesforce.keystoreFile}"',
+    '      storePassword="${secure::salesforce.keystorePassword}"',
+    '      certificateAlias="${salesforce.certAlias}"',
+    '      principal="${salesforce.integrationUser}"',
+    '      tokenEndpoint="https://${salesforce.myDomain}.my.salesforce.com/services/oauth2/token">',
+    '    <reconnection><reconnect frequency="3000" count="3"/></reconnection>',
+    '  </salesforce:jwt-connection>',
+    '</salesforce:sfdc-config>'
+  ].join("\n");
+  const auditSoql = [
+    "SELECT UserId, LoginTime, LoginType, Application, SourceIp, Status, ApiVersion",
+    "FROM LoginHistory",
+    "WHERE LoginTime = LAST_N_DAYS:180",
+    "  AND LoginType IN ('OAuth Username-Password','Remote Access 2.0','Other Apex API','Partner Product')",
+    "ORDER BY LoginTime DESC",
+    "LIMIT 2000"
+  ].join("\n");
+  document.getElementById('dl-client-creds')?.addEventListener('click', () => downloadFile('salesforce-eca-client-creds.xml', clientXml));
+  document.getElementById('dl-jwt-xml')?.addEventListener('click', () => downloadFile('salesforce-eca-jwt.xml', jwtXml));
+  document.getElementById('dl-audit-soql')?.addEventListener('click', () => downloadFile('sf-oauth-audit-180d.soql', auditSoql));
+})();
+</script>
+</body>
+</html>
