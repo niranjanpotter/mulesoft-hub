@@ -43,11 +43,11 @@
       <description>Dec 1–3 patch rollup: Runtime 4.13.2 &amp; 4.9.24 LTS (JDK 8u514-b01, RMA 2.8.7), Studio 7.29.2, CH2 3-month self-upgrade rules, FTPS v3.0.0 major bump &amp; Salesforce v11.5.2 (API v68.0).</description>
     </item>
     <item>
-      <title>MuleGuard v1.1.1 Setup &amp; Shortcuts: VS Code, ACB, Studio Maven &amp; MCP</title>
+      <title>MuleGuard v1.1.3 Setup &amp; Shortcuts: VS Code, ACB, Studio Maven &amp; MCP</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-muleguard-code-review-security-maven-guide</link>
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/blog/mulesoft-muleguard-code-review-security-maven-guide</guid>
-      <pubDate>Wed, 09 Dec 2026 16:00:00 +0000</pubDate>
-      <description>Complete step-by-step setup: all 13 Ctrl+Alt+M chord shortcuts, 27 commands, 30 mg- snippets, 37 deterministic rules (incl. RAML 1.0), Git diff review, SARIF CI/CD &amp; 7-tool MCP server.</description>
+      <pubDate>Mon, 14 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Complete step-by-step setup: all 13 Alt+M chord shortcuts, 29 commands, 30 mg- snippets, 43 deterministic rules (incl. RAML 1.0), Git diff review, SARIF CI/CD &amp; 7-tool MCP server.</description>
     </item>
     <item>
       <title>MuleSoft Apache Kafka Connector (v4.12): Confluent SASL_SSL, Avro &amp; Manual Commit</title>
