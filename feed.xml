@@ -4,9 +4,37 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>54 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>58 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
     <lastBuildDate>Mon, 14 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Chapter 8: MuleSoft Security, Error Handling, CI/CD &amp; Production Best Practices Bible</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-security-cicd-master-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-security-cicd-master-guide</guid>
+      <pubDate>Mon, 14 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Final Master Chapter: OAuth/JWT, API Manager Policies, Vault, PII Masking, Global Error Handler + DLQ, GitHub/Azure/Jenkins YAML, 80% MUnit, Flex Gateway K8s, DR &amp; 30 Issues Bible.</description>
+    </item>
+    <item>
+      <title>Chapter 6: MuleSoft Integration with AI Agents + MCP Server (2026 Master Guide)</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-ai-agents-mcp-server</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-ai-agents-mcp-server</guid>
+      <pubDate>Mon, 14 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Expose MuleSoft APIs as MCP Servers for Agentforce, LangGraph, Claude &amp; OpenAI: ShopKart WhatsApp cancelOrder flow, prompt-injection &amp; ownership guards, 25 AI issues &amp; MUnit.</description>
+    </item>
+    <item>
+      <title>Chapter 5: MuleSoft Integration to Database + Apache Kafka (All 10 Ways)</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-database-kafka-integration</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-database-kafka-integration</guid>
+      <pubDate>Mon, 14 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Black Friday 10k orders/min blueprint: HikariCP, DB Polling, Debezium CDC, MongoDB/Redis, Confluent Avro, Manual Commit DLQ, Transactional Outbox Pattern &amp; 25 Issues Bible.</description>
+    </item>
+    <item>
+      <title>Chapter 2: MuleSoft Email Integration — All 14 Ways (SMTP, Graph, SendGrid, SES)</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-email-integration-all-ways</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-email-integration-all-ways</guid>
+      <pubDate>Mon, 14 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Complete email playbook: SMTP/IMAP, Gmail API, Microsoft Graph, SendGrid -&gt; AWS SES failover, 1M Bulk Anypoint MQ Batch, UTF-8 Hinglish HTML, S3 PDF attachments &amp; 25 Issues Bible.</description>
+    </item>
     <item>
       <title>Salesforce Connected Apps Are Retiring: External Client Apps &amp; MuleSoft 2027 Guide</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide</link>

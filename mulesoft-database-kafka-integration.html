@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MuleSoft Database &amp; Kafka Integration: All 10 Ways, CDC &amp; Outbox</title>
+  <meta name="description" content="Chapter 5 Master Guide: MuleSoft 4 Database (MySQL, Postgres, Oracle, MongoDB, Redis) + Apache Kafka (Confluent, Avro, Manual Commit, Debezium CDC, Outbox Pattern, XA) + 25 Issues Bible.">
+  <meta name="keywords" content="MuleSoft Database Kafka Integration, MuleSoft Transactional Outbox Pattern, MuleSoft Debezium CDC Kafka, MuleSoft HikariCP Connection Pool, MuleSoft Kafka Manual Commit Avro, MuleSoft MongoDB Redis Connector">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-database-kafka-integration">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Chapter 5: MuleSoft Integration to Database + Apache Kafka — ALL 10 Possible Ways (CDC, Outbox, Avro &amp; Manual Commit)">
+  <meta property="og:description" content="Chapter 5 Master Guide: MuleSoft 4 Database (MySQL, Postgres, Oracle, MongoDB, Redis) + Apache Kafka (Confluent, Avro, Manual Commit, Debezium CDC, Outbox Pattern, XA) + 25 Issues Bible.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-database-kafka-integration">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/db-kafka/anypoint-studio-db-kafka-flow.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/db-kafka/anypoint-studio-db-kafka-flow.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Chapter 5: MuleSoft Integration to Database + Apache Kafka \u2014 ALL 10 Possible Ways (CDC, Outbox, Avro & Manual Commit)", "description": "Chapter 5 Master Guide: MuleSoft 4 Database (MySQL, Postgres, Oracle, MongoDB, Redis) + Apache Kafka (Confluent, Avro, Manual Commit, Debezium CDC, Outbox Pattern, XA) + 25 Issues Bible.", "proficiencyLevel": "Expert", "keywords": ["MuleSoft Database Kafka Integration", "MuleSoft Transactional Outbox Pattern", "MuleSoft Debezium CDC Kafka", "MuleSoft HikariCP Connection Pool", "MuleSoft Kafka Manual Commit Avro", "MuleSoft MongoDB Redis Connector"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-14", "dateModified": "2026-12-14", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/mulesoft-database-kafka-integration", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/db-kafka/anypoint-studio-db-kafka-flow.png", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Build an Atomic Database + Apache Kafka Order Pipeline in MuleSoft 4", "step": [{"@type": "HowToStep", "position": 1, "name": "Tune HikariCP Connection Pooling & Indexes", "text": "Configure bounded HikariCP pools (maxPoolSize=20, leakDetectionThreshold=15000) and covering indexes on updated_at."}, {"@type": "HowToStep", "position": 2, "name": "Implement Transactional Outbox in MySQL/Postgres", "text": "Write business row + outbox_events row in one local ACID transaction to eliminate dual-write data loss."}, {"@type": "HowToStep", "position": 3, "name": "Stream via Debezium CDC to Avro Kafka Topics", "text": "Publish schema-validated events to 12-partition topics keyed by orderId for strict per-order ordering."}, {"@type": "HowToStep", "position": 4, "name": "Consume with Manual Commit, Idempotency & DLQ", "text": "Use Mule Kafka Connector Manual Commit, deduplicate via processed_events PK, and route poison pills to orders.dlq."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why should I avoid dual-writing to MySQL and Kafka in the same Mule flow?", "acceptedAnswer": {"@type": "Answer", "text": "Because if MySQL commits and Kafka times out, the order exists in the DB but downstream consumers never hear about it. The Transactional Outbox Pattern writes both into MySQL atomically and lets Debezium CDC publish reliably to Kafka."}}, {"@type": "Question", "name": "When should I choose Anypoint MQ over Apache Kafka?", "acceptedAnswer": {"@type": "Answer", "text": "Pick Anypoint MQ when you want zero broker operations and simple point-to-point decoupling between Mule apps. Pick Kafka when you need multi-consumer fan-out, long-term event replay, CDC, or >50k events/sec."}}, {"@type": "Question", "name": "How do I prevent duplicate processing with Kafka Manual Commit?", "acceptedAnswer": {"@type": "Answer", "text": "Manual Commit guarantees at-least-once delivery. Pair it with an idempotent consumer using a `processed_events` primary key table or Redis key so redelivered events are safely skipped."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Chapter 5: MuleSoft Database + Kafka Integration", "item": "https://mulesoft.niranjanpotter.dpdns.org/mulesoft-database-kafka-integration"}]}</script>
+  <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+  <style>
+    .post-layout { grid-template-columns: 280px minmax(0, 1fr) !important; align-items: start; gap: 28px; }
+    .post-toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    .post-header-ch { background: linear-gradient(135deg, #050C1D 0%, #0C234B 55%, #073348 100%); color: #F8FAFC; padding: 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,0.34); margin-bottom: 22px; }
+    .post-header-ch h1 { color: #FFFFFF; margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.18; }
+    .post-header-ch .post-kicker { color: #38BDF8; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block; }
+    .post-header-ch .post-lede { color: #CBD5E1; font-size: 1.02rem; max-width: 78ch; margin: 0 0 16px; }
+    .post-header-ch .post-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.84rem; color: #E2E8F0; align-items: center; }
+    .trend-pill-ch { background: rgba(16,185,129,0.2); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .quick-answer-box { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.34); border-left: 5px solid #0EA5E9; border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+    .mobile-toc-wrap { display: none; margin: 16px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    figure.guide-fig { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .widget-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; box-shadow: var(--shadow-sm); }
+    .widget-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .btn-pri { cursor: pointer; padding: 8px 15px; border-radius: 9px; border: 1px solid #0284C7; background: linear-gradient(135deg, #0EA5E9, #0369A1); color: #FFFFFF; font-weight: 700; font-size: 0.84rem; }
+    .btn-sec { cursor: pointer; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 600; font-size: 0.82rem; }
+    .sim-track { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr); gap: 4px; align-items: center; padding: 8px 0; }
+    @media (max-width: 900px) { .sim-track { grid-template-columns: minmax(0, 1fr); gap: 8px; } .sim-pipe { height: 20px; border-top: 0 !important; border-left: 2px dashed var(--border); margin-left: 16px; } }
+    .sim-node { background: var(--surface-alt); border: 2px solid var(--border); border-radius: 12px; padding: 11px 9px; text-align: center; cursor: pointer; transition: transform .2s, border-color .2s; min-width: 0; }
+    .sim-node:hover, .sim-node.active { transform: translateY(-2px); border-color: #0EA5E9; box-shadow: 0 8px 20px -10px rgba(14,165,233,0.45); }
+    .sim-node strong { display: block; font-size: 0.82rem; margin: 4px 0 2px; }
+    .sim-node small { display: block; font-size: 0.72rem; color: var(--muted); }
+    .sn-badge { display: inline-block; font-size: 0.67rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(14,165,233,0.16); color: var(--link); }
+    .sim-pipe { position: relative; text-align: center; font-size: 0.7rem; color: var(--muted); border-top: 2px dashed var(--border); padding-top: 4px; }
+    .sim-dot { width: 10px; height: 10px; border-radius: 50%; background: #10B981; box-shadow: 0 0 10px #10B981; position: absolute; top: -6px; left: 0; opacity: 0; }
+    .sim-dot.moving { opacity: 1; animation: chDot 1.05s linear infinite; }
+    @keyframes chDot { from { left: 0; } to { left: calc(100% - 10px); } }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); white-space: pre-wrap; margin-top: 10px; overflow-wrap: anywhere; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi-tile { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi-tile span { font-size: 0.74rem; color: var(--muted); display: block; }
+    .kpi-tile strong { font-size: 1.25rem; font-weight: 800; color: #10B981; display: block; margin-top: 2px; }
+    .way-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
+    .way-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .way-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(14,165,233,0.14); color: var(--link); }
+    .qa-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+    .mini-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 0.87rem; }
+    .mini-box strong { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--link); margin-bottom: 4px; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; background: var(--surface); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .iss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+    .issue-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 15px; font-size: 0.85rem; }
+    .issue-card h4 { margin: 4px 0 8px; font-size: 0.95rem; color: var(--navy); }
+    .issue-cat { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; background: rgba(245,158,11,0.16); color: #D97706; }
+    [data-theme="dark"] .issue-cat { color: #FBBF24; }
+    .charts-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; margin: 16px 0; }
+    .chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .bar-row { margin: 10px 0; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 12px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; display: flex; gap: 3px; }
+    .bar-rag { background: linear-gradient(90deg, #0EA5E9, #10B981); border-radius: 999px; }
+    .bar-norag { background: #EF4444; border-radius: 999px; opacity: 0.75; }
+    .kcl-bar { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0EA5E9, #10B981); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; padding: 9px 11px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 58 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 58 guides (Kafka, Outbox, Debezium CDC, MySQL...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Chapter 5: MuleSoft Database + Kafka Integration</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">Chapter 5 Contents</p>
+      <ol>
+        <li><a href="#overview">Architect Summary</a></li>
+        <li><a href="#animated-flow">Animated DB + Kafka Flow &amp; Lag</a></li>
+        <li><a href="#shopkart-scenario">ShopKart Black Friday 10k/min</a></li>
+        <li><a href="#visual-screens">4 Real Platform Screens</a></li>
+        <li><a href="#all-ways">All 10 DB &amp; Kafka Integration Ways</a></li>
+        <li><a href="#requirements">JDBC, Pooling &amp; SASL/SSL Reqs</a></li>
+        <li><a href="#issues-bible">25 Production Issues Bible</a></li>
+        <li><a href="#teams-raci">Teams &amp; RACI Matrix</a></li>
+        <li><a href="#code-suite">Mule XML, SQL, Kafka YAML &amp; MUnit</a></li>
+        <li><a href="#comparison">Polling vs CDC vs Kafka vs AMQ</a></li>
+        <li><a href="#checklist-kit">Go-Live Checklist &amp; Starter Kit</a></li>
+        <li><a href="#faq-interview">FAQs &amp; Architect Interviews</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header-ch">
+          <span class="post-kicker">Chapter 5 · MuleSoft Hub Master Guide · Dec 2026</span>
+          <h1>Chapter 5: MuleSoft Integration to Database + Apache Kafka — ALL 10 Possible Ways (CDC, Outbox, Avro &amp; Manual Commit)</h1>
+          <p class="post-lede">End-to-end Senior Architect blueprint for high-throughput relational/NoSQL databases and event-driven Apache Kafka in Mule 4 — solving the Dual-Write Problem with Transactional Outbox, Debezium CDC, HikariCP tuning, Manual Commit DLQ, and 25 war-room failure modes.</p>
+          <div class="post-meta">
+            <span class="trend-pill-ch">All 10 Ways · 25 Issues Bible</span>
+            <span>Author: <strong>Niranjan Potter</strong></span>
+            <span>Updated: <strong>14 Dec 2026</strong></span>
+            <span>Read: <strong>30 min</strong></span>
+          </div>
+        </header>
+
+        <details class="mobile-toc-wrap widget-card">
+          <summary style="cursor:pointer;font-weight:800;">Jump to Chapter Section</summary>
+          <ol style="margin-top:10px;padding-left:20px;">
+            <li><a href="#overview">Architect Summary</a></li>
+            <li><a href="#animated-flow">Animated DB + Kafka Flow &amp; Lag</a></li>
+            <li><a href="#shopkart-scenario">ShopKart Black Friday 10k/min</a></li>
+            <li><a href="#visual-screens">4 Real Platform Screens</a></li>
+            <li><a href="#all-ways">All 10 DB &amp; Kafka Integration Ways</a></li>
+            <li><a href="#requirements">JDBC, Pooling &amp; SASL/SSL Reqs</a></li>
+            <li><a href="#issues-bible">25 Production Issues Bible</a></li>
+            <li><a href="#teams-raci">Teams &amp; RACI Matrix</a></li>
+            <li><a href="#code-suite">Mule XML, SQL, Kafka YAML &amp; MUnit</a></li>
+            <li><a href="#comparison">Polling vs CDC vs Kafka vs AMQ</a></li>
+            <li><a href="#checklist-kit">Go-Live Checklist &amp; Starter Kit</a></li>
+            <li><a href="#faq-interview">FAQs &amp; Architect Interviews</a></li>
+          </ol>
+        </details>
+
+        <div class="post-body">
+          <section id="overview">
+            <div class="quick-answer-box">
+              <strong>Architect Quick Summary</strong>
+              <p>Never perform a naive dual-write (DB insert followed by Kafka publish) without protection—if Kafka times out after the DB commit, your downstream Inventory and Payment consumers drift out of sync. Use the Transactional Outbox Pattern (single ACID commit to orders + outbox_events) paired with Debezium CDC -&gt; Kafka (12+ partitions keyed by orderId) -&gt; MuleSoft Manual Commit consumers with an idempotency table.</p>
+            </div>
+          </section>
+
+          <section id="animated-flow">
+            <h2>Interactive Animated Flow &amp; Performance Telemetry</h2>
+            <div class="widget-card" id="ch-sim-widget">
+              <div class="widget-head">
+                <strong>Live Black Friday DB + Kafka Outbox Simulator (10,000 Orders/Min)</strong>
+                <div>
+                  <button type="button" class="btn-pri" id="btn-play-sim">▶ Play Live Flow</button>
+                  <button type="button" class="btn-sec" id="btn-step-sim">Step →</button>
+                </div>
+              </div>
+              <div class="kpi-grid"><div class="kpi-tile"><span>Orders/Min</span><strong id="kpi-0">10,420</strong></div>
+<div class="kpi-tile"><span>DB Latency</span><strong id="kpi-1">3.8 ms</strong></div>
+<div class="kpi-tile"><span>Partitions</span><strong id="kpi-2">12 (RF=3)</strong></div>
+<div class="kpi-tile"><span>Consumer Lag</span><strong id="kpi-3">4 msgs</strong></div>
+<div class="kpi-tile"><span>Lost Events</span><strong id="kpi-4">0</strong></div></div>
+              <div class="sim-track"><div class="sim-node" data-step="0"><span class="sn-badge">API</span><strong>Order EAPI</strong><small>166 req/sec Burst</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-0"></span>→</div>
+<div class="sim-node" data-step="1"><span class="sn-badge">ACID</span><strong>MySQL Outbox</strong><small>orders + outbox_events</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-1"></span>→</div>
+<div class="sim-node" data-step="2"><span class="sn-badge">CDC</span><strong>Debezium -&gt; Kafka</strong><small>orders.created (Avro)</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-2"></span>→</div>
+<div class="sim-node" data-step="3"><span class="sn-badge">FANOUT</span><strong>3 Consumer Groups</strong><small>Inv + Pay + Email</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-3"></span>→</div>
+<div class="sim-node" data-step="4"><span class="sn-badge">DLQ</span><strong>Manual Commit</strong><small>Zero Loss on DB Down</small></div></div>
+              <div class="fl-log" id="ch-flow-log"></div>
+            </div>
+            <div class="charts-2"><div class="chart-box"><h4>Throughput Benchmark (Events / Sec)</h4><div class="bar-row"><div class="bar-lbl"><span>Confluent Kafka + Mule Manual Commit</span><span>95k/s vs 18k/s</span></div><div class="bar-track"><div class="bar-rag" style="width:95%"></div><div class="bar-norag" style="width:18%"></div></div></div><div class="bar-row"><div class="bar-lbl"><span>Debezium CDC vs 30s DB Polling</span><span>88k/s vs 12k/s</span></div><div class="bar-track"><div class="bar-rag" style="width:88%"></div><div class="bar-norag" style="width:12%"></div></div></div></div><div class="chart-box"><h4>End-to-End Propagation Latency (ms)</h4><div class="bar-row"><div class="bar-lbl"><span>Debezium CDC (&lt;100ms) vs Polling (15,000ms)</span><span>90ms vs 100ms</span></div><div class="bar-track"><div class="bar-rag" style="width:90%"></div><div class="bar-norag" style="width:100%"></div></div></div><div class="bar-row"><div class="bar-lbl"><span>MySQL rewriteBatchedStatements Bulk Insert</span><span>85x vs 15x</span></div><div class="bar-track"><div class="bar-rag" style="width:85%"></div><div class="bar-norag" style="width:15%"></div></div></div></div></div>
+          </section>
+
+          <section id="shopkart-scenario">
+            <h2>Real-Time ShopKart Production Walkthrough</h2>
+            <p>During ShopKart&#x27;s Black Friday sale at 10,000 orders/minute, a naive DB+Kafka dual-write loses hundreds of orders whenever a broker blips. Here is the exact second-by-second execution of the Transactional Outbox + Manual Commit architecture.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Stage</th><th>What Happens in Production</th><th>Real Payload / Event</th></tr></thead>
+                <tbody><tr><td><code>02:14:00</code></td><td><strong>Order API Receives Burst</strong></td><td>166 orders/sec hit CloudHub 2.0 Order Experience API.</td><td><code>{&quot;orderId&quot;:&quot;SK-BF-88412&quot;,&quot;total&quot;:4599}</code></td></tr>
+<tr><td><code>02:14:01</code></td><td><strong>Atomic MySQL Outbox Commit</strong></td><td>MuleSoft inserts into `orders` + `outbox_events` in 1 transaction.</td><td><code>COMMIT OK (3.8 ms, HikariCP active=9/20)</code></td></tr>
+<tr><td><code>02:14:01</code></td><td><strong>Kafka Topic orders.created</strong></td><td>Debezium streams binlog to Partition 7 keyed by `orderId`.</td><td><code>topic=orders.created, partition=7, offset=918442</code></td></tr>
+<tr><td><code>02:14:02</code></td><td><strong>3 Consumers Fan-Out</strong></td><td>Inventory, Payment, and Email consumer groups read concurrently.</td><td><code>cg-inventory | cg-payment | cg-email</code></td></tr>
+<tr><td><code>02:14:03</code></td><td><strong>Idempotent Consumer Check</strong></td><td>Each consumer checks `processed_events` PK before mutating state.</td><td><code>INSERT IGNORE processed_events -&gt; 1 row</code></td></tr>
+<tr><td><code>02:14:05</code></td><td><strong>Downstream DB Outage Guard</strong></td><td>On DB timeout, Manual Commit pauses &amp; routes poison pills to DLQ.</td><td><code>topic=orders.created.dlq | 0 lost orders</code></td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="visual-screens">
+            <h2>Real Platform Screens &amp; Architecture Visuals</h2>
+            <figure class="guide-fig"><img src="assets/db-kafka/anypoint-studio-db-kafka-flow.png" width="1200" height="675" alt="Anypoint Studio Mule 4 Database Transactional Outbox and Kafka Flow" loading="lazy"><figcaption>Anypoint Studio: Atomic MySQL Outbox insert paired with Debezium CDC and Kafka Manual Commit consumers.</figcaption></figure>
+<figure class="guide-fig"><img src="assets/db-kafka/confluent-kafka-control-center.png" width="1200" height="675" alt="Confluent Cloud Kafka Control Center Topics Partitions and Consumer Lag" loading="lazy"><figcaption>Confluent Cloud Control Center showing 12 partitions, Avro Schema Registry v4, and near-zero consumer lag.</figcaption></figure>
+<figure class="guide-fig"><img src="assets/db-kafka/mysql-workbench-outbox-tables.png" width="1200" height="675" alt="MySQL Workbench Orders Outbox and Processed Events Schema" loading="lazy"><figcaption>Relational schema design for Transactional Outbox (`outbox_events`) and exact-once consumer deduplication (`processed_events`).</figcaption></figure>
+<figure class="guide-fig"><img src="assets/db-kafka/anypoint-mq-vs-kafka-architecture.png" width="1200" height="675" alt="Architecture Comparison Database Polling vs Debezium CDC vs Kafka vs Anypoint MQ" loading="lazy"><figcaption>Senior Architect selection matrix comparing Database Polling, Debezium CDC, Apache Kafka, and Anypoint MQ.</figcaption></figure>
+          </section>
+
+          <section id="all-ways">
+            <h2>All 10 Database &amp; Kafka Integration Ways (Deep Dive)</h2>
+            <div class="way-card"><div class="way-head"><h3>1. Database Connector (Select, Insert, Update, Delete, Stored Proc &amp; Bulk Insert)</h3><span class="way-pill">Core JDBC</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Official Mule 4 Database Connector supporting parameterized SQL, Stored Procedures, and `db:bulk-insert`.</div><div class="mini-box"><strong>Why Use It</strong>Zero SQL injection via `:param` binding and 15x faster batch writes with JDBC batching.</div><div class="mini-box"><strong>When To Choose</strong>All synchronous System APIs interacting with MySQL, PostgreSQL, Oracle, or SQL Server.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Always configure HikariCP connection pooling and `rewriteBatchedStatements=true` (MySQL) / `reWriteBatchedInserts=true` (Postgres).</div></div><pre><code class="language-xml">&lt;db:bulk-insert config-ref=&quot;MySQL_Hikari_Config&quot;&gt;
+  &lt;db:sql&gt;&lt;![CDATA[INSERT INTO order_items (order_id, sku, qty) VALUES (:orderId, :sku, :qty)]]&gt;&lt;/db:sql&gt;
+&lt;/db:bulk-insert&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Parameterized SQL stops SQLi; streaming cursors handle millions of rows without OOM.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Default non-pooled connections exhaust DB limits immediately under load.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>2. Database Polling with Watermarking (On Table Row / 30s Scheduler)</h3><span class="way-pill">Watermark Poll</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Using `db:listener` or Scheduler + Object Store v2 watermark (`updated_at &gt; :lastRun`) to pick up new DB rows.</div><div class="mini-box"><strong>Why Use It</strong>Simplest pattern when DBA will not enable binlog/WAL for CDC.</div><div class="mini-box"><strong>When To Choose</strong>Low-to-medium volume legacy ERPs (&lt;500 rows/min) where 30-second latency is acceptable.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Index `updated_at`, handle clock skew with a 2-second overlap + idempotent consumer, and persist watermark in persistent Object Store v2.</div></div><pre><code class="language-sql">SELECT order_id, total, updated_at FROM orders
+WHERE updated_at &gt; :watermark
+ORDER BY updated_at ASC LIMIT 500;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Zero extra infrastructure (no Debezium/Kafka Connect needed).</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Misses hard `DELETE`s; adds constant SELECT load on primary OLTP database.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>3. Database CDC via Debezium -&gt; Kafka -&gt; MuleSoft</h3><span class="way-pill">Real-Time CDC</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Debezium reads MySQL binlog / Postgres WAL directly and streams every INSERT/UPDATE/DELETE into Kafka in &lt;100ms.</div><div class="mini-box"><strong>Why Use It</strong>Zero polling queries against OLTP tables and captures hard deletes accurately.</div><div class="mini-box"><strong>When To Choose</strong>High-volume e-commerce, real-time inventory sync, and zero-lag data lake pipelines.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Run Debezium on Kafka Connect reading a dedicated read-replica or primary binlog with `ROW` format enabled.</div></div><pre><code class="language-json">{ &quot;connector.class&quot;: &quot;io.debezium.connector.mysql.MySqlConnector&quot;, &quot;table.include.list&quot;: &quot;shopkart.outbox_events&quot;, &quot;transforms&quot;: &quot;outbox&quot;, &quot;transforms.outbox.type&quot;: &quot;io.debezium.transforms.outbox.EventRouter&quot; }</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Sub-100ms latency; zero SELECT load on DB; captures every change atomically.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires DBA binlog/WAL permissions and Kafka Connect operations.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>4. MongoDB &amp; Redis Connectors (NoSQL + Ultra-Fast Caching)</h3><span class="way-pill">NoSQL &amp; Cache</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>MuleSoft MongoDB Connector for flexible product catalogs and Redis Connector for &lt;2ms idempotency &amp; session caching.</div><div class="mini-box"><strong>Why Use It</strong>Offloads read-heavy catalog queries and distributed locks from relational SQL databases.</div><div class="mini-box"><strong>When To Choose</strong>Product catalogs (MongoDB), rate-limiting counters, and sub-millisecond idempotency keys (Redis).</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Set explicit TTL on every Redis key (`EX 86400`) to prevent unbounded RAM exhaustion.</div></div><pre><code class="language-xml">&lt;redis:set config-ref=&quot;Redis_Cluster_Config&quot; key=&quot;#[&#x27;idemp:&#x27; ++ vars.eventId]&quot; value=&quot;PROCESSED&quot; expire=&quot;86400&quot;/&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Sub-2ms latency; horizontal sharding for millions of JSON documents.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Not suitable for complex multi-table relational joins without denormalization.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>5. Transaction Management: Local ACID vs. XA Transactions (DB + Kafka/JMS)</h3><span class="way-pill">Transactions</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Grouping multiple DB queries into a single `&lt;try transactionalAction=&#x27;ALWAYS_BEGIN&#x27;&gt;` local transaction vs distributed 2PC XA.</div><div class="mini-box"><strong>Why Use It</strong>Guarantees all-or-nothing rollback when inserting parent order + child line items.</div><div class="mini-box"><strong>When To Choose</strong>Use Local Transactions for single-DB writes; avoid distributed XA at scale (use Transactional Outbox instead).</div><div class="mini-box"><strong>Architecture &amp; Security</strong>XA two-phase commit locks DB rows across network hops and collapses throughput above ~200 TPS.</div></div><pre><code class="language-xml">&lt;try transactionalAction=&quot;ALWAYS_BEGIN&quot; transactionType=&quot;LOCAL&quot;&gt;
+  &lt;db:insert config-ref=&quot;MySQL_Config&quot;&gt;...&lt;/db:insert&gt;
+  &lt;db:insert config-ref=&quot;MySQL_Config&quot;&gt;...&lt;/db:insert&gt;
+&lt;/try&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Rock-solid atomicity inside a single RDBMS with minimal overhead.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Distributed XA across DB + Broker creates heuristic lock states during network partitions.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>6. Apache Kafka Connector (Publish, Consume, Manual Commit &amp; Seek)</h3><span class="way-pill">Event Streaming</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Official MuleSoft Apache Kafka Connector (v4.12+) publishing keyed events and consuming with `MANUAL` offset commit.</div><div class="mini-box"><strong>Why Use It</strong>Manual commit guarantees at-least-once delivery—offsets only advance AFTER MuleSoft successfully writes downstream.</div><div class="mini-box"><strong>When To Choose</strong>All mission-critical order, payment, and inventory event pipelines.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Always pass key=&quot;#[payload.orderId]&quot; on publish so all lifecycle events for one order land on the same partition in strict order.</div></div><pre><code class="language-xml">&lt;kafka:message-listener config-ref=&quot;Kafka_Consumer_Config&quot; ackMode=&quot;MANUAL&quot;&gt;
+  &lt;kafka:topics&gt;&lt;kafka:topic value=&quot;orders.created&quot;/&gt;&lt;/kafka:topics&gt;
+&lt;/kafka:message-listener&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Zero silent message loss on worker crashes; replayable offset history.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Consumers MUST be idempotent because crashes before commit redeliver the message.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>7. Confluent Cloud Kafka (Managed SASL_SSL + PrivateLink)</h3><span class="way-pill">Managed Cloud</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Connecting CloudHub 2.0 Private Spaces to Confluent Cloud or AWS MSK over AWS PrivateLink / SASL_SSL.</div><div class="mini-box"><strong>Why Use It</strong>Eliminates ZooKeeper/KRaft broker patching while keeping 100% of traffic off the public internet.</div><div class="mini-box"><strong>When To Choose</strong>Enterprise production clusters requiring 99.99% SLA without a dedicated Kafka SRE team.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Use `SASL_SSL` with `PLAIN` or `OAUTHBEARER` + encrypted API Key/Secret in Secure Properties.</div></div><pre><code class="language-yaml">kafka:
+  bootstrap: &quot;pkc-xxxx.ap-south-1.aws.confluent.cloud:9092&quot;
+  securityProtocol: &quot;SASL_SSL&quot;
+  saslMechanism: &quot;PLAIN&quot;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Zero broker ops; built-in Schema Registry, Control Center, and multi-AZ replication.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Ingress/egress billing requires LZ4 compression to control cloud costs.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>8. Kafka + Confluent Avro Schema Registry</h3><span class="way-pill">Schema Governance</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Enforcing compact binary Avro schemas via Confluent Schema Registry with `BACKWARD` compatibility.</div><div class="mini-box"><strong>Why Use It</strong>Prevents upstream producers from breaking 10 downstream MuleSoft consumers with surprise field renames.</div><div class="mini-box"><strong>When To Choose</strong>Multi-team enterprise event meshes with strict API contracts.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Configure `sharedLibraries` in `pom.xml` for `kafka-avro-serializer` so Mule 4 classloader isolation resolves Avro cleanly.</div></div><pre><code class="language-json">{ &quot;type&quot;: &quot;record&quot;, &quot;name&quot;: &quot;OrderCreated&quot;, &quot;namespace&quot;: &quot;com.shopkart.events&quot;, &quot;fields&quot;: [{&quot;name&quot;: &quot;orderId&quot;, &quot;type&quot;: &quot;string&quot;}, {&quot;name&quot;: &quot;totalInr&quot;, &quot;type&quot;: &quot;double&quot;}, {&quot;name&quot;: &quot;coupon&quot;, &quot;type&quot;: [&quot;null&quot;,&quot;string&quot;], &quot;default&quot;: null}] }</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>40-60% smaller payloads than JSON; compile-time/registry contract enforcement.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires strict schema evolution discipline (new fields must have default values).</div></div></div>
+<div class="way-card"><div class="way-head"><h3>9. Kafka Streams / ksqlDB Real-Time Windowed Aggregation</h3><span class="way-pill">Stream Analytics</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Running sliding 5-minute fraud or inventory aggregations in ksqlDB before publishing clean summary alerts to MuleSoft.</div><div class="mini-box"><strong>Why Use It</strong>Offloads stateful windowed joins from MuleSoft vCores so Mule focuses on enterprise orchestration.</div><div class="mini-box"><strong>When To Choose</strong>Real-time fraud velocity detection, live flash-sale stock counters, and SLA breach alerts.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Emit aggregated anomalies to a compact `orders.fraud.alerts` topic consumed by MuleSoft.</div></div><pre><code class="language-sql">CREATE TABLE high_velocity_orders AS
+SELECT customer_id, COUNT(*) AS order_cnt
+FROM orders_stream WINDOW TUMBLING (SIZE 5 MINUTES)
+GROUP BY customer_id HAVING COUNT(*) &gt; 10 EMIT CHANGES;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Processes 100k+ events/sec with millisecond windowed aggregations.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Adds ksqlDB cluster state management.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>10. Transactional Outbox Pattern (Eliminating the Dual-Write Problem)</h3><span class="way-pill">Architect Gold Standard</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Writing business data + an `outbox_events` row in ONE local DB transaction, then relaying outbox rows to Kafka via Debezium CDC.</div><div class="mini-box"><strong>Why Use It</strong>100% solves the classic distributed systems bug where DB succeeds and Kafka fails (or vice versa).</div><div class="mini-box"><strong>When To Choose</strong>Every financial, order, or inventory system requiring guaranteed consistency between DB and Kafka.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Purge published outbox rows daily via partition drop or TTL job so the table stays tiny.</div></div><pre><code class="language-sql">BEGIN;
+  UPDATE inventory SET qty = qty - 1 WHERE sku = &#x27;RUN-PRO-9&#x27; AND qty &gt; 0;
+  INSERT INTO outbox_events (id, aggregate_id, topic, payload) VALUES (:uuid, :orderId, &#x27;inventory.reserved&#x27;, :json);
+COMMIT;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Atomic DB + Event guarantee with zero slow XA two-phase commit locks.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires an `outbox_events` table and either Debezium CDC or a lightweight outbox relay.</div></div></div>
+          </section>
+
+          <section id="requirements">
+            <h2>Main Infrastructure, Security &amp; Governance Requirements</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Requirement</th><th>Production Standard</th><th>Owner</th></tr></thead>
+                <tbody><tr><td><strong>JDBC Drivers &amp; Pooling</strong></td><td>HikariCP explicitly configured (`maxPoolSize`, `connectionTimeout`, `leakDetectionThreshold`); vendor JDBC JAR in `pom.xml` `sharedLibraries`.</td><td>MuleSoft + DBA</td></tr>
+<tr><td><strong>Kafka Security</strong></td><td>TLS 1.3 + `SASL_SSL` / mTLS over AWS PrivateLink / Transit Gateway; ACLs scoped per Consumer Group.</td><td>Kafka Platform + Security</td></tr>
+<tr><td><strong>Schema Registry</strong></td><td>Confluent Schema Registry with `BACKWARD` compatibility enforced in CI/CD before deploy.</td><td>Architecture + DevOps</td></tr>
+<tr><td><strong>Idempotency &amp; DLQ</strong></td><td>Every Kafka consumer backed by `processed_events` PK or Redis key + dedicated `&lt;topic&gt;.dlq` topic.</td><td>MuleSoft Architect</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="issues-bible">
+            <h2>Database &amp; Kafka Production Issues Bible (25 Real Failure Modes)</h2>
+            <p>Every failure mode below comes from real enterprise MuleSoft production war rooms — complete with symptoms, root cause, real example, prevention, fix, and owning team.</p>
+            <div class="iss-grid"><div class="issue-card"><span class="issue-cat">#1 · DB Pool</span><h4>HikariCP Connection Pool Exhausted</h4><p><strong>Symptoms:</strong> API hangs 30s then throws `Connection is not available`.<br><strong>Root Cause:</strong> Unbounded slow query or missing `maxPoolSize` sizing across workers.<br><strong>Real Example:</strong> 6 Mule workers x 50 connections = 300 &gt; MySQL max_connections 250.<br><strong>Impact:</strong> Total checkout outage.<br><strong>Prevention:</strong> Size pool: `workers * maxPoolSize &lt;= 70% DB max_connections`.<br><strong>Fix:</strong> Enable `leakDetectionThreshold=15000` &amp; kill long queries.<br><strong>Owner:</strong> <code>MuleSoft + DBA</code></p></div><div class="issue-card"><span class="issue-cat">#2 · DB Locking</span><h4>MySQL InnoDB Deadlock (SQLState 40001)</h4><p><strong>Symptoms:</strong> Random 500 errors during flash sale.<br><strong>Root Cause:</strong> Two concurrent orders lock inventory SKUs in opposite order.<br><strong>Real Example:</strong> Order A locks SKU 1-&gt;2 while Order B locks SKU 2-&gt;1.<br><strong>Impact:</strong> Failed checkouts.<br><strong>Prevention:</strong> Sort SKUs by PK ascending before `SELECT ... FOR UPDATE`.<br><strong>Fix:</strong> Wrap in Retry (`until-successful` on SQLState 40001 only).<br><strong>Owner:</strong> <code>MuleSoft + DBA</code></p></div><div class="issue-card"><span class="issue-cat">#3 · DB Perf</span><h4>Slow Full-Table Scan Kills OLTP DB</h4><p><strong>Symptoms:</strong> DB CPU spikes to 99%.<br><strong>Root Cause:</strong> Polling query on unindexed `updated_at` column across 50M rows.<br><strong>Real Example:</strong> Watermark query took 42 seconds per poll.<br><strong>Impact:</strong> Entire storefront slowed down.<br><strong>Prevention:</strong> Add composite index `(updated_at, order_id)` &amp; run `EXPLAIN`.<br><strong>Fix:</strong> Move polling to Read Replica or Debezium CDC.<br><strong>Owner:</strong> <code>DBA</code></p></div><div class="issue-card"><span class="issue-cat">#4 · Kafka</span><h4>Consumer Lag Growing Uncontrollably</h4><p><strong>Symptoms:</strong> Lag hits 250,000 messages.<br><strong>Root Cause:</strong> Downstream SAPI takes 800ms/msg while producer pushes 500 msg/s.<br><strong>Real Example:</strong> Email provider slowed during Black Friday.<br><strong>Impact:</strong> Hours of delayed notifications.<br><strong>Prevention:</strong> Match partition count &gt;= worker count + parallelize processing.<br><strong>Fix:</strong> Scale CloudHub 2.0 replicas up to partition count.<br><strong>Owner:</strong> <code>MuleSoft + Platform</code></p></div><div class="issue-card"><span class="issue-cat">#5 · Kafka</span><h4>Duplicate Message Processing (At-Least-Once)</h4><p><strong>Symptoms:</strong> Customer charged twice.<br><strong>Root Cause:</strong> Worker crashed right before `kafka:commit`, causing redelivery.<br><strong>Real Example:</strong> OOM restart re-read last 50 uncommitted offsets.<br><strong>Impact:</strong> Duplicate charges &amp; angry users.<br><strong>Prevention:</strong> Store `eventId` in `processed_events` PK / Redis before executing side-effect.<br><strong>Fix:</strong> Use `INSERT IGNORE` + skip if duplicate.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#6 · Kafka</span><h4>Silent Message Loss (Auto-Commit Trap)</h4><p><strong>Symptoms:</strong> 1,200 orders vanished without errors.<br><strong>Root Cause:</strong> Left `enable.auto.commit=true` — offset committed before DB write failed.<br><strong>Real Example:</strong> Downstream MySQL rebooted for 20s.<br><strong>Impact:</strong> Permanent financial data loss.<br><strong>Prevention:</strong> ALWAYS use `ackMode=MANUAL` and commit ONLY at flow end.<br><strong>Fix:</strong> Replay from backup topic or DB reconciliation.<br><strong>Owner:</strong> <code>MuleSoft Architect</code></p></div><div class="issue-card"><span class="issue-cat">#7 · Kafka</span><h4>Out-of-Order Order Lifecycle Events</h4><p><strong>Symptoms:</strong> `CANCELLED` processed before `CREATED`.<br><strong>Root Cause:</strong> Published without partition key (round-robin across 12 partitions).<br><strong>Real Example:</strong> Two workers processed events for Order #88412 concurrently.<br><strong>Impact:</strong> Corrupted order state.<br><strong>Prevention:</strong> ALWAYS set Kafka publish `key = orderId`.<br><strong>Fix:</strong> Add state-machine version check (`eventVersion &gt; dbVersion`).<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#8 · Schema</span><h4>Avro Schema Evolution Breaks Consumers</h4><p><strong>Symptoms:</strong> Consumers crash with `SerializationException`.<br><strong>Root Cause:</strong> Producer added required field without a default value.<br><strong>Real Example:</strong> Team B deployed breaking schema v5.<br><strong>Impact:</strong> Entire consumer group halted.<br><strong>Prevention:</strong> Enforce `BACKWARD` compatibility in Schema Registry CI gate.<br><strong>Fix:</strong> Revert schema or add `&quot;default&quot;: null`.<br><strong>Owner:</strong> <code>Platform + Dev</code></p></div><div class="issue-card"><span class="issue-cat">#9 · Resiliency</span><h4>Database Down During Kafka Consumption</h4><p><strong>Symptoms:</strong> Kafka consumer burns all retries in 2 seconds.<br><strong>Root Cause:</strong> No backoff / circuit breaker on `DB:CONNECTIVITY`.<br><strong>Real Example:</strong> 5-min RDS failover dumped 10k valid messages into DLQ.<br><strong>Impact:</strong> Manual DLQ replay nightmare.<br><strong>Prevention:</strong> Pause consumer or exponential backoff on connectivity errors; only DLQ 4xx poison pills.<br><strong>Fix:</strong> Replay DLQ via Mule Replay API.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#10 · Resiliency</span><h4>Kafka Broker Down During Checkout API</h4><p><strong>Symptoms:</strong> Storefront cannot accept orders.<br><strong>Root Cause:</strong> Synchronous `kafka:publish` directly inside Checkout EAPI.<br><strong>Real Example:</strong> Confluent regional maintenance.<br><strong>Impact:</strong> Lost Black Friday revenue.<br><strong>Prevention:</strong> Use Transactional Outbox in MySQL so Checkout succeeds independently of Kafka.<br><strong>Fix:</strong> Debezium automatically drains outbox when Kafka recovers.<br><strong>Owner:</strong> <code>MuleSoft Architect</code></p></div><div class="issue-card"><span class="issue-cat">#11 · Dual-Write</span><h4>Partial Failure: Saved in DB, Missing in Kafka</h4><p><strong>Symptoms:</strong> Order exists in MySQL but never shipped.<br><strong>Root Cause:</strong> DB committed, then network blip killed `kafka:publish`.<br><strong>Real Example:</strong> 0.2% of Black Friday orders stuck in limbo.<br><strong>Impact:</strong> Manual ops intervention.<br><strong>Prevention:</strong> Replace dual-write with Transactional Outbox Pattern.<br><strong>Fix:</strong> Run hourly reconciliation job for legacy flows.<br><strong>Owner:</strong> <code>MuleSoft Architect</code></p></div><div class="issue-card"><span class="issue-cat">#12 · Polling</span><h4>Watermark Lost After Worker Redeploy</h4><p><strong>Symptoms:</strong> Re-processed 6 months of old orders.<br><strong>Root Cause:</strong> Used transient in-memory Object Store instead of persistent OSv2.<br><strong>Real Example:</strong> CloudHub 2.0 rolling restart wiped watermark.<br><strong>Impact:</strong> Flooded downstream ERP.<br><strong>Prevention:</strong> Always set `persistent=true` on Object Store v2 or store watermark in DB.<br><strong>Fix:</strong> Seed watermark from `MAX(updated_at)` on startup.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#13 · Kafka</span><h4>Rebalance Storm (`max.poll.interval.ms` Exceeded)</h4><p><strong>Symptoms:</strong> Consumers loop forever without committing.<br><strong>Root Cause:</strong> Single message processing took 6 mins &gt; default 5-min poll interval.<br><strong>Real Example:</strong> Huge 50k-row PDF batch inside Kafka listener.<br><strong>Impact:</strong> Zero throughput + duplicate storm.<br><strong>Prevention:</strong> Keep `max.poll.records` small (10–50) and offload heavy jobs to Batch/Async.<br><strong>Fix:</strong> Tune `max.poll.interval.ms` &amp; optimize downstream SAPI.<br><strong>Owner:</strong> <code>MuleSoft + Kafka</code></p></div><div class="issue-card"><span class="issue-cat">#14 · Kafka</span><h4>Poison Pill Blocks Entire Partition</h4><p><strong>Symptoms:</strong> One bad JSON stops 100k good orders behind it.<br><strong>Root Cause:</strong> Uncaught DataWeave exception propagates forever without DLQ.<br><strong>Real Example:</strong> Corrupt UTF-8 byte in single event.<br><strong>Impact:</strong> Partition lag spikes to infinity.<br><strong>Prevention:</strong> Catch transformation errors -&gt; publish to `&lt;topic&gt;.dlq` -&gt; commit offset.<br><strong>Fix:</strong> Inspect DLQ, fix data, replay.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#15 · DB</span><h4>MySQL `wait_timeout` Closes Idle Pooled Connections</h4><p><strong>Symptoms:</strong> First morning request fails with `Communications link failure`.<br><strong>Root Cause:</strong> HikariCP `maxLifetime` longer than MySQL `wait_timeout`.<br><strong>Real Example:</strong> 8-hour overnight idle period.<br><strong>Impact:</strong> Spurious 500 alerts every morning.<br><strong>Prevention:</strong> Set HikariCP `maxLifetime` 60s shorter than DB `wait_timeout`.<br><strong>Fix:</strong> Configure `connectionTestQuery` / JDBC4 validation.<br><strong>Owner:</strong> <code>MuleSoft + DBA</code></p></div><div class="issue-card"><span class="issue-cat">#16 · DB</span><h4>SQL Injection via Dynamic String Concatenation</h4><p><strong>Symptoms:</strong> Pen-test extracts user table.<br><strong>Root Cause:</strong> Built SQL with `&quot;WHERE id = &quot; ++ payload.id`.<br><strong>Real Example:</strong> Legacy reporting endpoint.<br><strong>Impact:</strong> Critical data breach.<br><strong>Prevention:</strong> ALWAYS use parameterized `:id` bindings in `&lt;db:input-parameters&gt;`.<br><strong>Fix:</strong> Audit all SQL in MuleGuard / SonarQube.<br><strong>Owner:</strong> <code>Security + Dev</code></p></div><div class="issue-card"><span class="issue-cat">#17 · Kafka</span><h4>Oversized Message (&gt; 1 MB Default Broker Limit)</h4><p><strong>Symptoms:</strong> `RecordTooLargeException` on publish.<br><strong>Root Cause:</strong> Embedded 5 MB PDF inside Kafka event payload.<br><strong>Real Example:</strong> Invoice flow pushed raw Base64 PDF to topic.<br><strong>Impact:</strong> Failed invoice sync.<br><strong>Prevention:</strong> Use Claim-Check Pattern: store PDF in S3, publish only S3 URI in Kafka.<br><strong>Fix:</strong> Keep Kafka events &lt; 100 KB.<br><strong>Owner:</strong> <code>MuleSoft Architect</code></p></div><div class="issue-card"><span class="issue-cat">#18 · DB</span><h4>JDBC Driver Classloading Conflict in Mule 4</h4><p><strong>Symptoms:</strong> `No suitable driver found for jdbc:mysql`.<br><strong>Root Cause:</strong> Driver added to `pom.xml` dependencies without `&lt;sharedLibraries&gt;`.<br><strong>Real Example:</strong> First deployment to CloudHub 2.0.<br><strong>Impact:</strong> App fails to start.<br><strong>Prevention:</strong> Declare JDBC &amp; Kafka Avro JARs inside `mule-maven-plugin` `&lt;sharedLibraries&gt;`.<br><strong>Fix:</strong> Verify with `mvn clean package`.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#19 · Kafka</span><h4>Uncompressed JSON Burns Cloud Egress Budget</h4><p><strong>Symptoms:</strong> $8,000/mo unexpected AWS/Confluent transfer bill.<br><strong>Root Cause:</strong> `compression.type=none` on high-volume topics.<br><strong>Real Example:</strong> 100 GB/day raw verbose JSON logs.<br><strong>Impact:</strong> FinOps escalation.<br><strong>Prevention:</strong> Enable `compression.type=lz4` or `zstd` + Avro binary encoding.<br><strong>Fix:</strong> Cuts network volume &amp; bill by 65–75%.<br><strong>Owner:</strong> <code>Platform + FinOps</code></p></div><div class="issue-card"><span class="issue-cat">#20 · DB</span><h4>Oracle / Postgres Timezone Drift (UTC vs IST)</h4><p><strong>Symptoms:</strong> Watermark misses 5.5 hours of records.<br><strong>Root Cause:</strong> App JVM in UTC while DB session in IST.<br><strong>Real Example:</strong> CloudHub 2.0 migration shifted worker TZ.<br><strong>Impact:</strong> Missing daily reconciliation rows.<br><strong>Prevention:</strong> Standardize 100% of DB columns &amp; Mule timestamps on UTC (`TIMESTAMPTZ`).<br><strong>Fix:</strong> Explicitly pass `serverTimezone=UTC` in JDBC URL.<br><strong>Owner:</strong> <code>MuleSoft + DBA</code></p></div><div class="issue-card"><span class="issue-cat">#21 · NoSQL</span><h4>Redis OOM Eviction Drops Idempotency Keys</h4><p><strong>Symptoms:</strong> Duplicates reappear during peak sale.<br><strong>Root Cause:</strong> No TTL set on keys; `allkeys-lru` evicted active dedupe keys.<br><strong>Real Example:</strong> Cache filled to 100% memory.<br><strong>Impact:</strong> Duplicate payment captures.<br><strong>Prevention:</strong> Set explicit TTL (24h) on every key + separate dedupe cluster with `noeviction`.<br><strong>Fix:</strong> Monitor Redis memory &gt; 75% alert.<br><strong>Owner:</strong> <code>Platform + Dev</code></p></div><div class="issue-card"><span class="issue-cat">#22 · Transactions</span><h4>XA Two-Phase Commit Lock Hang</h4><p><strong>Symptoms:</strong> Throughput collapses from 500 TPS to 12 TPS.<br><strong>Root Cause:</strong> Distributed XA transaction spanning Oracle + JMS + Kafka.<br><strong>Real Example:</strong> Network hiccup left in-doubt XA locks.<br><strong>Impact:</strong> Site-wide slowdown.<br><strong>Prevention:</strong> Never use XA across network boundaries; use Transactional Outbox.<br><strong>Fix:</strong> Clear heuristic DB locks &amp; refactor.<br><strong>Owner:</strong> <code>MuleSoft Architect</code></p></div><div class="issue-card"><span class="issue-cat">#23 · Kafka</span><h4>Retention Period Too Short (7d) for Incident Replay</h4><p><strong>Symptoms:</strong> Old offsets purged before weekend fix.<br><strong>Root Cause:</strong> Topic `retention.ms` set to 24 hours.<br><strong>Real Example:</strong> Friday bug noticed Monday morning.<br><strong>Impact:</strong> Permanent data gap.<br><strong>Prevention:</strong> Set `retention.ms` &gt;= 7 days (14–30 days for financial topics).<br><strong>Fix:</strong> Archive topics to S3 via Confluent Tiered Storage.<br><strong>Owner:</strong> <code>Kafka Platform</code></p></div><div class="issue-card"><span class="issue-cat">#24 · DB</span><h4>Bulk Insert Without `rewriteBatchedStatements=true`</h4><p><strong>Symptoms:</strong> Inserting 10,000 rows takes 95 seconds.<br><strong>Root Cause:</strong> MySQL JDBC sends 10,000 separate network round-trips by default.<br><strong>Real Example:</strong> Nightly ERP catalog sync timed out.<br><strong>Impact:</strong> Missed SLA window.<br><strong>Prevention:</strong> Append `?rewriteBatchedStatements=true` (MySQL) or `reWriteBatchedInserts=true` (Postgres).<br><strong>Fix:</strong> Drops 95s to ~1.5s immediately.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#25 · Security</span><h4>DB / Kafka Credentials Hardcoded in `application.yaml`</h4><p><strong>Symptoms:</strong> Audit failure &amp; leaked prod password.<br><strong>Root Cause:</strong> Developer committed plaintext password to Git.<br><strong>Real Example:</strong> Urgent hotfix commit.<br><strong>Impact:</strong> Credential compromise.<br><strong>Prevention:</strong> Encrypt with AES-256 Secure Properties or AWS Secrets Manager + Gitleaks CI gate.<br><strong>Fix:</strong> Rotate DB/Kafka password immediately.<br><strong>Owner:</strong> <code>Security + DevOps</code></p></div></div>
+          </section>
+
+          <section id="teams-raci">
+            <h2>Teams, RACI Matrix &amp; First-Meeting Questions</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Team</th><th>Core Responsibility</th><th>RACI</th><th>Key Question To Ask In Kickoff</th></tr></thead>
+                <tbody><tr><td><strong>MuleSoft Team</strong></td><td>Outbox Flows, Kafka Manual Commit, HikariCP &amp; MUnit</td><td>R / A</td><td>What is peak msgs/sec and required per-key ordering?</td></tr>
+<tr><td><strong>DBA Team</strong></td><td>Schema Indexes, Binlog/WAL, Max Connections &amp; Tuning</td><td>R</td><td>Can we enable MySQL binlog ROW format for Debezium CDC?</td></tr>
+<tr><td><strong>Kafka Platform</strong></td><td>Topics, Partitions, RF=3, Schema Registry &amp; ACLs</td><td>R</td><td>Are 12+ partitions and BACKWARD Avro compatibility approved?</td></tr>
+<tr><td><strong>DevOps &amp; Security</strong></td><td>PrivateLink, SASL_SSL, Secrets Rotation &amp; Lag Alerts</td><td>C / A</td><td>Are CloudHub 2.0 Private Space NAT IPs whitelisted on DB &amp; Kafka?</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="code-suite">
+            <h2>Complete MuleSoft Code Suite (XML, DataWeave, RAML, YAML &amp; MUnit)</h2>
+            <h3>Mule 4 XML: Transactional Outbox Write (Single Local ACID Commit)</h3><pre><code class="language-xml">&lt;flow name=&quot;create-order-outbox-flow&quot;&gt;
+  &lt;try transactionalAction=&quot;ALWAYS_BEGIN&quot; transactionType=&quot;LOCAL&quot;&gt;
+    &lt;db:insert config-ref=&quot;MySQL_Hikari_Config&quot;&gt;
+      &lt;db:sql&gt;&lt;![CDATA[INSERT INTO orders (order_id, customer_id, total_inr, status) VALUES (:id, :cust, :total, &#x27;CREATED&#x27;)]]&gt;&lt;/db:sql&gt;
+      &lt;db:input-parameters&gt;&lt;![CDATA[#[{ id: payload.orderId, cust: payload.customerId, total: payload.totalInr }]]]&gt;&lt;/db:input-parameters&gt;
+    &lt;/db:insert&gt;
+    &lt;db:insert config-ref=&quot;MySQL_Hikari_Config&quot;&gt;
+      &lt;db:sql&gt;&lt;![CDATA[INSERT INTO outbox_events (id, aggregate_id, topic, payload) VALUES (:eid, :agg, &#x27;orders.created&#x27;, :json)]]&gt;&lt;/db:sql&gt;
+      &lt;db:input-parameters&gt;&lt;![CDATA[#[{ eid: uuid(), agg: payload.orderId, json: write(payload, &quot;application/json&quot;) }]]]&gt;&lt;/db:input-parameters&gt;
+    &lt;/db:insert&gt;
+  &lt;/try&gt;
+&lt;/flow&gt;</code></pre>
+<h3>Mule 4 XML: Kafka Manual Commit Consumer with Idempotency &amp; DLQ</h3><pre><code class="language-xml">&lt;flow name=&quot;consume-orders-created-flow&quot;&gt;
+  &lt;kafka:message-listener config-ref=&quot;Kafka_Manual_Config&quot; ackMode=&quot;MANUAL&quot;&gt;
+    &lt;kafka:topics&gt;&lt;kafka:topic value=&quot;orders.created&quot;/&gt;&lt;/kafka:topics&gt;
+  &lt;/kafka:message-listener&gt;
+  &lt;set-variable variableName=&quot;commitKey&quot; value=&quot;#[attributes.consumerCommitKey]&quot;/&gt;
+  &lt;try&gt;
+    &lt;flow-ref name=&quot;process-order-idempotent-subflow&quot;/&gt;
+    &lt;kafka:commit config-ref=&quot;Kafka_Manual_Config&quot; commitKey=&quot;#[vars.commitKey]&quot;/&gt;
+    &lt;error-handler&gt;
+      &lt;on-error-continue type=&quot;EXPRESSION, TRANSFORMATION&quot;&gt;
+        &lt;kafka:publish config-ref=&quot;Kafka_Producer_Config&quot; topic=&quot;orders.created.dlq&quot; key=&quot;#[attributes.key]&quot;/&gt;
+        &lt;kafka:commit config-ref=&quot;Kafka_Manual_Config&quot; commitKey=&quot;#[vars.commitKey]&quot;/&gt;
+      &lt;/on-error-continue&gt;
+    &lt;/error-handler&gt;
+  &lt;/try&gt;
+&lt;/flow&gt;</code></pre>
+          </section>
+
+          <section id="comparison">
+            <h2>Architecture Comparison &amp; Decision Matrix</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Pattern</th><th>Latency</th><th>Throughput</th><th>Replayable?</th><th>DB Load</th><th>Best For</th></tr></thead>
+                <tbody><tr><td>DB Watermark Polling</td><td>10s – 60s</td><td>Low–Medium</td><td>No</td><td>Medium–High</td><td>Simple legacy tables without CDC</td></tr>
+<tr><td>Debezium CDC -&gt; Kafka</td><td>&lt; 100 ms</td><td>Extreme (100k+/s)</td><td>Yes (7–365d)</td><td>Near Zero</td><td>Real-time Outbox &amp; DB sync</td></tr>
+<tr><td>Apache Kafka (Confluent)</td><td>&lt; 20 ms</td><td>Extreme (1M+/s)</td><td>Yes (7–365d)</td><td>Zero</td><td>Event mesh, multi-consumer fan-out</td></tr>
+<tr><td>Anypoint MQ (FIFO)</td><td>&lt; 50 ms</td><td>High (10k/s)</td><td>No (14d max)</td><td>Zero</td><td>Fast Mule-native async decoupling</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="checklist-kit">
+            <h2>Interactive Go-Live Checklist &amp; Downloadable Starter Kit</h2>
+            <div class="widget-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong>Chapter 5 Database + Kafka Go-Live Checklist (14 Gates)</strong>
+                <span id="ch-kcl-pct" style="font-weight:800;color:#0EA5E9;">0 Completed (0%)</span>
+              </div>
+              <div class="kcl-bar"><div class="kcl-fill" id="ch-kcl-fill"></div></div>
+              <ul class="kcl-list" id="ch-kcl-list"><li class="kcl-item"><input type="checkbox" data-k="k1"><span><strong>1.</strong> HikariCP pool sized across total workers (&lt;= 70% DB max_connections)</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k2"><span><strong>2.</strong> MySQL rewriteBatchedStatements=true / Postgres reWriteBatchedInserts=true set</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k3"><span><strong>3.</strong> Transactional Outbox table eliminates naive DB+Kafka dual-writes</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k4"><span><strong>4.</strong> Kafka topic partitions &gt;= max CloudHub 2.0 consumer replicas (RF=3)</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k5"><span><strong>5.</strong> Publish partition key set to business aggregate ID (orderId)</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k6"><span><strong>6.</strong> Kafka consumer configured with ackMode=MANUAL (never auto-commit)</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k7"><span><strong>7.</strong> Idempotency table (processed_events PK) or Redis dedupe verified</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k8"><span><strong>8.</strong> Poison pill DLQ (&lt;topic&gt;.dlq) + replay runbook tested</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k9"><span><strong>9.</strong> Confluent Schema Registry BACKWARD compatibility enabled</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k10"><span><strong>10.</strong> SASL_SSL + PrivateLink encrypted transport verified</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k11"><span><strong>11.</strong> LZ4/ZSTD compression enabled on Kafka producers</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k12"><span><strong>12.</strong> All timestamps standardized to UTC across DB and MuleSoft</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k13"><span><strong>13.</strong> Consumer Lag &gt; 5,000 PagerDuty alert wired</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k14"><span><strong>14.</strong> MUnit tests cover duplicate redelivery &amp; poison-pill DLQ routing</span></li></ul>
+            </div>
+            <div class="widget-card">
+              <strong>Download Production Starter Kit</strong>
+              <div class="kit-grid"><button type="button" class="kit-btn" data-kit="0">⬇ outbox-schema.sql<br><small>MySQL/Postgres Outbox &amp; Idempotency SQL</small></button>
+<button type="button" class="kit-btn" data-kit="1">⬇ kafka-manual-commit.xml<br><small>Mule 4 Manual Commit + DLQ XML</small></button></div>
+            </div>
+          </section>
+
+          <section id="faq-interview">
+            <h2>Frequently Asked Questions</h2>
+            <details class="qa-card" open><summary>1. Why should I avoid dual-writing to MySQL and Kafka in the same Mule flow?</summary><p>Because if MySQL commits and Kafka times out, the order exists in the DB but downstream consumers never hear about it. The Transactional Outbox Pattern writes both into MySQL atomically and lets Debezium CDC publish reliably to Kafka.</p></details>
+<details class="qa-card"><summary>2. When should I choose Anypoint MQ over Apache Kafka?</summary><p>Pick Anypoint MQ when you want zero broker operations and simple point-to-point decoupling between Mule apps. Pick Kafka when you need multi-consumer fan-out, long-term event replay, CDC, or &gt;50k events/sec.</p></details>
+<details class="qa-card"><summary>3. How do I prevent duplicate processing with Kafka Manual Commit?</summary><p>Manual Commit guarantees at-least-once delivery. Pair it with an idempotent consumer using a `processed_events` primary key table or Redis key so redelivered events are safely skipped.</p></details>
+            <h2>Senior MuleSoft Architect Interview Questions</h2>
+            <details class="qa-card"><summary>1. How do you solve the Dual-Write Problem between a relational database and Kafka in MuleSoft without XA transactions?</summary><p>Use the Transactional Outbox Pattern: insert the business entity and an `outbox_events` row in one local ACID DB transaction, then stream `outbox_events` to Kafka via Debezium CDC.</p></details>
+<details class="qa-card"><summary>2. Why is a MuleSoft Kafka consumer experiencing a rebalance storm in production?</summary><p>When per-message processing exceeds `max.poll.interval.ms` (default 5 mins), the broker evicts the consumer and triggers a rebalance. Fix by lowering `max.poll.records`, offloading heavy work, and tuning poll timeouts.</p></details>
+            <div class="quick-answer-box">
+              <strong>Related Master Guides on MuleSoft Hub:</strong>
+              <ul><li><a href="/blog/mulesoft-apache-kafka-confluent-avro-manual-commit-guide">Deep Dive: MuleSoft Apache Kafka Connector (v4.12) + Confluent Avro</a></li>
+<li><a href="/blog/scatter-gather-vs-parallel-foreach-dynamic-db-secrets">Dynamic DB Password Rotation &amp; Parallel For-Each in Mule 4</a></li>
+<li><a href="/mulesoft-email-integration-all-ways">Chapter 2: MuleSoft Email Integration (All 14 Ways)</a></li>
+<li><a href="/mulesoft-ai-agents-mcp-server">Chapter 6: MuleSoft AI Agents + MCP Server</a></li></ul>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a> · <a href="/about">About</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const FLOW_LOGS = ["[02:14:00 \u00b7 Order API Peak Burst]\nPOST /v1/orders -> 166 req/sec (10,000/min)\nPayload: { orderId: 'SK-BF-88412', sku: 'RUN-PRO-9', amountInr: 4599 }", "[02:14:01 \u00b7 Single Local ACID Transaction (MySQL InnoDB)]\nBEGIN;\n  INSERT INTO orders (order_id, status, total) VALUES ('SK-BF-88412','CREATED',4599);\n  INSERT INTO outbox_events (id, aggregate_id, topic, payload) VALUES (uuid(),'SK-BF-88412','orders.created', ...);\nCOMMIT; (3.8ms \u2014 Zero Dual-Write Risk!)", "[02:14:01 \u00b7 Debezium Binlog CDC -> Kafka Topic orders.created]\nPartition 7 (key='SK-BF-88412') | Offset 918442 | Avro Schema v4 (BACKWARD compatible).", "[02:14:02 \u00b7 3 Independent Consumer Groups Process in Parallel]\n\u2022 cg-inventory-sapi (reserves stock)\n\u2022 cg-payment-sapi (captures UPI/card)\n\u2022 cg-email-sapi (dispatches confirmation)", "[02:14:05 \u00b7 Chaos Test: Downstream DB Temporarily Down]\nMuleSoft Manual Commit skips kafka:commit -> message retries with backoff -> poison pills routed to orders.created.dlq -> 0 lost orders."];
+  const KITS = [["outbox-schema.sql", "CREATE TABLE outbox_events (id CHAR(36) PRIMARY KEY, aggregate_id VARCHAR(64), topic VARCHAR(128), payload JSON, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);"], ["kafka-manual-commit.xml", "<flow name=\"consume-orders-created-flow\"><!-- Full XML in Chapter 5 --></flow>"]];
+  const CL_KEY = "mulesoft_hub_cl_mulesoft_database_kafka_integration";
+
+  const nodes = document.querySelectorAll('#ch-sim-widget .sim-node');
+  const logEl = document.getElementById('ch-flow-log');
+  const dots = [0,1,2,3].map(i => document.getElementById('dot-' + i));
+  let cur = 0, timer = null;
+  function selectStep(i){
+    cur = i % FLOW_LOGS.length;
+    nodes.forEach((n, idx) => n.classList.toggle('active', idx === cur));
+    if(logEl) logEl.textContent = FLOW_LOGS[cur] || '';
+    dots.forEach((d, idx) => { if(d) d.classList.toggle('moving', idx === cur || cur === FLOW_LOGS.length - 1); });
+  }
+  nodes.forEach(n => n.addEventListener('click', () => { clearInterval(timer); selectStep(Number(n.dataset.step)); }));
+  document.getElementById('btn-step-sim')?.addEventListener('click', () => { clearInterval(timer); selectStep(cur + 1); });
+  document.getElementById('btn-play-sim')?.addEventListener('click', () => {
+    clearInterval(timer); selectStep(0);
+    let idx = 0;
+    timer = setInterval(() => { idx++; if(idx >= FLOW_LOGS.length) { clearInterval(timer); dots.forEach(d => d && d.classList.remove('moving')); } else selectStep(idx); }, 1100);
+  });
+  selectStep(0);
+
+  const checks = Array.from(document.querySelectorAll('#ch-kcl-list input[type="checkbox"]'));
+  const fill = document.getElementById('ch-kcl-fill');
+  const pct = document.getElementById('ch-kcl-pct');
+  function loadSt(){ try { return JSON.parse(localStorage.getItem(CL_KEY) || "{}"); } catch(e){ return {}; } }
+  function saveSt(s){ try { localStorage.setItem(CL_KEY, JSON.stringify(s)); } catch(e){} }
+  function renderCl(){
+    const done = checks.filter(c => c.checked).length;
+    const tot = checks.length || 1;
+    const p = Math.round((done / tot) * 100);
+    if(fill) fill.style.width = p + "%";
+    if(pct) pct.textContent = done + " / " + tot + " Completed (" + p + "%)";
+  }
+  const st = loadSt();
+  checks.forEach(c => {
+    const k = c.getAttribute('data-k');
+    if(st[k]) c.checked = true;
+    c.addEventListener('change', () => { const s = loadSt(); s[k] = c.checked; saveSt(s); renderCl(); });
+  });
+  renderCl();
+
+  document.querySelectorAll('.kit-btn[data-kit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-kit'));
+      const pair = KITS[idx];
+      if(!pair) return;
+      const blob = new Blob([pair[1]], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = pair[0];
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 250);
+    });
+  });
+})();
+</script>
+</body>
+</html>
