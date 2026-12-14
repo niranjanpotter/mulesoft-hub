@@ -65,7 +65,8 @@
   }
 
   async function initGSAP() {
-    if (prefersReduced) return;
+    if (prefersReduced || window.innerWidth < 960) return;
+    if (navigator.connection && navigator.connection.saveData) return;
     try {
       await loadScript(
         "https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"
@@ -73,19 +74,18 @@
       if (!window.gsap) return;
       const gsap = window.gsap;
 
+      // Never hide #portal-hero-h1 (LCP element) from opacity:0
       const heroItems = [
         ".hero-kicker",
-        "#portal-hero-h1",
-        ".portal-hero-sub",
         ".hero-meta-inline",
         ".docs-hero-actions",
       ].filter((sel) => document.querySelector(sel));
 
       gsap.from(heroItems, {
-        y: 16,
+        y: 12,
         opacity: 0,
-        duration: 0.65,
-        stagger: 0.06,
+        duration: 0.5,
+        stagger: 0.05,
         ease: "power3.out",
         clearProps: "transform,opacity",
       });
@@ -411,11 +411,18 @@
 
   function boot() {
     initCursorSpotlights();
-    initGSAP();
+    if (prefersReduced || window.innerWidth < 960) return;
+    if (navigator.connection && navigator.connection.saveData) return;
     if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(() => initThreeHero(), { timeout: 900 });
+      window.requestIdleCallback(() => {
+        initGSAP();
+        initThreeHero();
+      }, { timeout: 2200 });
     } else {
-      setTimeout(initThreeHero, 120);
+      setTimeout(() => {
+        initGSAP();
+        initThreeHero();
+      }, 600);
     }
   }
 
