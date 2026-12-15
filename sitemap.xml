@@ -354,4 +354,22 @@
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mule-4-6-lts-end-of-support-feb-2027-mule-4-9-java-17-migration-guide</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-agent-network-2-hyperforce-informatica-cdgc-a2a-bridge</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/cloudhub-2-multi-region-outage-resilience-dec-2026-failover-guide</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
 </urlset>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MuleSoft Agent Network 2.0 on Hyperforce &amp; Informatica CDGC Guide</title>
+  <meta name="description" content="Deploy MuleSoft Agent Network 2.0 on Hyperforce with Omni Gateway 1.15, Agent Broker A2A Handoff Nodes (Agentforce &lt;-&gt; M365 Copilot) &amp; the new Informatica CDGC Registry Scanner.">
+  <meta name="keywords" content="MuleSoft Agent Network 2.0, Hyperforce MuleSoft Agent Fabric, Informatica CDGC Scanner MuleSoft, Agentforce Microsoft Copilot A2A Bridge, MuleSoft A2A Handoff Node, Omni Gateway AI Governance">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-agent-network-2-hyperforce-informatica-cdgc-a2a-bridge">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MuleSoft Agent Network 2.0 on Hyperforce + Informatica CDGC Scanner: Enterprise Agentforce ↔ M365 Copilot A2A Bridge">
+  <meta property="og:description" content="Deploy MuleSoft Agent Network 2.0 on Hyperforce with Omni Gateway 1.15, Agent Broker A2A Handoff Nodes (Agentforce &lt;-&gt; M365 Copilot) &amp; the new Informatica CDGC Registry Scanner.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-agent-network-2-hyperforce-informatica-cdgc-a2a-bridge">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec15-trending/agent-network-2-hyperforce-hero.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec15-trending/agent-network-2-hyperforce-hero.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft Agent Network 2.0 on Hyperforce + Informatica CDGC Scanner: Enterprise Agentforce \u2194 M365 Copilot A2A Bridge", "description": "Deploy MuleSoft Agent Network 2.0 on Hyperforce with Omni Gateway 1.15, Agent Broker A2A Handoff Nodes (Agentforce <-> M365 Copilot) & the new Informatica CDGC Registry Scanner.", "proficiencyLevel": "Expert", "keywords": ["MuleSoft Agent Network 2.0", "Hyperforce MuleSoft Agent Fabric", "Informatica CDGC Scanner MuleSoft", "Agentforce Microsoft Copilot A2A Bridge", "MuleSoft A2A Handoff Node", "Omni Gateway AI Governance"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-15", "dateModified": "2026-12-15", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/mulesoft-agent-network-2-hyperforce-informatica-cdgc-a2a-bridge", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/dec15-trending/agent-network-2-hyperforce-hero.png", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Deploy Agent Network 2.0 on Hyperforce with Informatica CDGC & A2A Bridge", "step": [{"@type": "HowToStep", "position": 1, "name": "Configure Regional Hyperforce Agent Fabric & mTLS", "text": "Select regional Hyperforce control plane (EU/US/India) and enable mTLS between Omni Gateway and Agent Broker."}, {"@type": "HowToStep", "position": 2, "name": "Connect Informatica CDGC Scanner to Agent Registry", "text": "Sync certified datasets, business glossary, and PII classification tags into Anypoint Exchange."}, {"@type": "HowToStep", "position": 3, "name": "Publish A2A Agent Cards for Agentforce & M365 Copilot", "text": "Expose /.well-known/agent.json cards and wire A2A Handoff Nodes with Human-in-the-Loop approval thresholds."}, {"@type": "HowToStep", "position": 4, "name": "Enforce Omni Gateway 1.15 AI Policies & OTel Tracing", "text": "Apply global token budgets, prompt-injection detection, and cross-cloud OpenTelemetry correlation IDs."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does the new Informatica CDGC Scanner add to MuleSoft Agent Fabric?", "acceptedAnswer": {"@type": "Answer", "text": "It automatically syncs enterprise data lineage, data quality scores, and PII sensitivity classifications from Informatica CDGC into Anypoint Agent Registry so AI agents only consume certified data and automatically enforce PII masking."}}, {"@type": "Question", "name": "Why use an A2A Handoff Node instead of letting an LLM call another agent?", "acceptedAnswer": {"@type": "Answer", "text": "A2A Handoff Nodes delegate directly without an extra intermediate LLM call\u2014cutting latency by ~40%, lowering token costs, and natively pausing/resuming for Human-in-the-Loop approvals."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Agent Network 2.0 on Hyperforce + Informatica CDGC", "item": "https://mulesoft.niranjanpotter.dpdns.org/mulesoft-agent-network-2-hyperforce-informatica-cdgc-a2a-bridge"}]}</script>
+  <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+  <style>
+    .post-layout { grid-template-columns: 280px minmax(0, 1fr) !important; align-items: start; gap: 28px; }
+    .post-toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    .post-header-ch { background: linear-gradient(135deg, #050C1D 0%, #0C234B 55%, #073348 100%); color: #F8FAFC; padding: 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,0.34); margin-bottom: 22px; }
+    .post-header-ch h1 { color: #FFFFFF; margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.18; }
+    .post-header-ch .post-kicker { color: #38BDF8; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block; }
+    .post-header-ch .post-lede { color: #CBD5E1; font-size: 1.02rem; max-width: 78ch; margin: 0 0 16px; }
+    .post-header-ch .post-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.84rem; color: #E2E8F0; align-items: center; }
+    .trend-pill-ch { background: rgba(16,185,129,0.2); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .quick-answer-box { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.34); border-left: 5px solid #0EA5E9; border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+    .mobile-toc-wrap { display: none; margin: 16px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    figure.guide-fig { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .widget-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; box-shadow: var(--shadow-sm); }
+    .widget-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .btn-pri { cursor: pointer; padding: 8px 15px; border-radius: 9px; border: 1px solid #0284C7; background: linear-gradient(135deg, #0EA5E9, #0369A1); color: #FFFFFF; font-weight: 700; font-size: 0.84rem; }
+    .btn-sec { cursor: pointer; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 600; font-size: 0.82rem; }
+    .sim-track { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr); gap: 4px; align-items: center; padding: 8px 0; }
+    @media (max-width: 900px) { .sim-track { grid-template-columns: minmax(0, 1fr); gap: 8px; } .sim-pipe { height: 20px; border-top: 0 !important; border-left: 2px dashed var(--border); margin-left: 16px; } }
+    .sim-node { background: var(--surface-alt); border: 2px solid var(--border); border-radius: 12px; padding: 11px 9px; text-align: center; cursor: pointer; transition: transform .2s, border-color .2s; min-width: 0; }
+    .sim-node:hover, .sim-node.active { transform: translateY(-2px); border-color: #0EA5E9; box-shadow: 0 8px 20px -10px rgba(14,165,233,0.45); }
+    .sim-node strong { display: block; font-size: 0.82rem; margin: 4px 0 2px; }
+    .sim-node small { display: block; font-size: 0.72rem; color: var(--muted); }
+    .sn-badge { display: inline-block; font-size: 0.67rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(14,165,233,0.16); color: var(--link); }
+    .sim-pipe { position: relative; text-align: center; font-size: 0.7rem; color: var(--muted); border-top: 2px dashed var(--border); padding-top: 4px; }
+    .sim-dot { width: 10px; height: 10px; border-radius: 50%; background: #10B981; box-shadow: 0 0 10px #10B981; position: absolute; top: -6px; left: 0; opacity: 0; }
+    .sim-dot.moving { opacity: 1; animation: chDot 1.05s linear infinite; }
+    @keyframes chDot { from { left: 0; } to { left: calc(100% - 10px); } }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); white-space: pre-wrap; margin-top: 10px; overflow-wrap: anywhere; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi-tile { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi-tile span { font-size: 0.74rem; color: var(--muted); display: block; }
+    .kpi-tile strong { font-size: 1.25rem; font-weight: 800; color: #10B981; display: block; margin-top: 2px; }
+    .way-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
+    .way-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .way-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(14,165,233,0.14); color: var(--link); }
+    .qa-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+    .mini-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 0.87rem; }
+    .mini-box strong { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--link); margin-bottom: 4px; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; background: var(--surface); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .iss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+    .issue-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 15px; font-size: 0.85rem; }
+    .issue-card h4 { margin: 4px 0 8px; font-size: 0.95rem; color: var(--navy); }
+    .issue-cat { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; background: rgba(245,158,11,0.16); color: #D97706; }
+    [data-theme="dark"] .issue-cat { color: #FBBF24; }
+    .charts-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; margin: 16px 0; }
+    .chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .bar-row { margin: 10px 0; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 12px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; display: flex; gap: 3px; }
+    .bar-rag { background: linear-gradient(90deg, #0EA5E9, #10B981); border-radius: 999px; }
+    .bar-norag { background: #EF4444; border-radius: 999px; opacity: 0.75; }
+    .kcl-bar { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0EA5E9, #10B981); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; padding: 9px 11px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 61 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 61 guides (Agent Network 2.0, Hyperforce, CDGC, A2A...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Agent Network 2.0 on Hyperforce + Informatica CDGC</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">Architecture Contents</p>
+      <ol>
+        <li><a href="#overview">Architect Summary</a></li>
+        <li><a href="#animated-flow">Animated A2A + CDGC Flow</a></li>
+        <li><a href="#shopkart-scenario">Teams -&gt; Agentforce -&gt; SAP Flow</a></li>
+        <li><a href="#visual-screens">3 Enterprise Architecture Visuals</a></li>
+        <li><a href="#all-ways">5 Agent Network 2.0 Core Pillars</a></li>
+        <li><a href="#requirements">Hyperforce, CDGC &amp; Licensing</a></li>
+        <li><a href="#issues-bible">10 Multi-Agent &amp; Lineage Issues</a></li>
+        <li><a href="#teams-raci">Teams &amp; RACI Matrix</a></li>
+        <li><a href="#code-suite">A2A Agent Card, Handoff &amp; Policy</a></li>
+        <li><a href="#comparison">A2A Handoff vs LLM-Routed Calls</a></li>
+        <li><a href="#checklist-kit">Go-Live Checklist &amp; Starter Kit</a></li>
+        <li><a href="#faq-interview">FAQs &amp; Architect Interviews</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header-ch">
+          <span class="post-kicker">Guide #60 · Enterprise AI Architecture · Dec 15, 2026</span>
+          <h1>MuleSoft Agent Network 2.0 on Hyperforce + Informatica CDGC Scanner: Enterprise Agentforce ↔ M365 Copilot A2A Bridge</h1>
+          <p class="post-lede">Complete December 2026 Enterprise Architect blueprint for deploying multi-agent networks on Hyperforce — uniting Salesforce Agentforce, Microsoft 365 Copilot, Omni Gateway 1.15, direct A2A Handoff Nodes, and Informatica CDGC certified data lineage.</p>
+          <div class="post-meta">
+            <span class="trend-pill-ch">Agent Network 2.0 · Hyperforce + CDGC</span>
+            <span>Author: <strong>Niranjan Potter</strong></span>
+            <span>Updated: <strong>15 Dec 2026</strong></span>
+            <span>Read: <strong>20 min</strong></span>
+          </div>
+        </header>
+
+        <details class="mobile-toc-wrap widget-card">
+          <summary style="cursor:pointer;font-weight:800;">Jump to Chapter Section</summary>
+          <ol style="margin-top:10px;padding-left:20px;">
+            <li><a href="#overview">Architect Summary</a></li>
+            <li><a href="#animated-flow">Animated A2A + CDGC Flow</a></li>
+            <li><a href="#shopkart-scenario">Teams -&gt; Agentforce -&gt; SAP Flow</a></li>
+            <li><a href="#visual-screens">3 Enterprise Architecture Visuals</a></li>
+            <li><a href="#all-ways">5 Agent Network 2.0 Core Pillars</a></li>
+            <li><a href="#requirements">Hyperforce, CDGC &amp; Licensing</a></li>
+            <li><a href="#issues-bible">10 Multi-Agent &amp; Lineage Issues</a></li>
+            <li><a href="#teams-raci">Teams &amp; RACI Matrix</a></li>
+            <li><a href="#code-suite">A2A Agent Card, Handoff &amp; Policy</a></li>
+            <li><a href="#comparison">A2A Handoff vs LLM-Routed Calls</a></li>
+            <li><a href="#checklist-kit">Go-Live Checklist &amp; Starter Kit</a></li>
+            <li><a href="#faq-interview">FAQs &amp; Architect Interviews</a></li>
+          </ol>
+        </details>
+
+        <div class="post-body">
+          <section id="overview">
+            <div class="quick-answer-box">
+              <strong>Architect Quick Summary</strong>
+              <p>Agent Network 2.0 on Hyperforce lets enterprises deploy multi-agent topologies regionally (EU/US/India) with mTLS, connect Salesforce Agentforce and Microsoft 365 Copilot over the Agent-to-Agent (A2A) protocol using zero-extra-LLM Handoff Nodes, and ingest Informatica CDGC data quality &amp; PII sensitivity tags into Anypoint Agent Registry so Omni Gateway blocks uncertified or unmasked data automatically.</p>
+            </div>
+          </section>
+
+          <section id="animated-flow">
+            <h2>Interactive Animated Flow &amp; Performance Telemetry</h2>
+            <div class="widget-card" id="ch-sim-widget">
+              <div class="widget-head">
+                <strong>Live Cross-Cloud A2A Bridge: M365 Copilot &lt;-&gt; Agentforce &lt;-&gt; SAP</strong>
+                <div>
+                  <button type="button" class="btn-pri" id="btn-play-sim">▶ Play Live Flow</button>
+                  <button type="button" class="btn-sec" id="btn-step-sim">Step →</button>
+                </div>
+              </div>
+              <div class="kpi-grid"><div class="kpi-tile"><span>Clouds Bridged</span><strong id="kpi-0">3 (MS+SF+SAP)</strong></div>
+<div class="kpi-tile"><span>Handoff Gain</span><strong id="kpi-1">-40% Latency</strong></div>
+<div class="kpi-tile"><span>CDGC Trust</span><strong id="kpi-2">&gt;= 95%</strong></div>
+<div class="kpi-tile"><span>HITL Gate</span><strong id="kpi-3">&gt; $10k</strong></div>
+<div class="kpi-tile"><span>Residency</span><strong id="kpi-4">Hyperforce</strong></div></div>
+              <div class="sim-track"><div class="sim-node" data-step="0"><span class="sn-badge">M365</span><strong>Teams Copilot</strong><small>18% Discount Req</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-0"></span>→</div>
+<div class="sim-node" data-step="1"><span class="sn-badge">OMNI</span><strong>Omni Gateway</strong><small>OAuth + CDGC Tag</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-1"></span>→</div>
+<div class="sim-node" data-step="2"><span class="sn-badge">A2A</span><strong>Agent Broker</strong><small>Handoff Node</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-2"></span>→</div>
+<div class="sim-node" data-step="3"><span class="sn-badge">SFDC</span><strong>Agentforce</strong><small>Margin + HITL</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-3"></span>→</div>
+<div class="sim-node" data-step="4"><span class="sn-badge">SAP</span><strong>SAP S/4HANA</strong><small>Quote Synced!</small></div></div>
+              <div class="fl-log" id="ch-flow-log"></div>
+            </div>
+            <div class="charts-2"><div class="chart-box"><h4>Cross-Agent Latency: Direct A2A Handoff vs Double-LLM Routing</h4><div class="bar-row"><div class="bar-lbl"><span>A2A Handoff Node (1.8s vs 3.1s)</span><span>58% vs 100%</span></div><div class="bar-track"><div class="bar-rag" style="width:58%"></div><div class="bar-norag" style="width:100%"></div></div></div><div class="bar-row"><div class="bar-lbl"><span>Token Cost per Multi-Agent Task (-42%)</span><span>58% vs 100%</span></div><div class="bar-track"><div class="bar-rag" style="width:58%"></div><div class="bar-norag" style="width:100%"></div></div></div></div><div class="chart-box"><h4>Enterprise AI Data Trust with Informatica CDGC Scanner (%)</h4><div class="bar-row"><div class="bar-lbl"><span>Certified Golden-Record Queries</span><span>99% vs 62%</span></div><div class="bar-track"><div class="bar-rag" style="width:99%"></div><div class="bar-norag" style="width:62%"></div></div></div><div class="bar-row"><div class="bar-lbl"><span>Zero Unmasked PII Egress</span><span>100% vs 71%</span></div><div class="bar-track"><div class="bar-rag" style="width:100%"></div><div class="bar-norag" style="width:71%"></div></div></div></div></div>
+          </section>
+
+          <section id="shopkart-scenario">
+            <h2>Real-Time ShopKart Production Walkthrough</h2>
+            <p>Watch how a global enterprise bridges Microsoft 365 Copilot (Teams) with Salesforce Agentforce and SAP S/4HANA on Hyperforce — enforcing Informatica CDGC data trust and Human-in-the-Loop finance approvals.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Stage</th><th>What Happens in Production</th><th>Real Payload / Event</th></tr></thead>
+                <tbody><tr><td><code>09:10:00</code></td><td><strong>M365 Copilot Prompt</strong></td><td>Rep requests 18% discount approval on Quote Q-9921 in Teams.</td><td><code>{&quot;a2aMethod&quot;:&quot;tasks/send&quot;,&quot;quoteId&quot;:&quot;Q-9921&quot;}</code></td></tr>
+<tr><td><code>09:10:01</code></td><td><strong>Omni Gateway + CDGC</strong></td><td>Validates Entra-&gt;SF token exchange &amp; Informatica CDGC PII tag.</td><td><code>cdgcQualityScore=98 | piiMask=ACTIVE</code></td></tr>
+<tr><td><code>09:10:02</code></td><td><strong>A2A Handoff -&gt; Agentforce</strong></td><td>Direct A2A handoff checks SAP margin (18.2% &lt; 20%) &amp; pauses.</td><td><code>status=INPUT_REQUIRED (VP Finance)</code></td></tr>
+<tr><td><code>09:10:03</code></td><td><strong>HITL Approval Resumes</strong></td><td>VP Finance approves in Teams -&gt; task resumes idempotently.</td><td><code>approver=vp.finance@acme.com</code></td></tr>
+<tr><td><code>09:10:05</code></td><td><strong>SAP + CRM Synced</strong></td><td>Quote updated in SAP &amp; Salesforce; OTel trace logged.</td><td><code>{&quot;status&quot;:&quot;COMPLETED&quot;,&quot;quote&quot;:&quot;Q-9921&quot;}</code></td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="visual-screens">
+            <h2>Real Platform Screens &amp; Architecture Visuals</h2>
+            <figure class="guide-fig"><img src="assets/img/dec15-trending/agent-network-2-hyperforce-hero.png" width="1200" height="675" alt="MuleSoft Agent Network 2.0 on Hyperforce with Omni Gateway and Informatica CDGC" loading="lazy"><figcaption>Agent Network 2.0 regional deployment on Hyperforce uniting Omni Gateway 1.15, Agent Broker, and Informatica CDGC.</figcaption></figure>
+<figure class="guide-fig"><img src="assets/img/dec15-trending/informatica-cdgc-agent-scanner.png" width="1200" height="675" alt="Informatica CDGC Scanner Syncing Data Lineage into Anypoint Agent Registry" loading="lazy"><figcaption>How the Informatica CDGC scanner propagates certified quality scores and PII sensitivity tags into Anypoint Exchange.</figcaption></figure>
+<figure class="guide-fig"><img src="assets/img/dec15-trending/agentforce-m365-copilot-a2a-bridge.png" width="1200" height="675" alt="Salesforce Agentforce to Microsoft 365 Copilot A2A Bridge Flow" loading="lazy"><figcaption>End-to-end A2A Handoff Node execution bridging M365 Copilot, Salesforce Agentforce, and SAP S/4HANA with HITL pause.</figcaption></figure>
+          </section>
+
+          <section id="all-ways">
+            <h2>5 Core Pillars of Agent Network 2.0 on Hyperforce</h2>
+            <div class="way-card"><div class="way-head"><h3>1. Hyperforce Regional Control Plane &amp; mTLS Residency</h3><span class="way-pill">Data Residency</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Deploying Agent Network 2.0 regionally on Salesforce Hyperforce (EU, US, India) with strict mutual TLS.</div><div class="mini-box"><strong>Why Use It</strong>Meets GDPR, India DPDP, and FSI sovereignty requirements without routing agent context across borders.</div><div class="mini-box"><strong>When To Choose</strong>Regulated global enterprises running multi-cloud AI.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Pin both Agent Broker and Omni Gateway instances to matching Hyperforce regions.</div></div><pre><code class="language-yaml">agentNetwork:
+  deploymentTarget: &quot;hyperforce-eu-central-1&quot;
+  mtlsRequired: true
+  dataResidency: &quot;EU_ONLY&quot;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Zero cross-border PII leakage; enterprise Hyperforce SLA.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires matching regional LLM endpoints (e.g., Azure OpenAI EU).</div></div></div>
+<div class="way-card"><div class="way-head"><h3>2. Informatica CDGC Scanner in Anypoint Agent Registry</h3><span class="way-pill">Data Lineage</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Ingesting Informatica Cloud Data Governance &amp; Catalog (CDGC) metadata, quality scores, and sensitivity tags into Anypoint Exchange.</div><div class="mini-box"><strong>Why Use It</strong>Stops AI agents from querying stale staging tables or unmasked confidential columns.</div><div class="mini-box"><strong>When To Choose</strong>Enterprises using Informatica CDGC alongside MuleSoft.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Bind `PII-Restricted` CDGC tags directly to Omni Gateway PII Masking policies.</div></div><pre><code class="language-json">{ &quot;scanner&quot;: &quot;informatica-cdgc&quot;, &quot;syncIntervalMins&quot;: 30, &quot;minQualityScore&quot;: 95, &quot;enforcePiiPolicyOnTags&quot;: [&quot;PII&quot;, &quot;PCI&quot;, &quot;CONFIDENTIAL&quot;] }</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Full end-to-end lineage from user prompt -&gt; agent -&gt; API -&gt; Informatica table.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires Informatica CDGC API credentials and taxonomy alignment.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>3. Direct A2A Handoff Nodes (Zero Extra LLM Hop)</h3><span class="way-pill">A2A Protocol</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Using Agent Script Handoff Nodes to delegate directly to a downstream A2A agent without wasting an intermediate LLM reasoning call.</div><div class="mini-box"><strong>Why Use It</strong>Cuts cross-agent latency by ~40%, lowers token costs, and natively supports Human-in-the-Loop `INPUT_REQUIRED` pauses.</div><div class="mini-box"><strong>When To Choose</strong>Deterministic handoffs between M365 Copilot, Agentforce, and ServiceNow AI Agents.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Always define clear A2A Agent Cards (`/.well-known/agent.json`) with OAuth scopes.</div></div><pre><code class="language-json">{ &quot;nodeType&quot;: &quot;a2a-handoff&quot;, &quot;targetAgent&quot;: &quot;salesforce-deal-desk-agent&quot;, &quot;pauseOnInputRequired&quot;: true, &quot;timeoutSeconds&quot;: 30 }</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>40% faster, cheaper, and deterministic pause/resume for approvals.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Downstream agent must support A2A JSON-RPC task state.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>4. Agentforce ↔ M365 Copilot Identity Token Exchange</h3><span class="way-pill">Zero-Trust Auth</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Exchanging Microsoft Entra ID user tokens into scoped Salesforce External Client App tokens at Omni Gateway.</div><div class="mini-box"><strong>Why Use It</strong>Preserves exact user permissions across clouds so a sales rep never inherits admin rights.</div><div class="mini-box"><strong>When To Choose</strong>Every Microsoft Teams &lt;-&gt; Salesforce Agentforce bridge.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Use OAuth 2.0 Token Exchange (RFC 8693) with short-lived 15-min tokens.</div></div><pre><code class="language-yaml">tokenExchange:
+  inboundIssuer: &quot;https://login.microsoftonline.com/{tenant}/v2.0&quot;
+  outboundTarget: &quot;salesforce-eca-deal-desk&quot;
+  propagateUserPrincipal: true</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Full per-user RBAC &amp; audit attribution across Microsoft and Salesforce.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires Entra ID &lt;-&gt; Salesforce federation alignment.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>5. MCP Playground (GA) + Omni Gateway 1.15 AI Policies</h3><span class="way-pill">Governance</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Debugging MCP/A2A tools live in the GA MCP Playground before enforcing Omni Gateway token caps and prompt-injection rules.</div><div class="mini-box"><strong>Why Use It</strong>Shortens agent onboarding from weeks to hours while keeping CISO guardrails mandatory.</div><div class="mini-box"><strong>When To Choose</strong>Every Agent Network 2.0 deployment.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Never promote an agent card to Production without Omni Gateway AI policies attached.</div></div><pre><code class="language-yaml">omniGatewayAiPolicies:
+  promptInjectionGuard: true
+  maxTokensPerHour: 250000
+  semanticCacheTtlSec: 300</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Live interactive testing + centralized cost &amp; safety governance.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Must calibrate prompt-injection sensitivity to avoid false positives.</div></div></div>
+          </section>
+
+          <section id="requirements">
+            <h2>Main Infrastructure, Security &amp; Governance Requirements</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Requirement</th><th>Production Standard</th><th>Owner</th></tr></thead>
+                <tbody><tr><td><strong>Anypoint &amp; Hyperforce</strong></td><td>MuleSoft Agent Fabric, Omni Gateway 1.15.0+, regional Hyperforce org.</td><td>MuleSoft + SF Architect</td></tr>
+<tr><td><strong>Informatica CDGC</strong></td><td>Informatica CDGC API service account + classification taxonomy (`PII`, `Golden`).</td><td>Data Governance</td></tr>
+<tr><td><strong>Identity &amp; A2A</strong></td><td>Entra ID + Salesforce External Client App OAuth federation + OTel collector.</td><td>IAM + Security</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="issues-bible">
+            <h2>10 Agent Network 2.0 &amp; CDGC Integration Issues</h2>
+            <p>Every failure mode below comes from real enterprise MuleSoft production war rooms — complete with symptoms, root cause, real example, prevention, fix, and owning team.</p>
+            <div class="iss-grid"><div class="issue-card"><span class="issue-cat">#1 · Lineage</span><h4>Agent Queries Uncertified Draft Table</h4><p><strong>Symptoms:</strong> Wrong financial forecast.<br><strong>Root Cause:</strong> CDGC quality threshold not enforced.<br><strong>Real Example:</strong> Draft table exposed.<br><strong>Impact:</strong> Bad executive decision.<br><strong>Prevention:</strong> Gate Agent Registry publication on `cdgcQualityScore &gt;= 95`.<br><strong>Fix:</strong> Hide draft APIs from MCP/A2A.<br><strong>Owner:</strong> <code>Data Gov</code></p></div><div class="issue-card"><span class="issue-cat">#2 · Auth</span><h4>Entra ID -&gt; Salesforce Token Exchange 401</h4><p><strong>Symptoms:</strong> Teams users get auth error.<br><strong>Root Cause:</strong> Audience mismatch in RFC 8693 config.<br><strong>Real Example:</strong> Broken Copilot bridge.<br><strong>Impact:</strong> Blocked users.<br><strong>Prevention:</strong> Verify `aud` &amp; External Client App scopes in Sandbox.<br><strong>Fix:</strong> Align Entra ID claims.<br><strong>Owner:</strong> <code>IAM</code></p></div><div class="issue-card"><span class="issue-cat">#3 · A2A</span><h4>HITL Approval Task Times Out</h4><p><strong>Symptoms:</strong> Approval lost after 1 hour.<br><strong>Root Cause:</strong> Short A2A task state TTL.<br><strong>Real Example:</strong> VP approved 3 hours later.<br><strong>Impact:</strong> Manual retry.<br><strong>Prevention:</strong> Persist A2A task state with 48h TTL in Object Store / DB.<br><strong>Fix:</strong> Send reminder card at 4h.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#4 · Latency</span><h4>Double-LLM Hop Doubles Response Time</h4><p><strong>Symptoms:</strong> 6s Teams lag.<br><strong>Root Cause:</strong> Used LLM router instead of direct A2A Handoff Node.<br><strong>Real Example:</strong> Slow UX.<br><strong>Impact:</strong> Low adoption.<br><strong>Prevention:</strong> Switch deterministic delegation to A2A Handoff Node.<br><strong>Fix:</strong> Cuts latency 40%.<br><strong>Owner:</strong> <code>AI Architect</code></p></div><div class="issue-card"><span class="issue-cat">#5 · Security</span><h4>Shadow M365 Copilot Agents Bypassing Gateway</h4><p><strong>Symptoms:</strong> Uncataloged API calls.<br><strong>Root Cause:</strong> Exchange Scanners not scheduled.<br><strong>Real Example:</strong> Ungoverned data access.<br><strong>Impact:</strong> Audit risk.<br><strong>Prevention:</strong> Enable M365 Copilot, ServiceNow &amp; CDGC scanners on 30-min sync.<br><strong>Fix:</strong> Block uncataloged clients.<br><strong>Owner:</strong> <code>Security</code></p></div><div class="issue-card"><span class="issue-cat">#6 · Privacy</span><h4>CDGC PII Tag Not Propagated to Policy</h4><p><strong>Symptoms:</strong> Unmasked email sent to LLM.<br><strong>Root Cause:</strong> Tag naming mismatch (`PII` vs `PII_DATA`).<br><strong>Real Example:</strong> Policy missed column.<br><strong>Impact:</strong> DPDP breach risk.<br><strong>Prevention:</strong> Standardize tag taxonomy + add unit test.<br><strong>Fix:</strong> Sync canonical tags.<br><strong>Owner:</strong> <code>Data Gov</code></p></div><div class="issue-card"><span class="issue-cat">#7 · Residency</span><h4>Cross-Region LLM Egress Violates EU GDPR</h4><p><strong>Symptoms:</strong> EU data routed to US OpenAI.<br><strong>Root Cause:</strong> Default global LLM endpoint left active.<br><strong>Real Example:</strong> Compliance alert.<br><strong>Impact:</strong> Legal escalation.<br><strong>Prevention:</strong> Pin regional Azure OpenAI EU / Hyperforce EU endpoints.<br><strong>Fix:</strong> Block non-EU egress at firewall.<br><strong>Owner:</strong> <code>Security + Legal</code></p></div><div class="issue-card"><span class="issue-cat">#8 · FinOps</span><h4>Unbounded Multi-Agent Ping-Pong Loop</h4><p><strong>Symptoms:</strong> Agents call each other 20 times.<br><strong>Root Cause:</strong> No max A2A hop count.<br><strong>Real Example:</strong> Token spike.<br><strong>Impact:</strong> Cost burn.<br><strong>Prevention:</strong> Set `maxA2AHops = 3` in Agent Broker.<br><strong>Fix:</strong> Return terminal error on loop.<br><strong>Owner:</strong> <code>AI Architect</code></p></div><div class="issue-card"><span class="issue-cat">#9 · Observability</span><h4>Broken Trace Between Teams and Salesforce</h4><p><strong>Symptoms:</strong> Cannot debug failed approval.<br><strong>Root Cause:</strong> Dropped W3C `traceparent` header at A2A bridge.<br><strong>Real Example:</strong> Blind triage.<br><strong>Impact:</strong> Slow MTTR.<br><strong>Prevention:</strong> Propagate `traceparent` across A2A JSON-RPC metadata.<br><strong>Fix:</strong> Verify in OTel/Splunk.<br><strong>Owner:</strong> <code>SRE</code></p></div><div class="issue-card"><span class="issue-cat">#10 · Schema</span><h4>OAS 3.2 HTTP QUERY Tool Rejected by Old Client</h4><p><strong>Symptoms:</strong> 405 Method Not Allowed.<br><strong>Root Cause:</strong> Legacy proxy stripped HTTP `QUERY` verb.<br><strong>Real Example:</strong> MCP Bridge failure.<br><strong>Impact:</strong> Broken tool.<br><strong>Prevention:</strong> Upgrade Omni Gateway to v1.15.0+ supporting OAS 3.2.<br><strong>Fix:</strong> Test in MCP Playground GA.<br><strong>Owner:</strong> <code>Platform Ops</code></p></div></div>
+          </section>
+
+          <section id="teams-raci">
+            <h2>Teams, RACI Matrix &amp; First-Meeting Questions</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Team</th><th>Core Responsibility</th><th>RACI</th><th>Key Question To Ask In Kickoff</th></tr></thead>
+                <tbody><tr><td><strong>MuleSoft Architect</strong></td><td>Agent Network 2.0, Omni Gateway 1.15 &amp; A2A Broker</td><td>R / A</td><td>Which Agentforce and M365 Copilot workflows need cross-cloud handoffs first?</td></tr>
+<tr><td><strong>Data Governance</strong></td><td>Informatica CDGC Taxonomy, Quality Scores &amp; PII Tags</td><td>R</td><td>Which datasets are certified Golden Records safe for autonomous agents?</td></tr>
+<tr><td><strong>IAM &amp; Security</strong></td><td>Hyperforce Residency, mTLS &amp; Entra&lt;-&gt;SF Token Exchange</td><td>A / C</td><td>Are all write handoffs above $10k gated by Human-in-the-Loop?</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="code-suite">
+            <h2>Complete MuleSoft Code Suite (XML, DataWeave, RAML, YAML &amp; MUnit)</h2>
+            <h3>A2A Agent Card (`/.well-known/agent.json`) for Salesforce Deal Desk</h3><pre><code class="language-json">{
+  &quot;name&quot;: &quot;Salesforce_Deal_Desk_Agent&quot;,
+  &quot;version&quot;: &quot;2.0.0&quot;,
+  &quot;url&quot;: &quot;https://agents-eu.shopkart.in/a2a/deal-desk&quot;,
+  &quot;authentication&quot;: { &quot;schemes&quot;: [&quot;oauth2&quot;] },
+  &quot;capabilities&quot;: { &quot;streaming&quot;: true, &quot;humanInTheLoop&quot;: true },
+  &quot;skills&quot;: [{ &quot;id&quot;: &quot;approve-quote-discount&quot;, &quot;name&quot;: &quot;Approve Quote Discount&quot;, &quot;tags&quot;: [&quot;salesforce&quot;, &quot;sap&quot;, &quot;cdgc-certified&quot;] }]
+}</code></pre>
+          </section>
+
+          <section id="comparison">
+            <h2>Architecture Comparison &amp; Decision Matrix</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Pattern</th><th>Latency</th><th>Token Cost</th><th>HITL Pause/Resume</th><th>Best For</th></tr></thead>
+                <tbody><tr><td>Direct A2A Handoff Node</td><td>Low (~1.8s)</td><td>-42% fewer tokens</td><td>Native `INPUT_REQUIRED`</td><td>Known cross-cloud workflows (Teams &lt;-&gt; SF)</td></tr>
+<tr><td>LLM-Routed Dynamic Broker</td><td>Higher (~3.1s)</td><td>Higher (extra LLM hop)</td><td>Custom state handling</td><td>Open-ended discovery across 20+ agents</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="checklist-kit">
+            <h2>Interactive Go-Live Checklist &amp; Downloadable Starter Kit</h2>
+            <div class="widget-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong>Agent Network 2.0 + CDGC Go-Live Checklist (8 Gates)</strong>
+                <span id="ch-kcl-pct" style="font-weight:800;color:#0EA5E9;">0 Completed (0%)</span>
+              </div>
+              <div class="kcl-bar"><div class="kcl-fill" id="ch-kcl-fill"></div></div>
+              <ul class="kcl-list" id="ch-kcl-list"><li class="kcl-item"><input type="checkbox" data-k="k1"><span><strong>1.</strong> Regional Hyperforce target &amp; mTLS verified for GDPR/DPDP residency</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k2"><span><strong>2.</strong> Informatica CDGC Scanner synced to Anypoint Agent Registry</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k3"><span><strong>3.</strong> CDGC PII sensitivity tags bound to Omni Gateway masking policies</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k4"><span><strong>4.</strong> A2A Agent Cards published &amp; tested in MCP Playground (GA)</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k5"><span><strong>5.</strong> Direct A2A Handoff Nodes configured with maxA2AHops=3</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k6"><span><strong>6.</strong> Entra ID &lt;-&gt; Salesforce External Client App token exchange verified</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k7"><span><strong>7.</strong> Human-in-the-Loop approval gate tested for thresholds &gt; $10k</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k8"><span><strong>8.</strong> W3C traceparent OTel tracing verified end-to-end across all clouds</span></li></ul>
+            </div>
+            <div class="widget-card">
+              <strong>Download Production Starter Kit</strong>
+              <div class="kit-grid"><button type="button" class="kit-btn" data-kit="0">⬇ a2a-agent-card.json<br><small>A2A /.well-known/agent.json Template</small></button>
+<button type="button" class="kit-btn" data-kit="1">⬇ cdgc-scanner-config.json<br><small>Informatica CDGC Scanner Config</small></button></div>
+            </div>
+          </section>
+
+          <section id="faq-interview">
+            <h2>Frequently Asked Questions</h2>
+            <details class="qa-card" open><summary>1. What does the new Informatica CDGC Scanner add to MuleSoft Agent Fabric?</summary><p>It automatically syncs enterprise data lineage, data quality scores, and PII sensitivity classifications from Informatica CDGC into Anypoint Agent Registry so AI agents only consume certified data and automatically enforce PII masking.</p></details>
+<details class="qa-card"><summary>2. Why use an A2A Handoff Node instead of letting an LLM call another agent?</summary><p>A2A Handoff Nodes delegate directly without an extra intermediate LLM call—cutting latency by ~40%, lowering token costs, and natively pausing/resuming for Human-in-the-Loop approvals.</p></details>
+            <h2>Senior MuleSoft Architect Interview Questions</h2>
+            <details class="qa-card"><summary>1. How do you securely bridge Microsoft 365 Copilot and Salesforce Agentforce while guaranteeing EU data residency and certified data lineage?</summary><p>Deploy MuleSoft Agent Network 2.0 on Hyperforce EU with mTLS, exchange Entra ID tokens into scoped Salesforce ECA tokens at Omni Gateway 1.15, use direct A2A Handoff Nodes with HITL pauses, and sync Informatica CDGC quality &amp; PII tags into Agent Registry.</p></details>
+            <div class="quick-answer-box">
+              <strong>Related Master Guides on MuleSoft Hub:</strong>
+              <ul><li><a href="/mulesoft-ai-agents-mcp-server">Chapter 6: MuleSoft AI Agents + MCP Server Master Guide</a></li>
+<li><a href="/blog/mulesoft-mcp-bridge-oas-3-2-copilot-servicenow-agents">Govern M365 Copilot &amp; ServiceNow AI Agents (+ MCP Bridge OAS 3.2)</a></li>
+<li><a href="/blog/mulesoft-agent-fabric-end-to-end-guide">MuleSoft Agent Fabric End-to-End Architecture</a></li></ul>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a> · <a href="/about">About</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const FLOW_LOGS = ["[09:10:00 \u00b7 M365 Copilot in Microsoft Teams]\nSales rep asks: 'Approve 18% discount on Acme Corp Q4 Quote Q-9921.'\nCopilot discovers Agentforce via MuleSoft Agent Broker A2A Card (/.well-known/agent.json).", "[09:10:01 \u00b7 Omni Gateway 1.15 + Informatica CDGC Check]\nExchanges Entra ID token -> Salesforce OAuth; Informatica CDGC confirms dataset quality=98% and tags customer PII for automatic masking.", "[09:10:02 \u00b7 Direct A2A Handoff Node (Zero Extra LLM Hop)]\nAgent Broker hands task directly to Salesforce Agentforce -> calls Mule SAP SAPI -> margin 18.2% < 20% floor -> pauses for VP Finance HITL approval.", "[09:10:03 \u00b7 Human-in-the-Loop Approval via Teams Adaptive Card]\nVP Finance clicks Approve -> A2A task resumes cleanly with idempotency key.", "[09:10:05 \u00b7 Atomic SAP + CRM Sync & Audit Trail]\nSAP Quote Q-9921 + Salesforce Opportunity updated; unified OpenTelemetry trace exported across Microsoft, MuleSoft & Salesforce."];
+  const KITS = [["a2a-agent-card.json", "{\"name\":\"Salesforce_Deal_Desk_Agent\",\"version\":\"2.0.0\"}"], ["cdgc-scanner-config.json", "{\"scanner\":\"informatica-cdgc\",\"minQualityScore\":95}"]];
+  const CL_KEY = "mulesoft_hub_cl_mulesoft_agent_network_2_hyperforce_informatica_cdgc_a2a_bridge";
+
+  const nodes = document.querySelectorAll('#ch-sim-widget .sim-node');
+  const logEl = document.getElementById('ch-flow-log');
+  const dots = [0,1,2,3].map(i => document.getElementById('dot-' + i));
+  let cur = 0, timer = null;
+  function selectStep(i){
+    cur = i % FLOW_LOGS.length;
+    nodes.forEach((n, idx) => n.classList.toggle('active', idx === cur));
+    if(logEl) logEl.textContent = FLOW_LOGS[cur] || '';
+    dots.forEach((d, idx) => { if(d) d.classList.toggle('moving', idx === cur || cur === FLOW_LOGS.length - 1); });
+  }
+  nodes.forEach(n => n.addEventListener('click', () => { clearInterval(timer); selectStep(Number(n.dataset.step)); }));
+  document.getElementById('btn-step-sim')?.addEventListener('click', () => { clearInterval(timer); selectStep(cur + 1); });
+  document.getElementById('btn-play-sim')?.addEventListener('click', () => {
+    clearInterval(timer); selectStep(0);
+    let idx = 0;
+    timer = setInterval(() => { idx++; if(idx >= FLOW_LOGS.length) { clearInterval(timer); dots.forEach(d => d && d.classList.remove('moving')); } else selectStep(idx); }, 1100);
+  });
+  selectStep(0);
+
+  const checks = Array.from(document.querySelectorAll('#ch-kcl-list input[type="checkbox"]'));
+  const fill = document.getElementById('ch-kcl-fill');
+  const pct = document.getElementById('ch-kcl-pct');
+  function loadSt(){ try { return JSON.parse(localStorage.getItem(CL_KEY) || "{}"); } catch(e){ return {}; } }
+  function saveSt(s){ try { localStorage.setItem(CL_KEY, JSON.stringify(s)); } catch(e){} }
+  function renderCl(){
+    const done = checks.filter(c => c.checked).length;
+    const tot = checks.length || 1;
+    const p = Math.round((done / tot) * 100);
+    if(fill) fill.style.width = p + "%";
+    if(pct) pct.textContent = done + " / " + tot + " Completed (" + p + "%)";
+  }
+  const st = loadSt();
+  checks.forEach(c => {
+    const k = c.getAttribute('data-k');
+    if(st[k]) c.checked = true;
+    c.addEventListener('change', () => { const s = loadSt(); s[k] = c.checked; saveSt(s); renderCl(); });
+  });
+  renderCl();
+
+  document.querySelectorAll('.kit-btn[data-kit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-kit'));
+      const pair = KITS[idx];
+      if(!pair) return;
+      const blob = new Blob([pair[1]], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = pair[0];
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 250);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -4,9 +4,30 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>58 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>61 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 14 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Mule 4.6 LTS End of Support (6 Feb 2027) → Mule 4.9 LTS (Java 17) Playbook</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mule-4-6-lts-end-of-support-feb-2027-mule-4-9-java-17-migration-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mule-4-6-lts-end-of-support-feb-2027-mule-4-9-java-17-migration-guide</guid>
+      <pubDate>Tue, 15 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Less than 8 weeks to Feb 6 cutoff: Java 8 → 17 JPMS &amp; JAXB fixes, Dec 2026 Connector BOM (FTPS 3.0.0, SF 11.5.2), MUnit 3.x &amp; Blue-Green CloudHub 2.0 rollout unlocking MCP/AI.</description>
+    </item>
+    <item>
+      <title>Agent Network 2.0 on Hyperforce + Informatica CDGC (Agentforce ↔ M365 Copilot A2A)</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-agent-network-2-hyperforce-informatica-cdgc-a2a-bridge</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-agent-network-2-hyperforce-informatica-cdgc-a2a-bridge</guid>
+      <pubDate>Tue, 15 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Deploy multi-agent topologies on Hyperforce with Omni Gateway 1.15, direct A2A Handoff Nodes (HITL pause/resume), and the Informatica CDGC data lineage &amp; PII scanner.</description>
+    </item>
+    <item>
+      <title>CloudHub 2.0 Outage Resilience &amp; Multi-Region Failover (Post–Dec 12 Incident)</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/cloudhub-2-multi-region-outage-resilience-dec-2026-failover-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/cloudhub-2-multi-region-outage-resilience-dec-2026-failover-guide</guid>
+      <pubDate>Tue, 15 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Lessons from the Dec 12 CloudHub 2.0 maintenance disruption: dual-region Private Spaces, Route 53/Cloudflare 90s failover, pre-warmed rolling replicas &amp; zero-drift Matrix CI.</description>
+    </item>
     <item>
       <title>Salesforce Connected Apps Are Retiring: External Client Apps &amp; MuleSoft 2027 Guide</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide</link>
