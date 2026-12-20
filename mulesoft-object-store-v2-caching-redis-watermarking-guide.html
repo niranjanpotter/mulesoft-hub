@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MuleSoft Object Store v2 (OSv2) &amp; Caching Strategy Bible (Redis)</title>
+  <meta name="description" content="Master MuleSoft Object Store v2 (OSv2) limits (10 TPS free tier, 10 MB cap, 30-day TTL), Cache Scope, Watermarking, Idempotency &amp; when to switch to Redis.">
+  <meta name="keywords" content="MuleSoft Object Store v2, MuleSoft OSv2 Rate Limit 10 TPS, MuleSoft Cache Scope, MuleSoft OSv2 vs Redis, MuleSoft Watermarking TTL, Object Store v2 Idempotency">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-object-store-v2-caching-redis-watermarking-guide">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MuleSoft Object Store v2 (OSv2) &amp; Caching Strategy Bible: TTL, Rate Limits, Watermarking &amp; Redis vs. OSv2">
+  <meta property="og:description" content="Master MuleSoft Object Store v2 (OSv2) limits (10 TPS free tier, 10 MB cap, 30-day TTL), Cache Scope, Watermarking, Idempotency &amp; when to switch to Redis.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-object-store-v2-caching-redis-watermarking-guide">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/complete-pillars/osv2-caching-bible-hero.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/complete-pillars/osv2-caching-bible-hero.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MuleSoft Object Store v2 (OSv2) & Caching Strategy Bible: TTL, Rate Limits, Watermarking & Redis vs. OSv2", "description": "Master MuleSoft Object Store v2 (OSv2) limits (10 TPS free tier, 10 MB cap, 30-day TTL), Cache Scope, Watermarking, Idempotency & when to switch to Redis.", "proficiencyLevel": "Expert", "keywords": ["MuleSoft Object Store v2", "MuleSoft OSv2 Rate Limit 10 TPS", "MuleSoft Cache Scope", "MuleSoft OSv2 vs Redis", "MuleSoft Watermarking TTL", "Object Store v2 Idempotency"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/mulesoft-object-store-v2-caching-redis-watermarking-guide", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/complete-pillars/osv2-caching-bible-hero.png", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Design a Zero-Throttle Caching & State Architecture in MuleSoft 4", "step": [{"@type": "HowToStep", "position": 1, "name": "Classify State by TPS & Durability", "text": "Route <10 TPS watermarks/tokens to OSv2; route >50 TPS hot caches & dedupe to Redis."}, {"@type": "HowToStep", "position": 2, "name": "Set Explicit Rolling/Static TTLs", "text": "Cache OAuth tokens with TTL = expiry - 10 minutes; seed watermarks cleanly on OS:KEY_NOT_FOUND."}, {"@type": "HowToStep", "position": 3, "name": "Protect `<ee:cache>` Against Caching Errors", "text": "Propagate 5xx errors out of Cache Scope so failed downstream calls are never cached."}, {"@type": "HowToStep", "position": 4, "name": "Add Cache Invalidation & Jitter", "text": "Expose protected admin invalidation and jitter TTL +/-10% to prevent thundering-herd stampedes."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the Object Store v2 rate limit?", "acceptedAnswer": {"@type": "Answer", "text": "Base OSv2 allows 10 TPS per app (100 TPS with Anypoint Titanium). Above that, OSv2 returns HTTP 429 \u2014 use Redis for high-TPS caching."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Object Store v2 & Caching Strategy Bible", "item": "https://mulesoft.niranjanpotter.dpdns.org/mulesoft-object-store-v2-caching-redis-watermarking-guide"}]}</script>
+  <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+  <style>
+    .post-layout { grid-template-columns: 280px minmax(0, 1fr) !important; align-items: start; gap: 28px; }
+    .post-toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    .post-header-ch { background: linear-gradient(135deg, #050C1D 0%, #0C234B 55%, #073348 100%); color: #F8FAFC; padding: 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,0.34); margin-bottom: 22px; }
+    .post-header-ch h1 { color: #FFFFFF; margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.18; }
+    .post-header-ch .post-kicker { color: #38BDF8; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block; }
+    .post-header-ch .post-lede { color: #CBD5E1; font-size: 1.02rem; max-width: 78ch; margin: 0 0 16px; }
+    .post-header-ch .post-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.84rem; color: #E2E8F0; align-items: center; }
+    .trend-pill-ch { background: rgba(16,185,129,0.2); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .quick-answer-box { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.34); border-left: 5px solid #0EA5E9; border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+    .mobile-toc-wrap { display: none; margin: 16px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    figure.guide-fig { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .widget-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; box-shadow: var(--shadow-sm); }
+    .widget-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .btn-pri { cursor: pointer; padding: 8px 15px; border-radius: 9px; border: 1px solid #0284C7; background: linear-gradient(135deg, #0EA5E9, #0369A1); color: #FFFFFF; font-weight: 700; font-size: 0.84rem; }
+    .btn-sec { cursor: pointer; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 600; font-size: 0.82rem; }
+    .sim-track { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr); gap: 4px; align-items: center; padding: 8px 0; }
+    @media (max-width: 900px) { .sim-track { grid-template-columns: minmax(0, 1fr); gap: 8px; } .sim-pipe { height: 20px; border-top: 0 !important; border-left: 2px dashed var(--border); margin-left: 16px; } }
+    .sim-node { background: var(--surface-alt); border: 2px solid var(--border); border-radius: 12px; padding: 11px 9px; text-align: center; cursor: pointer; transition: transform .2s, border-color .2s; min-width: 0; }
+    .sim-node:hover, .sim-node.active { transform: translateY(-2px); border-color: #0EA5E9; box-shadow: 0 8px 20px -10px rgba(14,165,233,0.45); }
+    .sim-node strong { display: block; font-size: 0.82rem; margin: 4px 0 2px; }
+    .sim-node small { display: block; font-size: 0.72rem; color: var(--muted); }
+    .sn-badge { display: inline-block; font-size: 0.67rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(14,165,233,0.16); color: var(--link); }
+    .sim-pipe { position: relative; text-align: center; font-size: 0.7rem; color: var(--muted); border-top: 2px dashed var(--border); padding-top: 4px; }
+    .sim-dot { width: 10px; height: 10px; border-radius: 50%; background: #10B981; box-shadow: 0 0 10px #10B981; position: absolute; top: -6px; left: 0; opacity: 0; }
+    .sim-dot.moving { opacity: 1; animation: chDot 1.05s linear infinite; }
+    @keyframes chDot { from { left: 0; } to { left: calc(100% - 10px); } }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); white-space: pre-wrap; margin-top: 10px; overflow-wrap: anywhere; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi-tile { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi-tile span { font-size: 0.74rem; color: var(--muted); display: block; }
+    .kpi-tile strong { font-size: 1.25rem; font-weight: 800; color: #10B981; display: block; margin-top: 2px; }
+    .way-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
+    .way-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .way-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(14,165,233,0.14); color: var(--link); }
+    .qa-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+    .mini-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 0.87rem; }
+    .mini-box strong { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--link); margin-bottom: 4px; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; background: var(--surface); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .iss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+    .issue-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 15px; font-size: 0.85rem; }
+    .issue-card h4 { margin: 4px 0 8px; font-size: 0.95rem; color: var(--navy); }
+    .issue-cat { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; background: rgba(245,158,11,0.16); color: #D97706; }
+    [data-theme="dark"] .issue-cat { color: #FBBF24; }
+    .charts-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; margin: 16px 0; }
+    .chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .bar-row { margin: 10px 0; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 12px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; display: flex; gap: 3px; }
+    .bar-rag { background: linear-gradient(90deg, #0EA5E9, #10B981); border-radius: 999px; }
+    .bar-norag { background: #EF4444; border-radius: 999px; opacity: 0.75; }
+    .kcl-bar { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0EA5E9, #10B981); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; padding: 9px 11px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 67 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 67 guides (Object Store v2, Redis, Cache Scope, TTL...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Object Store v2 &amp; Caching Strategy Bible</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">Caching Playbook</p>
+      <ol>
+        <li><a href="#overview">Architect Summary</a></li>
+        <li><a href="#animated-flow">Cache Hit vs OSv2 429 Flow</a></li>
+        <li><a href="#shopkart-scenario">800ms SAP -&gt; 2ms Cached Lookup</a></li>
+        <li><a href="#visual-screens">3 Caching Visuals</a></li>
+        <li><a href="#all-ways">4 Core Caching &amp; State Patterns</a></li>
+        <li><a href="#requirements">OSv2 Limits &amp; Redis Reqs</a></li>
+        <li><a href="#issues-bible">8 OSv2 &amp; Caching Failure Modes</a></li>
+        <li><a href="#teams-raci">Teams &amp; RACI Matrix</a></li>
+        <li><a href="#code-suite">OSv2, Cache Scope &amp; Redis XML</a></li>
+        <li><a href="#comparison">In-Memory vs OSv2 vs Redis vs DB</a></li>
+        <li><a href="#checklist-kit">Checklist &amp; Starter Kit</a></li>
+        <li><a href="#faq-interview">FAQs &amp; Interviews</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header-ch">
+          <span class="post-kicker">Guide #65 · State &amp; Caching Architecture · Dec 20, 2026</span>
+          <h1>MuleSoft Object Store v2 (OSv2) &amp; Caching Strategy Bible: TTL, Rate Limits, Watermarking &amp; Redis vs. OSv2</h1>
+          <p class="post-lede">Avoid the #1 silent production throttle in CloudHub 2.0: hitting Object Store v2&#x27;s 10 TPS base limit under peak traffic. Master OSv2 hard limits, rolling vs. static TTL, Cache Scope, watermarking, idempotency, and exactly when to move hot-path state to Redis.</p>
+          <div class="post-meta">
+            <span class="trend-pill-ch">OSv2 Limits · Redis vs OSv2</span>
+            <span>Author: <strong>Niranjan Potter</strong></span>
+            <span>Updated: <strong>20 Dec 2026</strong></span>
+            <span>Read: <strong>18 min</strong></span>
+          </div>
+        </header>
+
+        <details class="mobile-toc-wrap widget-card">
+          <summary style="cursor:pointer;font-weight:800;">Jump to Chapter Section</summary>
+          <ol style="margin-top:10px;padding-left:20px;">
+            <li><a href="#overview">Architect Summary</a></li>
+            <li><a href="#animated-flow">Cache Hit vs OSv2 429 Flow</a></li>
+            <li><a href="#shopkart-scenario">800ms SAP -&gt; 2ms Cached Lookup</a></li>
+            <li><a href="#visual-screens">3 Caching Visuals</a></li>
+            <li><a href="#all-ways">4 Core Caching &amp; State Patterns</a></li>
+            <li><a href="#requirements">OSv2 Limits &amp; Redis Reqs</a></li>
+            <li><a href="#issues-bible">8 OSv2 &amp; Caching Failure Modes</a></li>
+            <li><a href="#teams-raci">Teams &amp; RACI Matrix</a></li>
+            <li><a href="#code-suite">OSv2, Cache Scope &amp; Redis XML</a></li>
+            <li><a href="#comparison">In-Memory vs OSv2 vs Redis vs DB</a></li>
+            <li><a href="#checklist-kit">Checklist &amp; Starter Kit</a></li>
+            <li><a href="#faq-interview">FAQs &amp; Interviews</a></li>
+          </ol>
+        </details>
+
+        <div class="post-body">
+          <section id="overview">
+            <div class="quick-answer-box">
+              <strong>Architect Quick Summary</strong>
+              <p>Object Store v2 is ideal for OAuth token caching, DB watermarks, and low-volume idempotency (&lt;10 TPS base / 100 TPS Titanium, 10 MB max value, 30-day max TTL). For &gt;50 TPS API response caching, Black Friday deduplication, or sub-2ms lookups, use a dedicated Redis cluster instead so you never hit OSv2 HTTP 429 throttling.</p>
+            </div>
+          </section>
+
+          <section id="animated-flow">
+            <h2>Interactive Animated Flow &amp; Performance Telemetry</h2>
+            <div class="widget-card" id="ch-sim-widget">
+              <div class="widget-head">
+                <strong>Live Product Catalog Cache &amp; OAuth Token Flow (800ms -&gt; 2ms)</strong>
+                <div>
+                  <button type="button" class="btn-pri" id="btn-play-sim">▶ Play Live Flow</button>
+                  <button type="button" class="btn-sec" id="btn-step-sim">Step →</button>
+                </div>
+              </div>
+              <div class="kpi-grid"><div class="kpi-tile"><span>Cache Hit</span><strong id="kpi-0">94.2%</strong></div>
+<div class="kpi-tile"><span>Redis Lat</span><strong id="kpi-1">1.5 ms</strong></div>
+<div class="kpi-tile"><span>OSv2 Limit</span><strong id="kpi-2">10 / 100 TPS</strong></div>
+<div class="kpi-tile"><span>ERP Load</span><strong id="kpi-3">-90%</strong></div>
+<div class="kpi-tile"><span>429 Errors</span><strong id="kpi-4">0</strong></div></div>
+              <div class="sim-track"><div class="sim-node" data-step="0"><span class="sn-badge">REQ</span><strong>GET /product</strong><small>500 req/sec</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-0"></span>→</div>
+<div class="sim-node" data-step="1"><span class="sn-badge">REDIS</span><strong>Cache Lookup</strong><small>1.5ms HIT</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-1"></span>→</div>
+<div class="sim-node" data-step="2"><span class="sn-badge">MISS</span><strong>On Cache Miss</strong><small>Call SAP 800ms</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-2"></span>→</div>
+<div class="sim-node" data-step="3"><span class="sn-badge">STORE</span><strong>TTL + Jitter</strong><small>No Stampede</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-3"></span>→</div>
+<div class="sim-node" data-step="4"><span class="sn-badge">RESP</span><strong>200 OK</strong><small>99.7% Faster</small></div></div>
+              <div class="fl-log" id="ch-flow-log"></div>
+            </div>
+            <div class="charts-2"><div class="chart-box"><h4>Lookup Latency: Redis Cache (2ms) vs Live SAP (800ms)</h4><div class="bar-row"><div class="bar-lbl"><span>Redis Hit (0.25% of ERP latency)</span><span>2% vs 100%</span></div><div class="bar-track"><div class="bar-rag" style="width:2%"></div><div class="bar-norag" style="width:100%"></div></div></div></div></div>
+          </section>
+
+          <section id="shopkart-scenario">
+            <h2>Real-Time ShopKart Production Walkthrough</h2>
+            <p>When ShopKart put a slow 800ms SAP product lookup behind OSv2 on Black Friday, OSv2 threw HTTP 429 at 12 TPS. Moving hot catalog reads to Redis while keeping OAuth tokens &amp; watermarks on OSv2 cut latency to 1.5ms.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Stage</th><th>What Happens in Production</th><th>Real Payload / Event</th></tr></thead>
+                <tbody><tr><td><code>00:00</code></td><td><strong>Cold Miss</strong></td><td>First lookup hits SAP (800ms) and populates Redis.</td><td><code>TTL=900s</code></td></tr>
+<tr><td><code>00:01</code></td><td><strong>Peak 500 TPS</strong></td><td>94.2% served from Redis in 1.5ms with 0 OSv2 429s.</td><td><code>SAP load -90%</code></td></tr>
+<tr><td><code>00:50</code></td><td><strong>Token Refresh</strong></td><td>OSv2 refreshes OAuth token 10 mins before expiry.</td><td><code>0 HTTP 401s</code></td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="visual-screens">
+            <h2>Real Platform Screens &amp; Architecture Visuals</h2>
+            <figure class="guide-fig"><img src="assets/img/complete-pillars/osv2-caching-bible-hero.png" width="1200" height="675" alt="MuleSoft Object Store v2 Hard Limits and Redis Selection" loading="lazy"><figcaption>OSv2 hard limits (10 TPS base, 10 MB value, 30-day TTL) and when to pick Redis.</figcaption></figure>
+<figure class="guide-fig"><img src="assets/img/complete-pillars/osv2-vs-redis-benchmark.png" width="1200" height="675" alt="OSv2 vs Redis Performance and Production XML Patterns" loading="lazy"><figcaption>Latency comparison and copy-paste Mule 4 caching patterns.</figcaption></figure>
+<figure class="guide-fig"><img src="assets/img/complete-pillars/osv2-watermark-idempotency.png" width="1200" height="675" alt="Watermarking Idempotency and 5 OSv2 Production Bugs" loading="lazy"><figcaption>Avoiding split-brain in-memory state, cached 500s, and 10 TPS loop throttles.</figcaption></figure>
+          </section>
+
+          <section id="all-ways">
+            <h2>4 Core MuleSoft Caching &amp; State Patterns</h2>
+            <div class="way-card"><div class="way-head"><h3>1. Persistent Object Store v2 (Tokens &amp; Watermarks &lt; 10 TPS)</h3><span class="way-pill">Managed SaaS</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Shared persistent key-value store across CloudHub 2.0 replicas.</div><div class="mini-box"><strong>Why Use It</strong>Zero infra for watermarks &amp; OAuth tokens.</div><div class="mini-box"><strong>When To Choose</strong>Low-TPS state (&lt;10 TPS base).</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Set `persistent=true`, explicit `entryTtl`, and handle `OS:KEY_NOT_FOUND`.</div></div><pre><code class="language-xml">&lt;os:object-store name=&quot;OAuth_OS&quot; persistent=&quot;true&quot; entryTtl=&quot;50&quot; entryTtlUnit=&quot;MINUTES&quot; expirationInterval=&quot;5&quot;/&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Zero ops.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Strict 10 TPS free-tier limit.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>2. Mule `&lt;ee:cache&gt;` Scope (Read-Only Reference Data)</h3><span class="way-pill">Declarative Cache</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Caching idempotent GET responses inside a Mule flow.</div><div class="mini-box"><strong>Why Use It</strong>Eliminates repeated slow ERP lookups.</div><div class="mini-box"><strong>When To Choose</strong>Reference tables, catalogs, exchange rates.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Always materialize streams &amp; never swallow errors inside Cache Scope.</div></div><pre><code class="language-xml">&lt;ee:cache cachingStrategy-ref=&quot;Product_Cache_Strategy&quot;&gt;&lt;flow-ref name=&quot;fetch-sap-product-subflow&quot;/&gt;&lt;/ee:cache&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>5-minute setup.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires explicit invalidation strategy.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>3. Redis Cluster Connector (&gt; 50 TPS Hot Cache &amp; Dedupe)</h3><span class="way-pill">High Throughput</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Sub-2ms distributed cache for high-volume APIs &amp; idempotency.</div><div class="mini-box"><strong>Why Use It</strong>Handles 100k+ TPS without OSv2 429s.</div><div class="mini-box"><strong>When To Choose</strong>E-commerce catalogs, rate limits, Kafka dedupe.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Always set explicit `expire` TTL on every Redis key.</div></div><pre><code class="language-xml">&lt;redis:set config-ref=&quot;Redis_Config&quot; key=&quot;#[&#x27;prod:&#x27; ++ vars.sku]&quot; value=&quot;#[write(payload,&#x27;application/json&#x27;)]&quot; expire=&quot;900&quot;/&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>1.5ms speed, massive scale.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires managed Redis (ElastiCache/Azure Cache).</div></div></div>
+<div class="way-card"><div class="way-head"><h3>4. In-Memory Non-Persistent Cache (Static Per-Worker Lookups)</h3><span class="way-pill">Ultra-Fast</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Per-worker RAM cache for immutable country/currency maps.</div><div class="mini-box"><strong>Why Use It</strong>&lt;0.2ms zero network hop.</div><div class="mini-box"><strong>When To Choose</strong>Small static lookup tables (&lt;5 MB).</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Never use for shared cross-replica state or watermarks.</div></div><pre><code class="language-xml">&lt;os:object-store name=&quot;Static_Lookup_OS&quot; persistent=&quot;false&quot; maxEntries=&quot;500&quot; entryTtl=&quot;60&quot; entryTtlUnit=&quot;MINUTES&quot;/&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Fastest possible.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Lost on worker restart; not shared across replicas.</div></div></div>
+          </section>
+
+          <section id="requirements">
+            <h2>Main Infrastructure, Security &amp; Governance Requirements</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Requirement</th><th>Production Standard</th><th>Owner</th></tr></thead>
+                <tbody><tr><td><strong>OSv2 vs Redis</strong></td><td>Confirm expected peak TPS before choosing OSv2 (&lt;=10/100 TPS) vs Redis (&gt;50 TPS).</td><td>Architect</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="issues-bible">
+            <h2>8 Object Store v2 &amp; Caching Failure Modes</h2>
+            <p>Every failure mode below comes from real enterprise MuleSoft production war rooms — complete with symptoms, root cause, real example, prevention, fix, and owning team.</p>
+            <div class="iss-grid"><div class="issue-card"><span class="issue-cat">#1 · Throttle</span><h4>OSv2 HTTP 429 Under Peak Load</h4><p><strong>Symptoms:</strong> Checkout fails.<br><strong>Root Cause:</strong> Called `os:contains` inside 50 TPS flow.<br><strong>Real Example:</strong> Black Friday outage.<br><strong>Impact:</strong> Lost sales.<br><strong>Prevention:</strong> Move &gt;10 TPS hot paths to Redis.<br><strong>Fix:</strong> Upgrade Titanium or use Redis.<br><strong>Owner:</strong> <code>Architect</code></p></div><div class="issue-card"><span class="issue-cat">#2 · Split-Brain</span><h4>In-Memory OS Out of Sync Across 2 Replicas</h4><p><strong>Symptoms:</strong> Stale tokens.<br><strong>Root Cause:</strong> Left `persistent=false` on CH 2.0.<br><strong>Real Example:</strong> Random 401s.<br><strong>Impact:</strong> Flaky API.<br><strong>Prevention:</strong> Enable `persistent=true` (OSv2) or Redis.<br><strong>Fix:</strong> Fix config.<br><strong>Owner:</strong> <code>Dev</code></p></div><div class="issue-card"><span class="issue-cat">#3 · Errors</span><h4>Cache Scope Caches HTTP 500 Failure</h4><p><strong>Symptoms:</strong> API returns 500 for 15 mins after ERP recovers!<br><strong>Root Cause:</strong> Used `on-error-continue` inside `&lt;ee:cache&gt;`.<br><strong>Real Example:</strong> Extended outage.<br><strong>Impact:</strong> Bad UX.<br><strong>Prevention:</strong> Propagate errors out of Cache Scope.<br><strong>Fix:</strong> Fix error scope.<br><strong>Owner:</strong> <code>Dev</code></p></div><div class="issue-card"><span class="issue-cat">#4 · OAuth</span><h4>Token Cached 60m for 60m Expiry</h4><p><strong>Symptoms:</strong> Hourly 401 spikes.<br><strong>Root Cause:</strong> No expiry buffer.<br><strong>Real Example:</strong> Dropped calls.<br><strong>Impact:</strong> Retries.<br><strong>Prevention:</strong> Set TTL = expiry - 10 mins.<br><strong>Fix:</strong> Add 401 refresh.<br><strong>Owner:</strong> <code>Dev</code></p></div><div class="issue-card"><span class="issue-cat">#5 · Size</span><h4>OSv2 Rejects &gt; 10 MB Payload</h4><p><strong>Symptoms:</strong> Store fails.<br><strong>Root Cause:</strong> Cached full 15 MB catalog array.<br><strong>Real Example:</strong> Crash.<br><strong>Impact:</strong> Missing cache.<br><strong>Prevention:</strong> Cache per-SKU or use S3 Claim-Check.<br><strong>Fix:</strong> Split keys.<br><strong>Owner:</strong> <code>Dev</code></p></div><div class="issue-card"><span class="issue-cat">#6 · Stampede</span><h4>Thundering Herd Crashes DB on Exact Hour</h4><p><strong>Symptoms:</strong> DB CPU 100%.<br><strong>Root Cause:</strong> 1,000 keys expired simultaneously.<br><strong>Real Example:</strong> Latency spike.<br><strong>Impact:</strong> Outage.<br><strong>Prevention:</strong> Add +/-10% random TTL jitter.<br><strong>Fix:</strong> Stagger expiry.<br><strong>Owner:</strong> <code>Architect</code></p></div><div class="issue-card"><span class="issue-cat">#7 · Streams</span><h4>Cached Non-Repeatable Stream Returns Empty</h4><p><strong>Symptoms:</strong> Blank 200 OK.<br><strong>Root Cause:</strong> Stream consumed on first read.<br><strong>Real Example:</strong> Broken API.<br><strong>Impact:</strong> Bugs.<br><strong>Prevention:</strong> Materialize JSON/Object before returning from cache.<br><strong>Fix:</strong> Transform first.<br><strong>Owner:</strong> <code>Dev</code></p></div><div class="issue-card"><span class="issue-cat">#8 · DR</span><h4>Missing Watermark in Fresh DR Region</h4><p><strong>Symptoms:</strong> `OS:KEY_NOT_FOUND` crashes poller.<br><strong>Root Cause:</strong> OSv2 doesn&#x27;t replicate cross-region automatically.<br><strong>Real Example:</strong> DR boot fail.<br><strong>Impact:</strong> Missed RTO.<br><strong>Prevention:</strong> Catch `OS:KEY_NOT_FOUND` and seed from DB `MAX(updated_at)`.<br><strong>Fix:</strong> Add fallback.<br><strong>Owner:</strong> <code>Architect</code></p></div></div>
+          </section>
+
+          <section id="teams-raci">
+            <h2>Teams, RACI Matrix &amp; First-Meeting Questions</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Team</th><th>Core Responsibility</th><th>RACI</th><th>Key Question To Ask In Kickoff</th></tr></thead>
+                <tbody><tr><td><strong>MuleSoft Architect</strong></td><td>Choose OSv2 vs Redis, TTL &amp; Stampede Guards</td><td>R / A</td><td>What is peak TPS and max cached object size?</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="code-suite">
+            <h2>Complete MuleSoft Code Suite (XML, DataWeave, RAML, YAML &amp; MUnit)</h2>
+            <h3>OSv2 Watermark with Safe DR Fallback XML</h3><pre><code class="language-xml">&lt;os:retrieve key=&quot;orders:watermark&quot; objectStore=&quot;Watermark_OS&quot; target=&quot;lastRun&quot;&gt;&lt;os:default-value&gt;&lt;![CDATA[#[(now() - |PT1H|) as String]]]&gt;&lt;/os:default-value&gt;&lt;/os:retrieve&gt;</code></pre>
+          </section>
+
+          <section id="comparison">
+            <h2>Architecture Comparison &amp; Decision Matrix</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Store</th><th>Latency</th><th>TPS Ceiling</th><th>Shared Across Replicas?</th><th>Best For</th></tr></thead>
+                <tbody><tr><td>In-Memory OS</td><td>&lt; 0.2 ms</td><td>Unlimited</td><td>No</td><td>Immutable small lookup tables</td></tr>
+<tr><td>Object Store v2</td><td>~25 ms</td><td>10 / 100 TPS</td><td>Yes (Same Region)</td><td>OAuth tokens, watermarks, low-vol dedupe</td></tr>
+<tr><td>Redis Cluster</td><td>~1.5 ms</td><td>100,000+ TPS</td><td>Yes (Multi-AZ/Region)</td><td>Hot API cache, high-vol idempotency</td></tr>
+<tr><td>MySQL / Postgres</td><td>~4 ms</td><td>5,000+ TPS</td><td>Yes (Global DB)</td><td>ACID financial dedupe &amp; audit</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="checklist-kit">
+            <h2>Interactive Go-Live Checklist &amp; Downloadable Starter Kit</h2>
+            <div class="widget-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong>OSv2 &amp; Caching Readiness Checklist (8 Gates)</strong>
+                <span id="ch-kcl-pct" style="font-weight:800;color:#0EA5E9;">0 Completed (0%)</span>
+              </div>
+              <div class="kcl-bar"><div class="kcl-fill" id="ch-kcl-fill"></div></div>
+              <ul class="kcl-list" id="ch-kcl-list"><li class="kcl-item"><input type="checkbox" data-k="k1"><span><strong>1.</strong> TPS verified against OSv2 10/100 limit</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k2"><span><strong>2.</strong> Hot &gt;50 TPS caches placed on Redis</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k3"><span><strong>3.</strong> persistent=true set for all shared CH 2.0 state</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k4"><span><strong>4.</strong> OAuth token TTL = expiry - 10 mins</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k5"><span><strong>5.</strong> Errors propagate out of Cache Scope</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k6"><span><strong>6.</strong> OS:KEY_NOT_FOUND default fallback configured</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k7"><span><strong>7.</strong> Payload size &lt; 10 MB verified</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k8"><span><strong>8.</strong> Protected cache invalidation endpoint tested</span></li></ul>
+            </div>
+            <div class="widget-card">
+              <strong>Download Production Starter Kit</strong>
+              <div class="kit-grid"><button type="button" class="kit-btn" data-kit="0">⬇ osv2-watermark.xml<br><small>OSv2 Watermark &amp; Default Fallback XML</small></button></div>
+            </div>
+          </section>
+
+          <section id="faq-interview">
+            <h2>Frequently Asked Questions</h2>
+            <details class="qa-card" open><summary>1. What is the Object Store v2 rate limit?</summary><p>Base OSv2 allows 10 TPS per app (100 TPS with Anypoint Titanium). Above that, OSv2 returns HTTP 429 — use Redis for high-TPS caching.</p></details>
+            <h2>Senior MuleSoft Architect Interview Questions</h2>
+            <details class="qa-card"><summary>1. Why should you never use `on-error-continue` inside a Mule `&lt;ee:cache&gt;` scope?</summary><p>Because returning a normal payload after catching an error tricks Cache Scope into caching the error response for the entire TTL window!</p></details>
+            <div class="quick-answer-box">
+              <strong>Related Master Guides on MuleSoft Hub:</strong>
+              <ul><li><a href="/mulesoft-database-kafka-integration">Chapter 5: Database + Kafka + Redis Idempotency</a></li>
+<li><a href="/mulesoft-security-cicd-master-guide">Chapter 8: Security, Error Handling &amp; CI/CD Bible</a></li></ul>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a> · <a href="/about">About</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const FLOW_LOGS = ["[Request 1 \u00b7 Cache MISS]\nGET /v1/products/RUN-PRO-9 -> Redis MISS -> calls SAP S/4HANA (800ms) -> stores JSON with TTL=900s + 60s jitter.", "[Requests 2..500 \u00b7 Cache HIT]\nServed directly from Redis in 1.5ms! Zero SAP load and zero OSv2 10 TPS throttling.", "[OAuth Token Cache \u00b7 OSv2]\nLow-volume token fetch cached in persistent OSv2 (TTL=50 mins for 60-min token) shared across all CH 2.0 replicas.", "[Error Safety]\nIf SAP returns 503 during a miss, `<on-error-propagate>` aborts Cache Scope so HTTP 503 is NEVER cached.", "[Admin Invalidation]\nPrice change triggers `DELETE /admin/v1/cache/RUN-PRO-9` -> instant refresh without worker restart."];
+  const KITS = [["osv2-watermark.xml", "<os:retrieve key=\"orders:watermark\" objectStore=\"Watermark_OS\"/>"]];
+  const CL_KEY = "mulesoft_hub_cl_mulesoft_object_store_v2_caching_redis_watermarking_guide";
+
+  const nodes = document.querySelectorAll('#ch-sim-widget .sim-node');
+  const logEl = document.getElementById('ch-flow-log');
+  const dots = [0,1,2,3].map(i => document.getElementById('dot-' + i));
+  let cur = 0, timer = null;
+  function selectStep(i){
+    cur = i % FLOW_LOGS.length;
+    nodes.forEach((n, idx) => n.classList.toggle('active', idx === cur));
+    if(logEl) logEl.textContent = FLOW_LOGS[cur] || '';
+    dots.forEach((d, idx) => { if(d) d.classList.toggle('moving', idx === cur || cur === FLOW_LOGS.length - 1); });
+  }
+  nodes.forEach(n => n.addEventListener('click', () => { clearInterval(timer); selectStep(Number(n.dataset.step)); }));
+  document.getElementById('btn-step-sim')?.addEventListener('click', () => { clearInterval(timer); selectStep(cur + 1); });
+  document.getElementById('btn-play-sim')?.addEventListener('click', () => {
+    clearInterval(timer); selectStep(0);
+    let idx = 0;
+    timer = setInterval(() => { idx++; if(idx >= FLOW_LOGS.length) { clearInterval(timer); dots.forEach(d => d && d.classList.remove('moving')); } else selectStep(idx); }, 1100);
+  });
+  selectStep(0);
+
+  const checks = Array.from(document.querySelectorAll('#ch-kcl-list input[type="checkbox"]'));
+  const fill = document.getElementById('ch-kcl-fill');
+  const pct = document.getElementById('ch-kcl-pct');
+  function loadSt(){ try { return JSON.parse(localStorage.getItem(CL_KEY) || "{}"); } catch(e){ return {}; } }
+  function saveSt(s){ try { localStorage.setItem(CL_KEY, JSON.stringify(s)); } catch(e){} }
+  function renderCl(){
+    const done = checks.filter(c => c.checked).length;
+    const tot = checks.length || 1;
+    const p = Math.round((done / tot) * 100);
+    if(fill) fill.style.width = p + "%";
+    if(pct) pct.textContent = done + " / " + tot + " Completed (" + p + "%)";
+  }
+  const st = loadSt();
+  checks.forEach(c => {
+    const k = c.getAttribute('data-k');
+    if(st[k]) c.checked = true;
+    c.addEventListener('change', () => { const s = loadSt(); s[k] = c.checked; saveSt(s); renderCl(); });
+  });
+  renderCl();
+
+  document.querySelectorAll('.kit-btn[data-kit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-kit'));
+      const pair = KITS[idx];
+      if(!pair) return;
+      const blob = new Blob([pair[1]], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = pair[0];
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 250);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -71,6 +71,8 @@ def parse_index_cards(index_html: str) -> list[dict]:
 
 
 def default_date_for(href: str) -> str:
+    if any(k in href for k in ("mulesoft-file-sftp-ftps", "mulesoft-salesforce-pubsub-grpc", "mulesoft-munit-3-testing", "mulesoft-object-store-v2-caching", "mulesoft-soap-wsdl-web-service", "mulesoft-anypoint-governance-business-groups")):
+        return "2026-12-20"
     if any(k in href for k in ("mule-4-6-lts-end-of-support", "mulesoft-agent-network-2-hyperforce", "cloudhub-2-multi-region-outage")):
         return "2026-12-15"
     if any(k in href for k in ("salesforce-connected-apps-retirement", "mulesoft-email-integration-all-ways", "mulesoft-database-kafka-integration", "mulesoft-ai-agents-mcp-server", "mulesoft-security-cicd-master-guide")):

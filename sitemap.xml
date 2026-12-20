@@ -372,4 +372,40 @@
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-file-sftp-ftps-s3-blob-pgp-integration</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-salesforce-pubsub-grpc-composite-bulk-cdc-guide</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-munit-3-testing-mocking-coverage-master-guide</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-object-store-v2-caching-redis-watermarking-guide</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-soap-wsdl-web-service-consumer-xml-modernization-guide</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-anypoint-governance-business-groups-vcore-sizing-guide</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
 </urlset>

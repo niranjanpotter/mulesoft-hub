@@ -40,7 +40,7 @@ MH_NON_GUIDE_ROOT = {
 
 EIH_TRUST_PAGES = {"about.html", "privacy.html", "404.html"}
 
-EIH_DOTS_COUNT = 17
+EIH_DOTS_COUNT = 18
 
 MH_URL = "https://mulesoft.niranjanpotter.dpdns.org"
 GH_URL = "https://niranjanpotter.github.io"
@@ -109,7 +109,7 @@ def fix_mulesoft_hub(gt: dict[str, int]) -> int:
         txt = re.sub(r"\b\d+ Interview Q&amp;As\b", f"{q} Interview Q&amp;As", txt)
         txt = re.sub(r"\b\d+ scenario Q&amp;As\b", f"{q} scenario Q&amp;As", txt)
         txt = re.sub(r"\b\d+ scenario Q&As\b", f"{q} scenario Q&As", txt)
-        txt = re.sub(r"\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60)\+?\s+MuleSoft Setup Guides\b", f"{g} MuleSoft Setup Guides", txt)
+        txt = re.sub(r"\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)\+?\s+MuleSoft Setup Guides\b", f"{g} MuleSoft Setup Guides", txt)
         txt = re.sub(r"\bAll \d+ MuleSoft Blogs\b", f"All {g} MuleSoft Blogs", txt)
         if txt != orig:
             fp.write_text(txt, encoding="utf-8")
@@ -228,16 +228,20 @@ def _canonical_eih_tail(qa_count: int, guide_count: int, indent: str) -> str:
         f'{indent}  <span class="dots-tool-title">🛡️ 14. MuleGuard: VS Code &amp; Maven Suite ↗</span>\n'
         f'{indent}  <span class="dots-tool-sub">Enterprise code review, security scanner, DataWeave advisor &amp; CI/CD quality gate</span>\n'
         f"{indent}</a>\n"
+        f'{indent}<a class="dots-tool-item" href="/cloudhub2-vcore-sizing-capacity-calculator" style="border: 1px solid rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.06);">\n'
+        f'{indent}  <span class="dots-tool-title">☁️ 15. CloudHub 2.0 vCore Sizing Calculator</span>\n'
+        f'{indent}  <span class="dots-tool-sub">Interactive HA/DR vCore, RAM headroom &amp; FinOps estimator + pom.xml</span>\n'
+        f"{indent}</a>\n"
         f'{indent}<a class="dots-tool-item" href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">\n'
-        f'{indent}  <span class="dots-tool-title">📘 15. MuleSoft {qa_count} Q&amp;A Interview Hub ↗</span>\n'
+        f'{indent}  <span class="dots-tool-title">📘 16. MuleSoft {qa_count} Q&amp;A Interview Hub ↗</span>\n'
         f'{indent}  <span class="dots-tool-sub">Interactive Mule 4, DataWeave 2.0 &amp; CloudHub 2.0 scenario simulator</span>\n'
         f"{indent}</a>\n"
         f'{indent}<a class="dots-tool-item" href="https://mulesoft.niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">\n'
-        f'{indent}  <span class="dots-tool-title">📝 16. {guide_count} MuleSoft Production Guides ↗</span>\n'
+        f'{indent}  <span class="dots-tool-title">📝 17. {guide_count} MuleSoft Production Guides ↗</span>\n'
         f'{indent}  <span class="dots-tool-sub">End-to-end setup labs: Mule 4.13, DW 2.13 JWT, Vibes, ACB &amp; Agent Fabric</span>\n'
         f"{indent}</a>\n"
         f'{indent}<a class="dots-tool-item" href="https://niranjanprofile.vercel.app/" target="_blank" rel="noopener noreferrer">\n'
-        f'{indent}  <span class="dots-tool-title">🌐 17. Niranjan\'s Architect Portfolio ↗</span>\n'
+        f'{indent}  <span class="dots-tool-title">🌐 18. Niranjan\'s Architect Portfolio ↗</span>\n'
         f'{indent}  <span class="dots-tool-sub">Certifications, enterprise integration case studies &amp; contact</span>\n'
         f"{indent}</a>"
     )
@@ -258,8 +262,8 @@ def fix_eih(gt: dict[str, int]) -> int:
             txt,
         )
         txt = re.sub(
-            r"📝 16\. \d+ MuleSoft Production Guides ↗",
-            f"📝 16. {g} MuleSoft Production Guides ↗",
+            r"📝 17\. \d+ MuleSoft Production Guides ↗",
+            f"📝 17. {g} MuleSoft Production Guides ↗",
             txt,
         )
         txt = re.sub(
@@ -273,21 +277,25 @@ def fix_eih(gt: dict[str, int]) -> int:
             txt,
         )
         txt = re.sub(
-            r"📘 (?:15\.\s+)?MuleSoft \d+ Q&amp;A",
-            lambda m: f"📘 {'15. ' if '15.' in m.group(0) else ''}MuleSoft {q} Q&amp;A",
+            r"📘 (?:16\.\s+)?MuleSoft \d+ Q&amp;A",
+            lambda m: f"📘 {'16. ' if '16.' in m.group(0) else ''}MuleSoft {q} Q&amp;A",
             txt,
         )
         txt = re.sub(r"\bMuleSoft \d+ Q&amp;A Hub\b", f"MuleSoft {q} Q&amp;A Hub", txt)
 
-        # Upgrade 15-item tail (14=Q&A, 15=Portfolio) -> canonical 17-item tail
-        pat_15 = re.compile(
-            r'([ \t]*)<a class="dots-tool-item"[^>]*href="https://niranjanpotter\.github\.io/"[^>]*>.*?'
-            r'14\. MuleSoft \d+ Q&amp;A Interview Hub ↗</span>.*?</a>\s*'
+        # Upgrade 17-item tail (14=MuleGuard..17=Portfolio) -> canonical 18-item tail
+        pat_17 = re.compile(
+            r'([ \t]*)<a class="dots-tool-item"[^>]*href="/muleguard"[^>]*>.*?'
+            r'14\. MuleGuard: VS Code &amp; Maven Suite ↗</span>.*?</a>\s*'
+            r'<a class="dots-tool-item"[^>]*href="https://niranjanpotter\.github\.io/"[^>]*>.*?'
+            r'15\. MuleSoft \d+ Q&amp;A Interview Hub ↗</span>.*?</a>\s*'
+            r'<a class="dots-tool-item"[^>]*href="https://mulesoft\.niranjanpotter\.dpdns\.org/"[^>]*>.*?'
+            r'16\. \d+ MuleSoft Production Guides ↗</span>.*?</a>\s*'
             r'<a class="dots-tool-item"[^>]*href="https://niranjanprofile\.vercel\.app/"[^>]*>.*?'
-            r'15\. Niranjan\'s Architect Portfolio ↗</span>.*?</a>',
+            r'17\. Niranjan\'s Architect Portfolio ↗</span>.*?</a>',
             re.S,
         )
-        txt = pat_15.sub(lambda m: _canonical_eih_tail(q, g, m.group(1)), txt, count=1)
+        txt = pat_17.sub(lambda m: _canonical_eih_tail(q, g, m.group(1)), txt, count=1)
 
         if txt != orig:
             fp.write_text(txt, encoding="utf-8")
@@ -322,7 +330,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append(f"[mulesoft-hub] index.html filter pill missing 'All Guides ({g})'")
 
     mh_stale_rx = re.compile(
-        r"\b(?:268|308)\s+(?:Interview|scenario)\s+Q&|\b(?:36|38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60)\+?\s+(?:free\s+|hands-on\s+|End-to-End\s+|MuleSoft\s+|Setup\s+|Production\s+)*(?:guides|blogs)\b",
+        r"\b(?:268|308)\s+(?:Interview|scenario)\s+Q&|\b(?:36|38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)\+?\s+(?:free\s+|hands-on\s+|End-to-End\s+|MuleSoft\s+|Setup\s+|Production\s+)*(?:guides|blogs)\b",
         re.I,
     )
     for fp in get_mh_guide_files() + [MH_ROOT / "index.html"]:
@@ -371,7 +379,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append(f"[github.io] feed.xml items={gh_fd_items}, expected {gt['topic_count'] + 1}")
 
     gh_stale_rx = re.compile(
-        r"\b(?:268|308)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60)-?guide\b|\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60)\s+(?:Free\s+)?(?:MuleSoft\s+)?(?:Setup|Production)\s+Guides\b",
+        r"\b(?:268|308)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)-?guide\b|\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)\s+(?:Free\s+)?(?:MuleSoft\s+)?(?:Setup|Production)\s+Guides\b",
         re.I,
     )
     for fp in (
@@ -405,7 +413,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append(f"[eih] feed.xml items={eih_fd_items}, expected {len(eih_htmls)}")
 
     eih_stale_rx = re.compile(
-        r"\b(?:268|308)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44)\s+(?:MuleSoft|Hands-On)\b|Filter 15 tools",
+        r"\b(?:268|308)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44|61|62|63|64|65|66)\s+(?:MuleSoft|Hands-On)\b|Filter (?:15|17) tools",
         re.I,
     )
     for fp in eih_htmls:
@@ -421,11 +429,11 @@ def check_local(gt: dict[str, int]) -> list[str]:
                 nums.append(parsed)
                 if parsed != idx:
                     failures.append(f"[eih] {fp.name}: menu numbering mismatch at slot {idx} -> '{html_lib.unescape(it)}'")
-            if len(items) >= 16:
-                if f"{q} Q&amp;A" not in items[14]:
-                    failures.append(f"[eih] {fp.name}: item 15 missing '{q} Q&amp;A' -> '{items[14]}'")
-                if f"{g} MuleSoft Production Guides" not in items[15]:
-                    failures.append(f"[eih] {fp.name}: item 16 missing '{g} MuleSoft Production Guides' -> '{items[15]}'")
+            if len(items) >= 17:
+                if f"{q} Q&amp;A" not in items[15]:
+                    failures.append(f"[eih] {fp.name}: item 16 missing '{q} Q&amp;A' -> '{items[15]}'")
+                if f"{g} MuleSoft Production Guides" not in items[16]:
+                    failures.append(f"[eih] {fp.name}: item 17 missing '{g} MuleSoft Production Guides' -> '{items[16]}'")
         ph = re.findall(r'id="dots-search-input"[^>]*placeholder="([^"]+)"', t)
         if not ph or f"Filter {d} tools" not in ph[0]:
             failures.append(f"[eih] {fp.name}: dots-search placeholder={ph}, expected 'Filter {d} tools...'")

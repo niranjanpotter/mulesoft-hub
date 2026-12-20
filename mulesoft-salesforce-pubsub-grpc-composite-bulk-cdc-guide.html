@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Chapter 4: MuleSoft Salesforce Pub/Sub gRPC, Composite, Bulk &amp; CDC</title>
+  <meta name="description" content="Chapter 4 Master Guide: Complete MuleSoft + Salesforce integration covering Pub/Sub API (gRPC + Avro), Change Data Capture (CDC), Replay ID watermarking, Composite Graph, Bulk API 2.0 &amp; External Client Apps.">
+  <meta name="keywords" content="MuleSoft Salesforce Pub Sub API gRPC, MuleSoft Salesforce CDC Replay ID, MuleSoft Salesforce Composite Graph, MuleSoft Salesforce Bulk API 2.0, Salesforce Bidirectional Sync Infinite Loop, Salesforce Connector v11.5.2">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-salesforce-pubsub-grpc-composite-bulk-cdc-guide">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Chapter 4: MuleSoft + Salesforce End-to-End — Pub/Sub API (gRPC), Composite Graph, Bulk API 2.0 &amp; CDC">
+  <meta property="og:description" content="Chapter 4 Master Guide: Complete MuleSoft + Salesforce integration covering Pub/Sub API (gRPC + Avro), Change Data Capture (CDC), Replay ID watermarking, Composite Graph, Bulk API 2.0 &amp; External Client Apps.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-salesforce-pubsub-grpc-composite-bulk-cdc-guide">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/complete-pillars/ch4-salesforce-e2e-hero.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/complete-pillars/ch4-salesforce-e2e-hero.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Chapter 4: MuleSoft + Salesforce End-to-End \u2014 Pub/Sub API (gRPC), Composite Graph, Bulk API 2.0 & CDC", "description": "Chapter 4 Master Guide: Complete MuleSoft + Salesforce integration covering Pub/Sub API (gRPC + Avro), Change Data Capture (CDC), Replay ID watermarking, Composite Graph, Bulk API 2.0 & External Client Apps.", "proficiencyLevel": "Expert", "keywords": ["MuleSoft Salesforce Pub Sub API gRPC", "MuleSoft Salesforce CDC Replay ID", "MuleSoft Salesforce Composite Graph", "MuleSoft Salesforce Bulk API 2.0", "Salesforce Bidirectional Sync Infinite Loop", "Salesforce Connector v11.5.2"], "author": {"@type": "Person", "name": "Niranjan Potter", "url": "https://www.linkedin.com/in/niranjan-potter-551b49171"}, "publisher": {"@type": "Organization", "name": "MuleSoft Engineering Blog", "url": "https://mulesoft.niranjanpotter.dpdns.org/"}, "datePublished": "2026-12-20", "dateModified": "2026-12-20", "mainEntityOfPage": "https://mulesoft.niranjanpotter.dpdns.org/mulesoft-salesforce-pubsub-grpc-composite-bulk-cdc-guide", "image": "https://mulesoft.niranjanpotter.dpdns.org/assets/img/complete-pillars/ch4-salesforce-e2e-hero.png", "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".quick-answer-box", "h1"]}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Build a Bi-Directional Salesforce <-> ERP Integration with Pub/Sub gRPC & Bulk API 2.0", "step": [{"@type": "HowToStep", "position": 1, "name": "Authenticate via External Client App (Client Credentials / JWT)", "text": "Eliminate retiring OAuth Username-Password (20 Feb 2027) using dedicated API-Only integration user."}, {"@type": "HowToStep", "position": 2, "name": "Subscribe to CDC / Platform Events via Pub/Sub API (gRPC)", "text": "Decode Avro payload, skip events where commitUser == muleUserId, and persist Replay ID after ERP commit."}, {"@type": "HowToStep", "position": 3, "name": "Write Multi-Object Hierarchies with Composite Graph", "text": "Create Account + Contact + Opportunity atomically in a single ACID call (allOrNone=true)."}, {"@type": "HowToStep", "position": 4, "name": "Load >10k Records via Bulk API 2.0 & Monitor API Limits", "text": "Check Sforce-Limit-Info headers and route Bulk Failed Results CSV to Anypoint MQ DLQ."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why should I move from Salesforce Streaming API (CometD) to Pub/Sub API (gRPC)?", "acceptedAnswer": {"@type": "Answer", "text": "Pub/Sub API runs over binary HTTP/2 gRPC with Avro schemas and built-in pull-based flow control, delivering up to 10x higher throughput and far fewer disconnect storms than CometD."}}, {"@type": "Question", "name": "How do you stop an infinite sync loop between Salesforce and SAP?", "acceptedAnswer": {"@type": "Answer", "text": "Check `payload.ChangeEventHeader.commitUser != p('sf.muleIntegrationUserId')` on every incoming CDC event so updates written by MuleSoft itself are immediately ignored."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mulesoft.niranjanpotter.dpdns.org/"}, {"@type": "ListItem", "position": 2, "name": "Chapter 4: MuleSoft + Salesforce End-to-End Integration", "item": "https://mulesoft.niranjanpotter.dpdns.org/mulesoft-salesforce-pubsub-grpc-composite-bulk-cdc-guide"}]}</script>
+  <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+  <style>
+    .post-layout { grid-template-columns: 280px minmax(0, 1fr) !important; align-items: start; gap: 28px; }
+    .post-toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    .post-header-ch { background: linear-gradient(135deg, #050C1D 0%, #0C234B 55%, #073348 100%); color: #F8FAFC; padding: 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,0.34); margin-bottom: 22px; }
+    .post-header-ch h1 { color: #FFFFFF; margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.18; }
+    .post-header-ch .post-kicker { color: #38BDF8; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block; }
+    .post-header-ch .post-lede { color: #CBD5E1; font-size: 1.02rem; max-width: 78ch; margin: 0 0 16px; }
+    .post-header-ch .post-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.84rem; color: #E2E8F0; align-items: center; }
+    .trend-pill-ch { background: rgba(16,185,129,0.2); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .quick-answer-box { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.34); border-left: 5px solid #0EA5E9; border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+    .mobile-toc-wrap { display: none; margin: 16px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    figure.guide-fig { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .widget-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 20px 0; box-shadow: var(--shadow-sm); }
+    .widget-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .btn-pri { cursor: pointer; padding: 8px 15px; border-radius: 9px; border: 1px solid #0284C7; background: linear-gradient(135deg, #0EA5E9, #0369A1); color: #FFFFFF; font-weight: 700; font-size: 0.84rem; }
+    .btn-sec { cursor: pointer; padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-weight: 600; font-size: 0.82rem; }
+    .sim-track { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr) 36px minmax(0, 1fr); gap: 4px; align-items: center; padding: 8px 0; }
+    @media (max-width: 900px) { .sim-track { grid-template-columns: minmax(0, 1fr); gap: 8px; } .sim-pipe { height: 20px; border-top: 0 !important; border-left: 2px dashed var(--border); margin-left: 16px; } }
+    .sim-node { background: var(--surface-alt); border: 2px solid var(--border); border-radius: 12px; padding: 11px 9px; text-align: center; cursor: pointer; transition: transform .2s, border-color .2s; min-width: 0; }
+    .sim-node:hover, .sim-node.active { transform: translateY(-2px); border-color: #0EA5E9; box-shadow: 0 8px 20px -10px rgba(14,165,233,0.45); }
+    .sim-node strong { display: block; font-size: 0.82rem; margin: 4px 0 2px; }
+    .sim-node small { display: block; font-size: 0.72rem; color: var(--muted); }
+    .sn-badge { display: inline-block; font-size: 0.67rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(14,165,233,0.16); color: var(--link); }
+    .sim-pipe { position: relative; text-align: center; font-size: 0.7rem; color: var(--muted); border-top: 2px dashed var(--border); padding-top: 4px; }
+    .sim-dot { width: 10px; height: 10px; border-radius: 50%; background: #10B981; box-shadow: 0 0 10px #10B981; position: absolute; top: -6px; left: 0; opacity: 0; }
+    .sim-dot.moving { opacity: 1; animation: chDot 1.05s linear infinite; }
+    @keyframes chDot { from { left: 0; } to { left: calc(100% - 10px); } }
+    .fl-log { background: #0B1120; color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 13px 15px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.3); white-space: pre-wrap; margin-top: 10px; overflow-wrap: anywhere; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi-tile { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .kpi-tile span { font-size: 0.74rem; color: var(--muted); display: block; }
+    .kpi-tile strong { font-size: 1.25rem; font-weight: 800; color: #10B981; display: block; margin-top: 2px; }
+    .way-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
+    .way-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+    .way-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(14,165,233,0.14); color: var(--link); }
+    .qa-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; margin: 12px 0; }
+    .mini-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; font-size: 0.87rem; }
+    .mini-box strong { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--link); margin-bottom: 4px; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; background: var(--surface); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .iss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+    .issue-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 15px; font-size: 0.85rem; }
+    .issue-card h4 { margin: 4px 0 8px; font-size: 0.95rem; color: var(--navy); }
+    .issue-cat { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; background: rgba(245,158,11,0.16); color: #D97706; }
+    [data-theme="dark"] .issue-cat { color: #FBBF24; }
+    .charts-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; margin: 16px 0; }
+    .chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .bar-row { margin: 10px 0; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 12px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; display: flex; gap: 3px; }
+    .bar-rag { background: linear-gradient(90deg, #0EA5E9, #10B981); border-radius: 999px; }
+    .bar-norag { background: #EF4444; border-radius: 999px; opacity: 0.75; }
+    .kcl-bar { height: 10px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; margin: 8px 0 14px; border: 1px solid var(--border); }
+    .kcl-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0EA5E9, #10B981); transition: width .2s; }
+    .kcl-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 8px; }
+    .kcl-item { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; padding: 9px 11px; background: var(--surface-alt); border-radius: 8px; cursor: pointer; }
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+    .kit-btn { cursor: pointer; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--mule-blue); background: var(--surface-alt); color: var(--text); font-weight: 700; font-size: 0.82rem; text-align: left; }
+    .kit-btn:hover { background: var(--mule-blue); color: #FFFFFF; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 67 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 67 guides (Pub/Sub gRPC, CDC, Composite, Bulk 2.0...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Chapter 4: MuleSoft + Salesforce End-to-End Integration</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">Chapter 4 Contents</p>
+      <ol>
+        <li><a href="#overview">Architect Summary</a></li>
+        <li><a href="#animated-flow">Animated Pub/Sub gRPC + Bulk Flow</a></li>
+        <li><a href="#shopkart-scenario">CRM &lt;-&gt; SAP Bi-Directional Sync</a></li>
+        <li><a href="#visual-screens">3 Salesforce Architecture Visuals</a></li>
+        <li><a href="#all-ways">All 5 Salesforce API Patterns</a></li>
+        <li><a href="#requirements">ECA Auth, Limits &amp; Replay ID Reqs</a></li>
+        <li><a href="#issues-bible">12 Salesforce Production Issues</a></li>
+        <li><a href="#teams-raci">Teams &amp; RACI Matrix</a></li>
+        <li><a href="#code-suite">Pub/Sub gRPC, Composite &amp; Bulk XML</a></li>
+        <li><a href="#comparison">REST vs Composite vs Bulk vs Pub/Sub</a></li>
+        <li><a href="#checklist-kit">Go-Live Checklist &amp; Starter Kit</a></li>
+        <li><a href="#faq-interview">FAQs &amp; Architect Interviews</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header-ch">
+          <span class="post-kicker">Chapter 4 · MuleSoft Hub Master Guide · Dec 20, 2026</span>
+          <h1>Chapter 4: MuleSoft + Salesforce End-to-End — Pub/Sub API (gRPC), Composite Graph, Bulk API 2.0 &amp; CDC</h1>
+          <p class="post-lede">Complete Senior Architect blueprint for every Salesforce integration pattern in Mule 4 — migrating off legacy CometD to high-speed gRPC Pub/Sub API, preventing infinite bi-directional ERP sync loops, saving 95% of daily API quota via Composite Graph &amp; Bulk API 2.0, and authenticating with External Client Apps.</p>
+          <div class="post-meta">
+            <span class="trend-pill-ch">Chapter 4 · gRPC Pub/Sub + Bulk 2.0</span>
+            <span>Author: <strong>Niranjan Potter</strong></span>
+            <span>Updated: <strong>20 Dec 2026</strong></span>
+            <span>Read: <strong>28 min</strong></span>
+          </div>
+        </header>
+
+        <details class="mobile-toc-wrap widget-card">
+          <summary style="cursor:pointer;font-weight:800;">Jump to Chapter Section</summary>
+          <ol style="margin-top:10px;padding-left:20px;">
+            <li><a href="#overview">Architect Summary</a></li>
+            <li><a href="#animated-flow">Animated Pub/Sub gRPC + Bulk Flow</a></li>
+            <li><a href="#shopkart-scenario">CRM &lt;-&gt; SAP Bi-Directional Sync</a></li>
+            <li><a href="#visual-screens">3 Salesforce Architecture Visuals</a></li>
+            <li><a href="#all-ways">All 5 Salesforce API Patterns</a></li>
+            <li><a href="#requirements">ECA Auth, Limits &amp; Replay ID Reqs</a></li>
+            <li><a href="#issues-bible">12 Salesforce Production Issues</a></li>
+            <li><a href="#teams-raci">Teams &amp; RACI Matrix</a></li>
+            <li><a href="#code-suite">Pub/Sub gRPC, Composite &amp; Bulk XML</a></li>
+            <li><a href="#comparison">REST vs Composite vs Bulk vs Pub/Sub</a></li>
+            <li><a href="#checklist-kit">Go-Live Checklist &amp; Starter Kit</a></li>
+            <li><a href="#faq-interview">FAQs &amp; Architect Interviews</a></li>
+          </ol>
+        </details>
+
+        <div class="post-body">
+          <section id="overview">
+            <div class="quick-answer-box">
+              <strong>Architect Quick Summary</strong>
+              <p>Match the exact Salesforce API to your workload: use Pub/Sub API (gRPC + Avro) with persistent Object Store v2 Replay ID watermarking for real-time CRM-&gt;ERP events (filtering out MuleSoft&#x27;s own commitUser to stop infinite loops), Composite Graph for atomic multi-object parent+child writes, Bulk API 2.0 for &gt;10k record loads (saving 99% of daily API quota), and External Client App Client Credentials/JWT for 2027-ready authentication.</p>
+            </div>
+          </section>
+
+          <section id="animated-flow">
+            <h2>Interactive Animated Flow &amp; Performance Telemetry</h2>
+            <div class="widget-card" id="ch-sim-widget">
+              <div class="widget-head">
+                <strong>Live Salesforce CDC (Pub/Sub gRPC) &lt;-&gt; MuleSoft &lt;-&gt; SAP Bi-Directional Sync</strong>
+                <div>
+                  <button type="button" class="btn-pri" id="btn-play-sim">▶ Play Live Flow</button>
+                  <button type="button" class="btn-sec" id="btn-step-sim">Step →</button>
+                </div>
+              </div>
+              <div class="kpi-grid"><div class="kpi-tile"><span>Transport</span><strong id="kpi-0">gRPC HTTP/2</strong></div>
+<div class="kpi-tile"><span>Quota Saved</span><strong id="kpi-1">99.5%</strong></div>
+<div class="kpi-tile"><span>Loop Guard</span><strong id="kpi-2">commitUser</strong></div>
+<div class="kpi-tile"><span>Replay Buffer</span><strong id="kpi-3">72 Hours</strong></div>
+<div class="kpi-tile"><span>Bulk Speed</span><strong id="kpi-4">100k / 45s</strong></div></div>
+              <div class="sim-track"><div class="sim-node" data-step="0"><span class="sn-badge">CDC</span><strong>AccountChange</strong><small>gRPC Avro Event</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-0"></span>→</div>
+<div class="sim-node" data-step="1"><span class="sn-badge">LOOP</span><strong>Loop Guard</strong><small>Skip Mule User</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-1"></span>→</div>
+<div class="sim-node" data-step="2"><span class="sn-badge">MAP</span><strong>changedFields</strong><small>Patch Delta Only</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-2"></span>→</div>
+<div class="sim-node" data-step="3"><span class="sn-badge">SAP</span><strong>SAP S/4HANA</strong><small>Idempotent Patch</small></div>
+<div class="sim-pipe"><span class="sim-dot" id="dot-3"></span>→</div>
+<div class="sim-node" data-step="4"><span class="sn-badge">OSV2</span><strong>Save ReplayId</strong><small>Zero Event Loss</small></div></div>
+              <div class="fl-log" id="ch-flow-log"></div>
+            </div>
+            <div class="charts-2"><div class="chart-box"><h4>API Calls Used to Sync 100,000 Invoices</h4><div class="bar-row"><div class="bar-lbl"><span>Bulk API 2.0 (10 calls) vs Naive REST (200,000 calls)</span><span>1% vs 100%</span></div><div class="bar-track"><div class="bar-rag" style="width:1%"></div><div class="bar-norag" style="width:100%"></div></div></div></div><div class="chart-box"><h4>Event Throughput: Pub/Sub gRPC vs Legacy CometD</h4><div class="bar-row"><div class="bar-lbl"><span>Pub/Sub gRPC Binary Avro (10x faster)</span><span>95% vs 12%</span></div><div class="bar-track"><div class="bar-rag" style="width:95%"></div><div class="bar-norag" style="width:12%"></div></div></div></div></div>
+          </section>
+
+          <section id="shopkart-scenario">
+            <h2>Real-Time ShopKart Production Walkthrough</h2>
+            <p>Watch how MuleSoft keeps Salesforce Accounts and SAP S/4HANA Customers synchronized in real time using gRPC Pub/Sub API without ever triggering an infinite echo loop or blowing daily Salesforce API limits.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Stage</th><th>What Happens in Production</th><th>Real Payload / Event</th></tr></thead>
+                <tbody><tr><td><code>10:00:00</code></td><td><strong>Account Updated in CRM</strong></td><td>Sales rep updates Account Credit Limit in Salesforce.</td><td><code>ChangeEventHeader.changeType=UPDATE</code></td></tr>
+<tr><td><code>10:00:01</code></td><td><strong>Pub/Sub gRPC Listener</strong></td><td>MuleSoft receives Avro CDC event &amp; checks `commitUser`.</td><td><code>commitUser != muleUser -&gt; ALLOW</code></td></tr>
+<tr><td><code>10:00:02</code></td><td><strong>SAP OData PATCH</strong></td><td>MuleSoft patches ONLY `changedFields` in SAP S/4HANA.</td><td><code>PATCH /A_BusinessPartner(&#x27;C-9102&#x27;)</code></td></tr>
+<tr><td><code>10:00:02</code></td><td><strong>Replay ID Saved</strong></td><td>Persistent Object Store v2 records `replayId=9842104`.</td><td><code>OSv2 key=sf:cdc:account:replayId</code></td></tr>
+<tr><td><code>10:05:00</code></td><td><strong>Nightly Bulk API 2.0</strong></td><td>100,000 SAP invoices upserted to Salesforce in ~10 API calls.</td><td><code>state=JobComplete | failed=0</code></td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="visual-screens">
+            <h2>Real Platform Screens &amp; Architecture Visuals</h2>
+            <figure class="guide-fig"><img src="assets/img/complete-pillars/ch4-salesforce-e2e-hero.png" width="1200" height="675" alt="MuleSoft Salesforce End-to-End PubSub gRPC Composite Bulk 2.0 CDC" loading="lazy"><figcaption>Choosing the right Salesforce API (Pub/Sub gRPC, Composite Graph, Bulk 2.0, REST) on External Client Apps.</figcaption></figure>
+<figure class="guide-fig"><img src="assets/img/complete-pillars/ch4-pubsub-grpc-replayid.png" width="1200" height="675" alt="Salesforce PubSub API gRPC Replay ID Watermarking and Loop Guard" loading="lazy"><figcaption>Reliable CDC consumption with `commitUser` infinite-loop guard and persistent Replay ID watermarking.</figcaption></figure>
+<figure class="guide-fig"><img src="assets/img/complete-pillars/ch4-composite-vs-bulk-vs-rest.png" width="1200" height="675" alt="Saving 95 Percent of Salesforce Daily API Limits" loading="lazy"><figcaption>Real quota math comparing naive REST loops vs sObject Collections, Composite Graph, and Bulk API 2.0.</figcaption></figure>
+          </section>
+
+          <section id="all-ways">
+            <h2>All 5 Salesforce Integration Patterns in MuleSoft 4</h2>
+            <div class="way-card"><div class="way-head"><h3>1. Salesforce Pub/Sub API (gRPC + Avro) for CDC &amp; Platform Events</h3><span class="way-pill">Modern Eventing</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>MuleSoft Salesforce Pub/Sub Connector streaming Change Data Capture &amp; Platform Events over HTTP/2 gRPC.</div><div class="mini-box"><strong>Why Use It</strong>Replaces legacy CometD Streaming API with native flow control, 10x throughput, and Avro binary schemas.</div><div class="mini-box"><strong>When To Choose</strong>All real-time CRM -&gt; ERP / Kafka event integrations.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Always persist `replayId` AFTER downstream commit and skip `commitUser == muleIntegrationUserId`.</div></div><pre><code class="language-xml">&lt;salesforce-pub-sub:subscribe-channel-listener config-ref=&quot;SF_PubSub_gRPC&quot; channelName=&quot;/data/AccountChangeEvent&quot; replayOption=&quot;FROM_REPLAY_ID&quot; replayId=&quot;#[vars.lastReplayId]&quot;/&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>High-speed binary gRPC; built-in backpressure; zero CometD disconnect storms.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Replay buffer is 72 hours — alert Ops immediately if consumer lags &gt; 6 hours.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>2. Composite &amp; Composite Graph APIs (Atomic Multi-Object Writes)</h3><span class="way-pill">ACID Hierarchy</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Executing up to 500 interdependent subrequests (Account -&gt; Contact -&gt; Opportunity -&gt; Line Items) in 1 HTTP call.</div><div class="mini-box"><strong>Why Use It</strong>All-or-nothing rollback if any child object fails a Salesforce validation rule, plus 50x API quota savings.</div><div class="mini-box"><strong>When To Choose</strong>Order-to-Cash or onboarding flows creating parent + child hierarchies.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Use `Composite Graph` when crossing 25+ subrequests or needing strict graph-level rollback.</div></div><pre><code class="language-json">{ &quot;graphs&quot;: [{ &quot;graphId&quot;: &quot;order1&quot;, &quot;compositeRequest&quot;: [{&quot;method&quot;:&quot;POST&quot;,&quot;url&quot;:&quot;/services/data/v68.0/sobjects/Account&quot;,&quot;referenceId&quot;:&quot;acc&quot;,&quot;body&quot;:{&quot;Name&quot;:&quot;Acme&quot;}}, {&quot;method&quot;:&quot;POST&quot;,&quot;url&quot;:&quot;/services/data/v68.0/sobjects/Contact&quot;,&quot;referenceId&quot;:&quot;con&quot;,&quot;body&quot;:{&quot;LastName&quot;:&quot;Patel&quot;,&quot;AccountId&quot;:&quot;@{acc.id}&quot;}}] }] }</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>True multi-object ACID transactions in a single network round-trip.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Subject to Salesforce Apex CPU / row-lock governor limits if triggers are heavy.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>3. Salesforce Bulk API 2.0 (100k–150M Async Loads)</h3><span class="way-pill">High-Volume Batch</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Uploading CSV streams via `salesforce:create-job-bulk-api-v2` with automatic server-side chunking.</div><div class="mini-box"><strong>Why Use It</strong>Consumes ~10 API calls for 100,000 records instead of 100,000 REST calls.</div><div class="mini-box"><strong>When To Choose</strong>Initial data migrations, nightly ERP invoice syncs, and &gt;5,000-row batches.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Always poll job completion and export `get-job-failed-results` CSV to Anypoint MQ DLQ.</div></div><pre><code class="language-xml">&lt;salesforce:create-job-bulk-api-v2 config-ref=&quot;SF_ECA_Config&quot; objectType=&quot;Invoice__c&quot; operation=&quot;upsert&quot; externalIdFieldName=&quot;ERP_Invoice_Id__c&quot; lineEnding=&quot;LF&quot;/&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Saves 99%+ of daily API quota; handles millions of rows smoothly.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Asynchronous (not suitable for sub-second interactive UI calls).</div></div></div>
+<div class="way-card"><div class="way-head"><h3>4. Idempotent REST sObject Upsert &amp; sObject Collections (200/batch)</h3><span class="way-pill">Low-Latency CRUD</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Using External ID (`ERP_Id__c`) upserts so MuleSoft never needs a wasteful `SELECT` before `INSERT/UPDATE`.</div><div class="mini-box"><strong>Why Use It</strong>Cuts API calls in half and makes retries 100% idempotent.</div><div class="mini-box"><strong>When To Choose</strong>Interactive &lt;500ms APIs and micro-batches of 1–200 records.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Mark `ERP_Id__c` as External ID + Unique + Indexed in Salesforce.</div></div><pre><code class="language-xml">&lt;salesforce:upsert config-ref=&quot;SF_ECA_Config&quot; objectType=&quot;Account&quot; externalIdFieldName=&quot;ERP_Customer_Id__c&quot;/&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Half the API calls; safe to retry on network timeout.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Must enforce External ID uniqueness in Salesforce schema.</div></div></div>
+<div class="way-card"><div class="way-head"><h3>5. External Client App OAuth (Client Credentials &amp; JWT Bearer)</h3><span class="way-pill">2027 Security</span></div><div class="qa-grid-4"><div class="mini-box"><strong>What It Is</strong>Authenticating Salesforce Connector v11.5.2 (API v68.0) via External Client Apps instead of retiring Connected Apps / Username-Password.</div><div class="mini-box"><strong>Why Use It</strong>Mandatory before the 20 February 2027 OAuth Username-Password cutoff.</div><div class="mini-box"><strong>When To Choose</strong>100% of Salesforce MuleSoft integrations.</div><div class="mini-box"><strong>Architecture &amp; Security</strong>Use dedicated API-Only Salesforce Integration license user + CloudHub 2.0 static IP allowlist.</div></div><pre><code class="language-xml">&lt;salesforce:oauth-client-credentials-connection clientId=&quot;${secure::sf.clientId}&quot; clientSecret=&quot;${secure::sf.clientSecret}&quot; tokenUrl=&quot;https://${sf.myDomain}.my.salesforce.com/services/oauth2/token&quot;/&gt;</code></pre><div class="qa-grid-4"><div class="mini-box"><strong>Pros</strong>Immune to 20 Feb 2027 retirement and 30-day idle refresh expiry.</div><div class="mini-box"><strong>Cons &amp; Gotchas</strong>Requires My Domain token URL (not `login.salesforce.com`).</div></div></div>
+          </section>
+
+          <section id="requirements">
+            <h2>Main Infrastructure, Security &amp; Governance Requirements</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Requirement</th><th>Production Standard</th><th>Owner</th></tr></thead>
+                <tbody><tr><td><strong>Salesforce Connector</strong></td><td>Salesforce Connector v11.5.2+ (API v68.0, Java 17) + Salesforce Pub/Sub Connector (gRPC).</td><td>MuleSoft Dev</td></tr>
+<tr><td><strong>Auth &amp; Licensing</strong></td><td>External Client App (Client Creds/JWT), dedicated Salesforce Integration license user, Platform Event allocation.</td><td>SF Admin</td></tr>
+<tr><td><strong>Quota Monitoring</strong></td><td>Track `Sforce-Limit-Info` header &amp; `DailyDeliveredPlatformEvents` (alert at 75% usage).</td><td>Ops + SF Admin</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="issues-bible">
+            <h2>12 Salesforce Integration Production Issues</h2>
+            <p>Every failure mode below comes from real enterprise MuleSoft production war rooms — complete with symptoms, root cause, real example, prevention, fix, and owning team.</p>
+            <div class="iss-grid"><div class="issue-card"><span class="issue-cat">#1 · Loop</span><h4>Infinite Bi-Directional Sync Loop (SF &lt;-&gt; SAP)</h4><p><strong>Symptoms:</strong> 10,000 updates/min ping-pong!<br><strong>Root Cause:</strong> MuleSoft updated SF, firing CDC which triggered MuleSoft again.<br><strong>Real Example:</strong> Blew daily API quota in 8 mins.<br><strong>Impact:</strong> Org-wide API lockout.<br><strong>Prevention:</strong> Filter `ChangeEventHeader.commitUser != muleIntegrationUserId`.<br><strong>Fix:</strong> Add origin check immediately.<br><strong>Owner:</strong> <code>MuleSoft Architect</code></p></div><div class="issue-card"><span class="issue-cat">#2 · Locking</span><h4>UNABLE_TO_LOCK_ROW During Parallel Bulk Load</h4><p><strong>Symptoms:</strong> 15% of child Opportunity rows fail.<br><strong>Root Cause:</strong> Multiple parallel Bulk batches updated children of the same Parent Account.<br><strong>Real Example:</strong> Nightly invoice load.<br><strong>Impact:</strong> Partial failures.<br><strong>Prevention:</strong> Sort CSV by `ParentAccountId` before Bulk upload or use Serial concurrency mode.<br><strong>Fix:</strong> Retry failed rows from Failed Results CSV.<br><strong>Owner:</strong> <code>MuleSoft + SF Dev</code></p></div><div class="issue-card"><span class="issue-cat">#3 · Quota</span><h4>REQUEST_LIMIT_EXCEEDED (Daily API Limit Hit)</h4><p><strong>Symptoms:</strong> All CRM integrations stop for 24h.<br><strong>Root Cause:</strong> Naive REST loop inside `for-each` burned 150k calls.<br><strong>Real Example:</strong> Catalog sync job.<br><strong>Impact:</strong> Total CRM outage.<br><strong>Prevention:</strong> Use Bulk API 2.0 / sObject Collections (200/call) / Composite Graph.<br><strong>Fix:</strong> Monitor `Sforce-Limit-Info` at 75%.<br><strong>Owner:</strong> <code>MuleSoft Architect</code></p></div><div class="issue-card"><span class="issue-cat">#4 · Events</span><h4>Missed CDC Events After CloudHub Worker Restart</h4><p><strong>Symptoms:</strong> Orders missing in ERP.<br><strong>Root Cause:</strong> Used `LATEST` replay option instead of `FROM_REPLAY_ID`.<br><strong>Real Example:</strong> Weekend runtime patch.<br><strong>Impact:</strong> Data drift.<br><strong>Prevention:</strong> Persist `replayId` in persistent Object Store v2 after ERP commit.<br><strong>Fix:</strong> Alert if Replay ID &gt; 48h old.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#5 · Auth</span><h4>OAuth `invalid_grant` on 20 Feb 2027 / 30d Idle</h4><p><strong>Symptoms:</strong> Connector stops authenticating.<br><strong>Root Cause:</strong> Still using retiring Username-Password or idle refresh token.<br><strong>Real Example:</strong> Monthly sync died.<br><strong>Impact:</strong> Outage.<br><strong>Prevention:</strong> Migrate to External Client App + Client Credentials or JWT Bearer.<br><strong>Fix:</strong> See Guide #54.<br><strong>Owner:</strong> <code>SF Admin + MuleSoft</code></p></div><div class="issue-card"><span class="issue-cat">#6 · Bulk</span><h4>Bulk API 2.0 Silently Drops Invalid Rows</h4><p><strong>Symptoms:</strong> Job says `JobComplete` but 400 rows missing!<br><strong>Root Cause:</strong> Didn&#x27;t fetch `get-job-failed-results` after completion.<br><strong>Real Example:</strong> Missing invoices.<br><strong>Impact:</strong> Finance mismatch.<br><strong>Prevention:</strong> Always check `numberRecordsFailed &gt; 0` and export Failed Results CSV to DLQ.<br><strong>Fix:</strong> Alert Ops with error column.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#7 · SOQL</span><h4>SOQL Injection or Non-Selective Query Timeout</h4><p><strong>Symptoms:</strong> `QUERY_TIMEOUT` on 5M Account rows.<br><strong>Root Cause:</strong> Filtered on unindexed custom field with leading `%` wildcard.<br><strong>Real Example:</strong> Slow EAPI.<br><strong>Impact:</strong> 504 timeouts.<br><strong>Prevention:</strong> Index External ID / lookup fields + use parameterized SOQL.<br><strong>Fix:</strong> Check Query Plan in Dev Console.<br><strong>Owner:</strong> <code>SF Dev + MuleSoft</code></p></div><div class="issue-card"><span class="issue-cat">#8 · Governor</span><h4>Apex CPU Time Limit Exceeded on Upsert</h4><p><strong>Symptoms:</strong> Batch of 200 fails with `CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY`.<br><strong>Root Cause:</strong> Heavy Flow/Trigger fires per record.<br><strong>Real Example:</strong> Bulk load fails.<br><strong>Impact:</strong> Failed sync.<br><strong>Prevention:</strong> Reduce batch size (50) or bypass non-essential triggers for Integration User.<br><strong>Fix:</strong> Optimize Salesforce Flows.<br><strong>Owner:</strong> <code>SF Dev</code></p></div><div class="issue-card"><span class="issue-cat">#9 · Data</span><h4>15-Char vs 18-Char Salesforce ID Mismatch</h4><p><strong>Symptoms:</strong> Duplicate records in external DB.<br><strong>Root Cause:</strong> Case-sensitive 15-char ID matched wrong row in MySQL.<br><strong>Real Example:</strong> Corrupted customer links.<br><strong>Impact:</strong> Data bug.<br><strong>Prevention:</strong> Always store case-insensitive 18-char Salesforce IDs (`CASESAFEID`).<br><strong>Fix:</strong> Normalize in DataWeave.<br><strong>Owner:</strong> <code>MuleSoft Dev</code></p></div><div class="issue-card"><span class="issue-cat">#10 · CDC</span><h4>GAP_OVERFLOW Event Received on Mass Data Load</h4><p><strong>Symptoms:</strong> Missing individual field deltas.<br><strong>Root Cause:</strong> Admin updated 500k records in one transaction, overflowing CDC.<br><strong>Real Example:</strong> ERP missed updates.<br><strong>Impact:</strong> Sync gap.<br><strong>Prevention:</strong> Handle `changeType == &#x27;GAP_OVERFLOW&#x27;` by triggering a targeted reconciliation query.<br><strong>Fix:</strong> Coordinate mass loads with Ops.<br><strong>Owner:</strong> <code>MuleSoft Architect</code></p></div><div class="issue-card"><span class="issue-cat">#11 · Schema</span><h4>Picklist / Validation Rule Change Breaks MuleSoft</h4><p><strong>Symptoms:</strong> `FIELD_CUSTOM_VALIDATION_EXCEPTION`.<br><strong>Root Cause:</strong> SF Admin added required field without notifying Mule team.<br><strong>Real Example:</strong> Order creation fails.<br><strong>Impact:</strong> Outage.<br><strong>Prevention:</strong> Include MuleSoft in Salesforce Change Advisory Board + contract tests in Sandbox.<br><strong>Fix:</strong> Route 400 validation errors to DLQ.<br><strong>Owner:</strong> <code>SF Admin + QA</code></p></div><div class="issue-card"><span class="issue-cat">#12 · Events</span><h4>Pub/Sub gRPC Connection Stalls Without Keepalive</h4><p><strong>Symptoms:</strong> Silent event freeze.<br><strong>Root Cause:</strong> Idle NAT firewall dropped HTTP/2 gRPC stream.<br><strong>Real Example:</strong> 2-hour lag.<br><strong>Impact:</strong> Delayed sync.<br><strong>Prevention:</strong> Enable gRPC keepalive + monitor `lastEventTimestamp` heartbeat alert.<br><strong>Fix:</strong> Auto-reconnect on stream drop.<br><strong>Owner:</strong> <code>Platform Ops</code></p></div></div>
+          </section>
+
+          <section id="teams-raci">
+            <h2>Teams, RACI Matrix &amp; First-Meeting Questions</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Team</th><th>Core Responsibility</th><th>RACI</th><th>Key Question To Ask In Kickoff</th></tr></thead>
+                <tbody><tr><td><strong>MuleSoft Architect</strong></td><td>Pub/Sub gRPC, Replay ID, Bulk 2.0, Composite &amp; Loop Guard</td><td>R / A</td><td>What is our org&#x27;s daily API &amp; Platform Event quota?</td></tr>
+<tr><td><strong>Salesforce Admin/Dev</strong></td><td>External Client App, Integration User, External IDs &amp; Triggers</td><td>R</td><td>Can we bypass heavy UI Flows for our dedicated API-Only user?</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="code-suite">
+            <h2>Complete MuleSoft Code Suite (XML, DataWeave, RAML, YAML &amp; MUnit)</h2>
+            <h3>Mule 4 XML: Pub/Sub gRPC CDC Listener with Infinite-Loop Guard &amp; Replay ID</h3><pre><code class="language-xml">&lt;flow name=&quot;sf-account-cdc-pubsub-flow&quot;&gt;
+  &lt;salesforce-pub-sub:subscribe-channel-listener config-ref=&quot;SF_PubSub_gRPC&quot; channelName=&quot;/data/AccountChangeEvent&quot; replayOption=&quot;FROM_REPLAY_ID&quot; replayId=&quot;#[vars.lastReplayId]&quot;/&gt;
+  &lt;choice&gt;
+    &lt;when expression=&quot;#[payload.ChangeEventHeader.commitUser != p(&#x27;sf.muleIntegrationUserId&#x27;)]&quot;&gt;
+      &lt;flow-ref name=&quot;patch-sap-customer-delta-subflow&quot;/&gt;
+      &lt;os:store key=&quot;sf:cdc:account:replayId&quot; objectStore=&quot;SF_Replay_OS&quot;&gt;&lt;os:value&gt;&lt;![CDATA[#[attributes.replayId]]]&gt;&lt;/os:value&gt;&lt;/os:store&gt;
+    &lt;/when&gt;
+    &lt;otherwise&gt;&lt;logger level=&quot;DEBUG&quot; message=&quot;Skipped MuleSoft self-originated CDC echo&quot;/&gt;&lt;/otherwise&gt;
+  &lt;/choice&gt;
+&lt;/flow&gt;</code></pre>
+          </section>
+
+          <section id="comparison">
+            <h2>Architecture Comparison &amp; Decision Matrix</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Salesforce API</th><th>Direction</th><th>Volume / Call</th><th>Best For</th></tr></thead>
+                <tbody><tr><td>Pub/Sub API (gRPC)</td><td>SF -&gt; Mule (Real-time)</td><td>High-speed stream</td><td>CDC &amp; Platform Events (replaces CometD)</td></tr>
+<tr><td>Composite Graph</td><td>Mule -&gt; SF (Sync ACID)</td><td>Up to 500 subrequests</td><td>Parent + Child transactional writes</td></tr>
+<tr><td>Bulk API 2.0</td><td>Mule &lt;-&gt; SF (Async)</td><td>10k – 150M rows</td><td>Nightly loads &amp; migrations (99% quota savings)</td></tr>
+<tr><td>REST sObject Upsert</td><td>Mule -&gt; SF (Sync)</td><td>1 – 200 rows</td><td>Sub-500ms interactive CRM lookups/updates</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="checklist-kit">
+            <h2>Interactive Go-Live Checklist &amp; Downloadable Starter Kit</h2>
+            <div class="widget-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong>Chapter 4 Salesforce End-to-End Go-Live Checklist (10 Gates)</strong>
+                <span id="ch-kcl-pct" style="font-weight:800;color:#0EA5E9;">0 Completed (0%)</span>
+              </div>
+              <div class="kcl-bar"><div class="kcl-fill" id="ch-kcl-fill"></div></div>
+              <ul class="kcl-list" id="ch-kcl-list"><li class="kcl-item"><input type="checkbox" data-k="k1"><span><strong>1.</strong> Authenticated via External Client App (Client Creds or JWT — zero Username-Password)</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k2"><span><strong>2.</strong> Dedicated API-Only Salesforce Integration license user configured</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k3"><span><strong>3.</strong> Pub/Sub API (gRPC) used instead of legacy CometD Streaming API</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k4"><span><strong>4.</strong> commitUser infinite-loop guard tested for bi-directional sync</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k5"><span><strong>5.</strong> Persistent Object Store v2 Replay ID watermarking verified across restarts</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k6"><span><strong>6.</strong> External IDs indexed for idempotent Upserts (zero query-before-upsert)</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k7"><span><strong>7.</strong> Composite Graph used for atomic multi-object parent+child writes</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k8"><span><strong>8.</strong> Bulk API 2.0 Failed Results CSV exported to Anypoint MQ DLQ</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k9"><span><strong>9.</strong> Sforce-Limit-Info &amp; DailyDeliveredPlatformEvents alerted at 75%</span></li>
+<li class="kcl-item"><input type="checkbox" data-k="k10"><span><strong>10.</strong> 18-char Salesforce IDs standardized across all external databases</span></li></ul>
+            </div>
+            <div class="widget-card">
+              <strong>Download Production Starter Kit</strong>
+              <div class="kit-grid"><button type="button" class="kit-btn" data-kit="0">⬇ sf-pubsub-cdc-loop-guard.xml<br><small>Mule 4 Pub/Sub gRPC + Loop Guard XML</small></button>
+<button type="button" class="kit-btn" data-kit="1">⬇ sf-composite-graph.json<br><small>Salesforce Composite Graph ACID Payload</small></button></div>
+            </div>
+          </section>
+
+          <section id="faq-interview">
+            <h2>Frequently Asked Questions</h2>
+            <details class="qa-card" open><summary>1. Why should I move from Salesforce Streaming API (CometD) to Pub/Sub API (gRPC)?</summary><p>Pub/Sub API runs over binary HTTP/2 gRPC with Avro schemas and built-in pull-based flow control, delivering up to 10x higher throughput and far fewer disconnect storms than CometD.</p></details>
+<details class="qa-card"><summary>2. How do you stop an infinite sync loop between Salesforce and SAP?</summary><p>Check `payload.ChangeEventHeader.commitUser != p(&#x27;sf.muleIntegrationUserId&#x27;)` on every incoming CDC event so updates written by MuleSoft itself are immediately ignored.</p></details>
+            <h2>Senior MuleSoft Architect Interview Questions</h2>
+            <details class="qa-card"><summary>1. How do you sync 100,000 ERP invoices into Salesforce without hitting `REQUEST_LIMIT_EXCEEDED` or `UNABLE_TO_LOCK_ROW`?</summary><p>Use Salesforce Bulk API 2.0 Upsert with an indexed External ID (consuming ~10 API calls instead of 100,000), sort records by Parent Account ID to avoid concurrent row locks, and export any `Failed Results` CSV rows to an Anypoint MQ DLQ.</p></details>
+            <div class="quick-answer-box">
+              <strong>Related Master Guides on MuleSoft Hub:</strong>
+              <ul><li><a href="/salesforce-connected-apps-retirement-external-client-apps-mulesoft-guide">Salesforce Connected Apps Retirement (20 Feb 2027) -&gt; External Client Apps</a></li>
+<li><a href="/mulesoft-file-sftp-ftps-s3-blob-pgp-integration">Chapter 3: MuleSoft File, SFTP, FTPS 3.0, AWS S3 &amp; PGP Guide</a></li>
+<li><a href="/mulesoft-salesforce-bulk-api-2-interview">Salesforce Bulk API 2.0 Deep Dive &amp; Interview Q&amp;As</a></li></ul>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <div class="portal-footer-inner">
+    <p>© 2026 Niranjan Potter · <a href="/">MuleSoft Engineering Blog</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">345 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Tools ↗</a> · <a href="/about">About</a></p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const FLOW_LOGS = ["[10:00:00 \u00b7 Salesforce Pub/Sub API (gRPC) Event Received]\nChannel: /data/AccountChangeEvent | replayId=9842104 | commitUser=0058c00000SalesRep.", "[10:00:01 \u00b7 Infinite Sync Loop Check]\ncommitUser != muleIntegrationUserId -> REAL HUMAN EDIT (Proceed!). If equal -> SKIP immediately.", "[10:00:01 \u00b7 Decode CDC changedFields Bitmap]\nOnly BillingPostalCode & CreditLimit__c changed -> DataWeave builds minimal PATCH payload.", "[10:00:02 \u00b7 SAP S/4HANA OData PATCH -> HTTP 204 No Content]\nUpdated Customer C-9102 cleanly without overwriting concurrent SAP fields.", "[10:00:02 \u00b7 Persist Replay ID to Object Store v2]\nSaved replayId=9842104 -> if CloudHub worker restarts, resumes seamlessly from exact offset."];
+  const KITS = [["sf-pubsub-cdc-loop-guard.xml", "<flow name=\"sf-account-cdc-pubsub-flow\"><!-- Full XML in Chapter 4 --></flow>"], ["sf-composite-graph.json", "{\"graphs\":[{\"graphId\":\"order1\",\"compositeRequest\":[]}]}"]];
+  const CL_KEY = "mulesoft_hub_cl_mulesoft_salesforce_pubsub_grpc_composite_bulk_cdc_guide";
+
+  const nodes = document.querySelectorAll('#ch-sim-widget .sim-node');
+  const logEl = document.getElementById('ch-flow-log');
+  const dots = [0,1,2,3].map(i => document.getElementById('dot-' + i));
+  let cur = 0, timer = null;
+  function selectStep(i){
+    cur = i % FLOW_LOGS.length;
+    nodes.forEach((n, idx) => n.classList.toggle('active', idx === cur));
+    if(logEl) logEl.textContent = FLOW_LOGS[cur] || '';
+    dots.forEach((d, idx) => { if(d) d.classList.toggle('moving', idx === cur || cur === FLOW_LOGS.length - 1); });
+  }
+  nodes.forEach(n => n.addEventListener('click', () => { clearInterval(timer); selectStep(Number(n.dataset.step)); }));
+  document.getElementById('btn-step-sim')?.addEventListener('click', () => { clearInterval(timer); selectStep(cur + 1); });
+  document.getElementById('btn-play-sim')?.addEventListener('click', () => {
+    clearInterval(timer); selectStep(0);
+    let idx = 0;
+    timer = setInterval(() => { idx++; if(idx >= FLOW_LOGS.length) { clearInterval(timer); dots.forEach(d => d && d.classList.remove('moving')); } else selectStep(idx); }, 1100);
+  });
+  selectStep(0);
+
+  const checks = Array.from(document.querySelectorAll('#ch-kcl-list input[type="checkbox"]'));
+  const fill = document.getElementById('ch-kcl-fill');
+  const pct = document.getElementById('ch-kcl-pct');
+  function loadSt(){ try { return JSON.parse(localStorage.getItem(CL_KEY) || "{}"); } catch(e){ return {}; } }
+  function saveSt(s){ try { localStorage.setItem(CL_KEY, JSON.stringify(s)); } catch(e){} }
+  function renderCl(){
+    const done = checks.filter(c => c.checked).length;
+    const tot = checks.length || 1;
+    const p = Math.round((done / tot) * 100);
+    if(fill) fill.style.width = p + "%";
+    if(pct) pct.textContent = done + " / " + tot + " Completed (" + p + "%)";
+  }
+  const st = loadSt();
+  checks.forEach(c => {
+    const k = c.getAttribute('data-k');
+    if(st[k]) c.checked = true;
+    c.addEventListener('change', () => { const s = loadSt(); s[k] = c.checked; saveSt(s); renderCl(); });
+  });
+  renderCl();
+
+  document.querySelectorAll('.kit-btn[data-kit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-kit'));
+      const pair = KITS[idx];
+      if(!pair) return;
+      const blob = new Blob([pair[1]], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = pair[0];
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 250);
+    });
+  });
+})();
+</script>
+</body>
+</html>

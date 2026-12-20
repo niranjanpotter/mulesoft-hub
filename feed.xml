@@ -4,9 +4,37 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>61 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>67 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 15 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Anypoint Platform Governance: Business Groups, RBAC &amp; vCore Sizing</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-anypoint-governance-business-groups-vcore-sizing-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-anypoint-governance-business-groups-vcore-sizing-guide</guid>
+      <pubDate>Sun, 20 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Flat 2-level Business Groups, Entra/Okta SSO Teams RBAC, CloudHub 2.0 vCore &amp; HA/DR sizing formula, API Governance CI rulesets &amp; reclaiming 38% wasted non-prod vCores.</description>
+    </item>
+    <item>
+      <title>MuleSoft MUnit 3.x Master Guide: Mocking, Spy, Parameterized &amp; 80% Gates</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-munit-3-testing-mocking-coverage-master-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-munit-3-testing-mocking-coverage-master-guide</guid>
+      <pubDate>Sun, 20 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Deterministic MUnit 3.2.1+ on Java 17: precision doc:name mock-when, error-path simulation, DataWeave spying, YAML parameterized suites &amp; failBuild=true 80% CI coverage gates.</description>
+    </item>
+    <item>
+      <title>Object Store v2 (OSv2) &amp; Caching Strategy Bible: Limits, TTL &amp; Redis</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-object-store-v2-caching-redis-watermarking-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-object-store-v2-caching-redis-watermarking-guide</guid>
+      <pubDate>Sun, 20 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Stop hitting OSv2 10 TPS HTTP 429 throttles: rolling vs static TTL, Cache Scope error-safety, DR watermark fallbacks, stampede jitter &amp; exact OSv2 vs Redis vs In-Memory matrix.</description>
+    </item>
+    <item>
+      <title>MuleSoft SOAP, WSDL, Web Service Consumer &amp; Legacy XML Modernization</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-soap-wsdl-web-service-consumer-xml-modernization-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-soap-wsdl-web-service-consumer-xml-modernization-guide</guid>
+      <pubDate>Sun, 20 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Local WSDL bundling, WS-Security, MTOM binary streaming, DataWeave XML namespaces &amp; multi-value .* array fix, WSC:SOAP_FAULT mapping &amp; Strangler Fig REST/MCP facade.</description>
+    </item>
     <item>
       <title>Mule 4.6 LTS End of Support (6 Feb 2027) → Mule 4.9 LTS (Java 17) Playbook</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/mule-4-6-lts-end-of-support-feb-2027-mule-4-9-java-17-migration-guide</link>
@@ -209,6 +237,20 @@
       <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-email-integration-all-ways</guid>
       <pubDate>Mon, 14 Dec 2026 16:00:00 +0000</pubDate>
       <description>Complete email playbook: SMTP/IMAP, Gmail API, Microsoft Graph, SendGrid → AWS SES failover, 1M Bulk Anypoint MQ Batch, UTF-8 Hinglish HTML, S3 PDF attachments &amp; 25 Issues Bible.</description>
+    </item>
+    <item>
+      <title>Chapter 3: MuleSoft File, SFTP, FTPS v3.0.0, AWS S3, Azure Blob &amp; PGP</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-file-sftp-ftps-s3-blob-pgp-integration</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-file-sftp-ftps-s3-blob-pgp-integration</guid>
+      <pubDate>Sun, 20 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Zero-OOM 1.8 GB file streaming: primaryNodeOnly cluster locking, PGP encrypt/decrypt, FTPS v3.0.0 TLS 1.3, S3 Multipart Claim-Check, atomic archive/error folders &amp; 12 Issues Bible.</description>
+    </item>
+    <item>
+      <title>Chapter 4: Salesforce End-to-End (Pub/Sub gRPC, Composite, Bulk 2.0 &amp; CDC)</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-salesforce-pubsub-grpc-composite-bulk-cdc-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-salesforce-pubsub-grpc-composite-bulk-cdc-guide</guid>
+      <pubDate>Sun, 20 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Replace CometD with gRPC Pub/Sub API + Replay ID OSv2, stop infinite bi-directional ERP loops via commitUser, save 99% API quota with Composite Graph &amp; Bulk 2.0 + ECA OAuth.</description>
     </item>
     <item>
       <title>Chapter 5: MuleSoft Integration to Database + Apache Kafka (All 10 Ways)</title>
