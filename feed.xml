@@ -4,9 +4,16 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>67 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>68 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>Mid-Dec 2026 MuleSoft Update: Omni 1.15.1, Agent Fabric, RTF 3.x &amp; Insights</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mid-dec-2026-omni-1-15-1-agent-fabric-rtf-insights-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mid-dec-2026-omni-1-15-1-agent-fabric-rtf-insights-guide</guid>
+      <pubDate>Wed, 23 Dec 2026 16:00:00 +0000</pubDate>
+      <description>SPIFFE JWT-SVID &amp; typed tracing in Omni Gateway 1.15.1, Agent Fabric access: shared &amp; RBAC change, RTF 3.0.44701 GitOps restarts, Kinesis v2.1.2 &amp; Anypoint Insights migration.</description>
+    </item>
     <item>
       <title>Anypoint Platform Governance: Business Groups, RBAC &amp; vCore Sizing</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-anypoint-governance-business-groups-vcore-sizing-guide</link>

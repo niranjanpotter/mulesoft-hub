@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Mid-Dec 2026 MuleSoft Update: Omni 1.15.1, Agent Fabric, RTF 3.x &amp; Insights</title>
+  <meta name="description" content="Complete Mid-Dec 2026 MuleSoft release playbook: Omni Gateway 1.15.1 SPIFFE JWT-SVID &amp; typed tracing, Agent Fabric access: shared &amp; RBAC breaking change, RTF 3.0.44701, Kinesis v2.1.2 &amp; Anypoint Insights migration.">
+  <meta name="keywords" content="Omni Gateway 1.15.1, SPIFFE JWT-SVID MuleSoft, Agent Fabric access shared, MuleSoft RTF 3.0.44701, Anypoint Insights migration, Amazon Kinesis Connector 2.1.2, MuleSoft December 2026 release notes">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mid-dec-2026-omni-1-15-1-agent-fabric-rtf-insights-guide">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Mid-Dec 2026 MuleSoft Release Playbook: Omni Gateway 1.15.1, Agent Fabric &amp; RTF 3.0.44701">
+  <meta property="og:description" content="Omni Gateway 1.15.1 SPIFFE JWT-SVID &amp; typed tracing labels, Agent Fabric access: shared + RBAC change, RTF 3.0.44701 GitOps restarts, Kinesis v2.1.2 &amp; Anypoint Insights migration.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mid-dec-2026-omni-1-15-1-agent-fabric-rtf-insights-guide">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/mid-dec-2026/mid-dec-2026-hero.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/mid-dec-2026/mid-dec-2026-hero.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Mid-Dec 2026 MuleSoft Release Playbook: Omni Gateway 1.15.1, Agent Fabric, RTF 3.0.44701 & Anypoint Insights","description":"Complete Mid-Dec 2026 MuleSoft release playbook covering Omni Gateway 1.15.1 SPIFFE JWT-SVID & typed tracing, Agent Fabric access: shared & RBAC breaking change, RTF 3.0.44701, Kinesis v2.1.2 & Anypoint Insights migration.","proficiencyLevel":"Expert","keywords":["Omni Gateway 1.15.1","SPIFFE JWT-SVID MuleSoft","Agent Fabric access shared","RTF 3.0.44701","Anypoint Insights"],"author":{"@type":"Person","name":"Niranjan Potter","url":"https://www.linkedin.com/in/niranjan-potter-551b49171"},"publisher":{"@type":"Organization","name":"MuleSoft Engineering Blog","url":"https://mulesoft.niranjanpotter.dpdns.org/"},"datePublished":"2026-12-23","dateModified":"2026-12-23","mainEntityOfPage":"https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mid-dec-2026-omni-1-15-1-agent-fabric-rtf-insights-guide","image":"https://mulesoft.niranjanpotter.dpdns.org/assets/img/mid-dec-2026/mid-dec-2026-hero.png","speakable":{"@type":"SpeakableSpecification","cssSelector":[".quick-answer-box","h1"]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is new in MuleSoft Omni Gateway 1.15.1 (Dec 11, 2026)?","acceptedAnswer":{"@type":"Answer","text":"Omni Gateway 1.15.1 adds native SPIFFE JWT-SVID support inside the JWT Validation policy, typed labels (String, Integer, Double, Boolean) for Tracing policies, and fixes for Redis connection closures, global buffer limits, and duplicate Fluent Bit monitoring records."}},{"@type":"Question","name":"What permission change arrived in MuleSoft Agent Fabric in December 2026?","acceptedAnswer":{"@type":"Answer","text":"Deploying agent networks now strictly requires the API Manager Environment Administrator permission. Update CI/CD Connected Apps and team RBAC roles before running automated deployments."}},{"@type":"Question","name":"How does access: shared work in Agent Fabric agent-network.yaml?","acceptedAnswer":{"@type":"Answer","text":"Adding access: shared to an MCP, A2A, or LLM connection in agent-network.yaml allows dependent .agent projects to reference that shared connection directly without redefining credentials or endpoints."}},{"@type":"Question","name":"How do you trigger a GitOps rolling restart in RTF 3.x (Agent 3.0.44701)?","acceptedAnswer":{"@type":"Answer","text":"Increment spec.lifecycle.restartGeneration in the application manifest to perform a declarative zero-downtime rolling restart without rebuilding or re-uploading the JAR."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mulesoft.niranjanpotter.dpdns.org/"},{"@type":"ListItem","position":2,"name":"Mid-Dec 2026 MuleSoft Release Playbook","item":"https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mid-dec-2026-omni-1-15-1-agent-fabric-rtf-insights-guide"}]}</script>
+  <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+  <style>
+    .post-layout { grid-template-columns: 280px minmax(0, 1fr) !important; align-items: start; gap: 28px; }
+    .post-toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-body code:not(pre code) { overflow-wrap: anywhere; word-break: break-word; }
+    .post-header-ch { background: linear-gradient(135deg, #050C1D 0%, #0C234B 55%, #073348 100%); color: #F8FAFC; padding: 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,0.34); margin-bottom: 22px; }
+    .post-header-ch h1 { color: #FFFFFF; margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.18; }
+    .post-header-ch .post-kicker { color: #38BDF8; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block; }
+    .post-header-ch .post-lede { color: #CBD5E1; font-size: 1.02rem; max-width: 78ch; margin: 0 0 16px; }
+    .post-header-ch .post-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.84rem; color: #E2E8F0; align-items: center; }
+    .trend-pill-ch { background: rgba(16,185,129,0.2); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .quick-answer-box { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.34); border-left: 5px solid #0EA5E9; border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+    .warn-box { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.35); border-left: 5px solid #EF4444; border-radius: 12px; padding: 14px 18px; margin: 16px 0; }
+    .mobile-toc-wrap { display: none; margin: 16px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    figure.guide-fig { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; background: var(--surface); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+    .check-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+    .check-list li { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 68 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 68 guides (Omni 1.15.1, SPIFFE, Agent Fabric, RTF 3.x...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">464 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › Mid-Dec 2026 MuleSoft Release Playbook</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">Guide Contents</p>
+      <ol>
+        <li><a href="#overview">Executive Summary</a></li>
+        <li><a href="#omni-1-15-1">Omni Gateway 1.15.1 &amp; SPIFFE</a></li>
+        <li><a href="#agent-fabric">Agent Fabric: Shared &amp; RBAC</a></li>
+        <li><a href="#rtf-kinesis">RTF 3.0.44701 &amp; Kinesis v2.1.2</a></li>
+        <li><a href="#insights">Anypoint Insights Migration</a></li>
+        <li><a href="#checklist">Upgrade Checklist</a></li>
+        <li><a href="#faq">FAQs &amp; Interview Notes</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header-ch">
+          <span class="post-kicker">Guide #68 · Mid-Dec 2026 Official Release Playbook · Dec 23, 2026</span>
+          <h1>Mid-Dec 2026 MuleSoft Update: Omni Gateway 1.15.1, Agent Fabric, RTF 3.0.44701 &amp; Anypoint Insights</h1>
+          <p class="post-lede">Everything shipped across MuleSoft's mid-December 2026 release wave in one practical playbook: SPIFFE JWT-SVID &amp; typed tracing labels in Omni Gateway 1.15.1, Agent Fabric's <code>access: shared</code> connections and breaking RBAC change, declarative GitOps restarts on RTF 3.x, Kinesis v2.1.2, and migrating off legacy Anypoint Monitoring dashboards.</p>
+          <div class="post-meta">
+            <span class="trend-pill-ch">New · Dec 23, 2026</span>
+            <span>Author: <strong>Niranjan Potter</strong></span>
+            <span>Read: <strong>12 min</strong></span>
+          </div>
+        </header>
+
+        <details class="mobile-toc-wrap">
+          <summary style="cursor:pointer;font-weight:800;">Jump to Section</summary>
+          <ol style="margin-top:10px;padding-left:20px;">
+            <li><a href="#overview">Executive Summary</a></li>
+            <li><a href="#omni-1-15-1">Omni Gateway 1.15.1 &amp; SPIFFE</a></li>
+            <li><a href="#agent-fabric">Agent Fabric: Shared &amp; RBAC</a></li>
+            <li><a href="#rtf-kinesis">RTF 3.0.44701 &amp; Kinesis v2.1.2</a></li>
+            <li><a href="#insights">Anypoint Insights Migration</a></li>
+            <li><a href="#checklist">Upgrade Checklist</a></li>
+            <li><a href="#faq">FAQs &amp; Interview Notes</a></li>
+          </ol>
+        </details>
+
+        <div class="post-body">
+          <section id="overview">
+            <div class="quick-answer-box">
+              <strong>TL;DR — What Changed in Mid-December 2026</strong>
+              <p>Four updates require attention from MuleSoft architects and DevOps teams right now: (1) <strong>Omni Gateway 1.15.1</strong> (Dec 11, 2026) added native <strong>SPIFFE JWT-SVID</strong> authentication, typed OpenTelemetry tracing labels, and Redis/Fluent Bit stability fixes; (2) <strong>Agent Fabric</strong> introduced <code>access: shared</code> connections in <code>agent-network.yaml</code> plus a breaking RBAC requirement for <em>API Manager Environment Administrator</em>; (3) <strong>RTF 3.x Agent 3.0.44701</strong> reinforces declarative GitOps rolling restarts via <code>spec.lifecycle.restartGeneration</code> alongside <strong>Kinesis Connector v2.1.2</strong>; and (4) legacy built-in Monitoring dashboards are transitioning to <strong>Anypoint Insights</strong>.</p>
+            </div>
+            <figure class="guide-fig">
+              <img src="assets/img/mid-dec-2026/mid-dec-2026-hero.png" width="1200" height="675" alt="Mid-December 2026 MuleSoft release playbook covering Omni Gateway 1.15.1, Agent Fabric, RTF 3.0.44701, and Anypoint Insights">
+              <figcaption>Mid-December 2026 release wave at a glance — four key updates for platform, API, and AI engineering teams.</figcaption>
+            </figure>
+          </section>
+
+          <section id="omni-1-15-1">
+            <h2>1. Omni Gateway 1.15.1 (Dec 11, 2026): SPIFFE JWT-SVID &amp; Typed Tracing</h2>
+            <p>Building directly on Omni Gateway 1.15.0 (Envoy 1.40.0 + OAS 3.2), patch release <strong>1.15.1</strong> delivers two major enterprise capabilities plus three high-impact operational fixes:</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Feature / Fix</th><th>What Changed in 1.15.1</th><th>Why It Matters</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>SPIFFE JWT-SVID</strong></td><td>Native support inside the JWT Validation policy</td><td>Zero-trust service-to-service identity for Kubernetes/mesh workloads without long-lived API keys or client secrets.</td></tr>
+                  <tr><td><strong>Typed Tracing Labels</strong></td><td>Explicit <code>String</code>, <code>Integer</code>, <code>Double</code>, or <code>Boolean</code> span attributes</td><td>Cleaner numeric/boolean filtering in Datadog, Honeycomb, Splunk Observability, and Grafana Tempo.</td></tr>
+                  <tr><td><strong>Redis Connection Fix</strong></td><td>Resolved unexpected Redis connection closures (local &amp; connected modes)</td><td>Prevents intermittent rate-limiting/caching spikes in high-RPS gateways.</td></tr>
+                  <tr><td><strong>Global Buffer Limit</strong></td><td>Gateway strictly enforces global connection buffer limits set in Runtime Manager</td><td>Protects Envoy memory footprint from oversized request bursts.</td></tr>
+                  <tr><td><strong>Fluent Bit Deduplication</strong></td><td>Fixed duplicate monitoring records emitted by Fluent Bit</td><td>Eliminates inflated dashboard counts and extra SIEM ingestion cost.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figure class="guide-fig">
+              <img src="assets/img/mid-dec-2026/omni-1-15-1-spiffe-tracing.png" width="1200" height="675" alt="Omni Gateway 1.15.1 SPIFFE JWT-SVID authentication and typed OpenTelemetry tracing flow diagram">
+              <figcaption>Workload-to-gateway zero-trust flow using SPIFFE JWT-SVID and typed span attributes in Omni Gateway 1.15.1.</figcaption>
+            </figure>
+            <pre><code># Example: Typed Tracing Policy Attributes (Omni Gateway 1.15.1)
+tracing:
+  labels:
+    - name: tenant.tier
+      type: String
+      value: "#[attributes.headers['x-tenant-tier']]"
+    - name: order.retry_count
+      type: Integer
+      value: "#[attributes.headers['x-retry-count'] default 0]"
+    - name: request.is_canary
+      type: Boolean
+      value: "#[attributes.headers['x-canary'] == 'true']"</code></pre>
+            <p><strong>Related Guide:</strong> Pair this with our <a href="/blog/mulesoft-omni-gateway-1-15-aws-open-policies-guide">Omni Gateway 1.15.0 &amp; AWS Open Policies Guide</a>.</p>
+          </section>
+
+          <section id="agent-fabric">
+            <h2>2. Agent Fabric Dec 2026: Shared Connections &amp; Breaking RBAC Gate</h2>
+            <p>Teams scaling multiple AI agent projects across Business Units no longer have to copy-paste MCP, A2A, or LLM connection definitions into every project:</p>
+            <ul>
+              <li><strong>Shared Connections (<code>access: shared</code>):</strong> Mark reusable MCP servers, A2A endpoints, or LLM providers with <code>access: shared</code> inside <code>agent-network.yaml</code>. Dependent <code>.agent</code> files reference them directly.</li>
+              <li><strong>Category-Based Policy Filtering:</strong> MuleSoft Platform MCP Server and Agent Operations tooling now support filtering policies by category, making automated guardrails faster to attach.</li>
+            </ul>
+            <div class="warn-box">
+              <strong>Breaking RBAC Change:</strong> Deploying agent networks now strictly requires the <strong>API Manager Environment Administrator</strong> permission. Audit your CI/CD Connected Apps and Anypoint Teams immediately so automated agent-network deployments do not fail with HTTP 403.
+            </div>
+            <figure class="guide-fig">
+              <img src="assets/img/mid-dec-2026/agent-fabric-shared-connections.png" width="1200" height="675" alt="Agent Fabric December 2026 access shared connections in agent-network.yaml and API Manager Environment Administrator RBAC gate">
+              <figcaption>Sharing MCP and LLM connections across sales, service, and finance agent projects with strict deploy RBAC.</figcaption>
+            </figure>
+            <pre><code># agent-network.yaml — Share MCP &amp; LLM connections across projects
+connections:
+  sap-order-mcp:
+    type: mcp
+    access: shared
+    url: https://mcp-orders.internal.example.com/v1
+    auth:
+      strategy: oauth2_client_credentials
+  enterprise-llm:
+    type: llm
+    access: shared
+    provider: amazon-bedrock</code></pre>
+          </section>
+
+          <section id="rtf-kinesis">
+            <h2>3. RTF 3.x Agent 3.0.44701, GitOps Restarts &amp; Kinesis v2.1.2</h2>
+            <p>Runtime Fabric on Kubernetes continues converging toward pure GitOps operations:</p>
+            <ul>
+              <li><strong>RTF Agent <code>3.0.44701</code>:</strong> Expanded compatibility across current EKS, AKS, and GKE versions, paired with smoother declarative rolling restarts via <code>spec.lifecycle.restartGeneration</code>.</li>
+              <li><strong>Amazon Kinesis Data Streams Connector <code>v2.1.2</code>:</strong> Mid-December maintenance release delivering performance tuning and updated AWS SDK dependencies.</li>
+              <li><strong>Partner Manager B2B:</strong> Added partition management, modular endpoint configs, and dynamic HTTP header injection for EDI/AS2 partner flows.</li>
+            </ul>
+            <pre><code># Trigger a zero-downtime rolling restart in RTF 3.x (no JAR rebuild needed)
+spec:
+  lifecycle:
+    restartGeneration: 4  # Bump integer from 3 -> 4 in GitOps PR</code></pre>
+          </section>
+
+          <section id="insights">
+            <h2>4. Legacy Anypoint Monitoring Dashboards → Anypoint Insights</h2>
+            <p>If your ops teams still rely on legacy built-in Anypoint Monitoring dashboards, start migrating key SLO widgets to <strong>Anypoint Insights</strong> (which is also expanding across regional control planes including UK and Australia):</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Legacy Dashboard Need</th><th>Anypoint Insights / OTel Equivalent</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td>API RPS &amp; latency percentiles</td><td>Anypoint Insights API Traffic &amp; p95/p99 views</td><td>Recreate saved filters &amp; alert thresholds</td></tr>
+                  <tr><td>Gateway error rates (4xx/5xx)</td><td>Insights + Omni 1.15.1 typed OTel labels</td><td>Tag <code>tenant.tier</code> &amp; <code>request.is_canary</code></td></tr>
+                  <tr><td>Worker CPU / Heap trends</td><td>Insights Infrastructure + Splunk/Datadog OTel export</td><td>Validate parity before retiring old links</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="checklist">
+            <h2>5. Mid-December 2026 Upgrade Checklist</h2>
+            <ul class="check-list">
+              <li>✅ Upgrade non-prod <strong>Omni Gateway</strong> nodes to <strong>1.15.1</strong> and verify Fluent Bit log volume drops to normal.</li>
+              <li>✅ Test <strong>SPIFFE JWT-SVID</strong> validation in staging for Kubernetes-to-gateway traffic.</li>
+              <li>✅ Add <strong>API Manager Environment Administrator</strong> to CI/CD Connected Apps deploying <strong>Agent Fabric</strong> networks.</li>
+              <li>✅ Consolidate duplicate MCP/LLM definitions into <code>access: shared</code> inside <code>agent-network.yaml</code>.</li>
+              <li>✅ Bump <strong>RTF 3.x</strong> agent to <code>3.0.44701</code> and confirm declarative <code>restartGeneration</code> rolling restarts.</li>
+              <li>✅ Pair this release wave with your <strong>Feb 6, 2027 Mule 4.6 EOS</strong> and <strong>Feb 20, 2027 Salesforce OAuth</strong> migration plans.</li>
+            </ul>
+          </section>
+
+          <section id="faq">
+            <h2>6. Architect FAQs &amp; Interview Prep</h2>
+            <details class="qa-card" open>
+              <summary>Why does SPIFFE JWT-SVID matter in Omni Gateway 1.15.1?</summary>
+              <p>It replaces static shared secrets between Kubernetes workloads and the gateway with short-lived, cryptographically attested workload identities issued automatically by SPIRE/mesh infrastructure.</p>
+            </details>
+            <details class="qa-card">
+              <summary>Why did my Agent Fabric CI/CD pipeline suddenly start returning 403 in Dec 2026?</summary>
+              <p>December 2026 enforced a stricter RBAC gate: deploying agent networks now requires the <strong>API Manager Environment Administrator</strong> role on the deploying user or Connected App.</p>
+            </details>
+            <details class="qa-card">
+              <summary>Want to test yourself on 2026–2027 MuleSoft releases?</summary>
+              <p>Practice <strong>464 scenario Q&amp;As</strong> and <strong>104 solved DataWeave 2.0 labs</strong> free on <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">MuleSoft Interview Hub ↗</a>, or size your clusters with the <a href="https://niranjanpotter.dpdns.org/cloudhub2-vcore-sizing-capacity-calculator" target="_blank" rel="noopener noreferrer">CloudHub 2.0 vCore Calculator ↗</a>.</p>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <p>© 2026 Niranjan Potter · <a href="/">All 68 MuleSoft Blogs</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">464 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a></p>
+</footer>
+</body>
+</html>
