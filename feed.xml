@@ -4,9 +4,16 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>68 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>69 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 23 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>MuleSoft Pagination End-to-End Guide: Offset, Cursor, Token &amp; Bulk 2.0</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-pagination-end-to-end-offset-cursor-token-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-pagination-end-to-end-offset-cursor-token-guide</guid>
+      <pubDate>Thu, 24 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Production Mule 4 XML &amp; DataWeave 2.0 for Offset/Limit, Cursor/Keyset, nextPageToken loops, OSv2 checkpoints, Anypoint MQ chunking, Salesforce queryMore &amp; 8 real traps.</description>
+    </item>
     <item>
       <title>Mid-Dec 2026 MuleSoft Update: Omni 1.15.1, Agent Fabric, RTF 3.x &amp; Insights</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-mid-dec-2026-omni-1-15-1-agent-fabric-rtf-insights-guide</link>

@@ -109,7 +109,7 @@ def fix_mulesoft_hub(gt: dict[str, int]) -> int:
         txt = re.sub(r"\b\d+ Interview Q&amp;As\b", f"{q} Interview Q&amp;As", txt)
         txt = re.sub(r"\b\d+ scenario Q&amp;As\b", f"{q} scenario Q&amp;As", txt)
         txt = re.sub(r"\b\d+ scenario Q&As\b", f"{q} scenario Q&As", txt)
-        txt = re.sub(r"\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67)\+?\s+MuleSoft Setup Guides\b", f"{g} MuleSoft Setup Guides", txt)
+        txt = re.sub(r"\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68)\+?\s+MuleSoft Setup Guides\b", f"{g} MuleSoft Setup Guides", txt)
         txt = re.sub(r"\bAll \d+ MuleSoft Blogs\b", f"All {g} MuleSoft Blogs", txt)
         if txt != orig:
             fp.write_text(txt, encoding="utf-8")

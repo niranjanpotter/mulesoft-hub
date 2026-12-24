@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MuleSoft Pagination End-to-End Guide: Offset, Cursor, Token &amp; Bulk 2.0</title>
+  <meta name="description" content="Complete Mule 4 pagination playbook with XML &amp; DataWeave 2.0: Offset/Limit, Cursor/Keyset, nextPageToken loops, Object Store v2 checkpoints, Salesforce queryMore/Bulk 2.0 &amp; 8 production failure fixes.">
+  <meta name="keywords" content="MuleSoft pagination guide, Mule 4 cursor pagination, Offset Limit vs Cursor MuleSoft, MuleSoft nextPageToken loop, Salesforce queryMore Bulk API 2.0, MuleSoft Object Store pagination checkpoint">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-pagination-end-to-end-offset-cursor-token-guide">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MuleSoft Pagination End-to-End Guide: Offset/Limit, Cursor, nextPageToken &amp; Bulk 2.0">
+  <meta property="og:description" content="Production Mule 4 pagination guide: XML + DataWeave 2.0 for Offset/Limit, Cursor/Keyset, nextPageToken, OSv2 checkpoints, Anypoint MQ chunking &amp; Salesforce Bulk API 2.0.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-pagination-end-to-end-offset-cursor-token-guide">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/pagination/pagination-hero.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/pagination/pagination-hero.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MuleSoft Pagination End-to-End Guide: Offset/Limit, Cursor, nextPageToken, Salesforce queryMore & Bulk API 2.0","description":"Complete Mule 4 pagination playbook with XML & DataWeave 2.0: Offset/Limit, Cursor/Keyset, nextPageToken loops, Object Store v2 checkpoints, Salesforce queryMore/Bulk 2.0 & 8 production failure fixes.","proficiencyLevel":"Expert","keywords":["MuleSoft pagination","Mule 4 cursor pagination","Offset vs Cursor","nextPageToken","Salesforce queryMore","Bulk API 2.0"],"author":{"@type":"Person","name":"Niranjan Potter","url":"https://www.linkedin.com/in/niranjan-potter-551b49171"},"publisher":{"@type":"Organization","name":"MuleSoft Engineering Blog","url":"https://mulesoft.niranjanpotter.dpdns.org/"},"datePublished":"2026-12-24","dateModified":"2026-12-24","mainEntityOfPage":"https://mulesoft.niranjanpotter.dpdns.org/mulesoft-pagination-end-to-end-offset-cursor-token-guide","image":"https://mulesoft.niranjanpotter.dpdns.org/assets/img/pagination/pagination-hero.png","speakable":{"@type":"SpeakableSpecification","cssSelector":[".quick-answer-box","h1"]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which pagination strategy is best in MuleSoft for production APIs?","acceptedAnswer":{"@type":"Answer","text":"Use Cursor/Keyset or nextPageToken pagination as your default for REST APIs and database syncs because it stays O(1) indexed and prevents skipped or duplicate rows during concurrent writes. Use Offset/Limit only for small UI tables (<10k rows) and Bulk API 2.0/Streaming above 100k records."}},{"@type":"Question","name":"How do you avoid OutOfMemoryError when paginating 500k records in Mule 4?","acceptedAnswer":{"@type":"Answer","text":"Never accumulate all pages into a single in-memory Array variable. Process or publish each fetched page chunk straight into Anypoint MQ, a Batch Job, or S3 immediately after fetching, and store only the lightweight nextCursor string in persistent Object Store v2."}},{"@type":"Question","name":"How do you prevent infinite loops in MuleSoft pagination?","acceptedAnswer":{"@type":"Answer","text":"Always enforce a hard maxPages counter (e.g., pageCount < 500), stop when nextCursor is null/empty OR matches the previous cursor, and alert Ops if maxPages is hit."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mulesoft.niranjanpotter.dpdns.org/"},{"@type":"ListItem","position":2,"name":"MuleSoft Pagination End-to-End Guide","item":"https://mulesoft.niranjanpotter.dpdns.org/mulesoft-pagination-end-to-end-offset-cursor-token-guide"}]}</script>
+  <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+  <style>
+    .post-layout { grid-template-columns: 280px minmax(0, 1fr) !important; align-items: start; gap: 28px; }
+    .post-toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-header-ch { background: linear-gradient(135deg, #050C1D 0%, #0C234B 55%, #073348 100%); color: #F8FAFC; padding: 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,0.34); margin-bottom: 22px; }
+    .post-header-ch h1 { color: #FFFFFF; margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.18; }
+    .post-header-ch .post-kicker { color: #38BDF8; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block; }
+    .post-header-ch .post-lede { color: #CBD5E1; font-size: 1.02rem; max-width: 78ch; margin: 0 0 16px; }
+    .post-header-ch .post-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.84rem; color: #E2E8F0; align-items: center; }
+    .trend-pill-ch { background: rgba(16,185,129,0.2); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .quick-answer-box { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.34); border-left: 5px solid #0EA5E9; border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+    .mobile-toc-wrap { display: none; margin: 16px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    figure.guide-fig { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; background: var(--surface); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .iss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+    .issue-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 15px; font-size: 0.86rem; }
+    .issue-card h4 { margin: 2px 0 6px; font-size: 0.95rem; color: var(--navy); }
+    .check-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+    .check-list li { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 69 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 69 guides (Pagination, Cursor, Bulk 2.0, OSv2...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">480 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › MuleSoft Pagination End-to-End Guide</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">Pagination Playbook</p>
+      <ol>
+        <li><a href="#overview">Quick Summary</a></li>
+        <li><a href="#matrix">4 Patterns Compared</a></li>
+        <li><a href="#arch">Production Loop Architecture</a></li>
+        <li><a href="#pattern-offset">Offset / Limit (REST &amp; SQL)</a></li>
+        <li><a href="#pattern-cursor">Cursor / Keyset + OSv2</a></li>
+        <li><a href="#pattern-token">Vendor nextPageToken / Link</a></li>
+        <li><a href="#pattern-bulk">Salesforce queryMore &amp; Bulk 2.0</a></li>
+        <li><a href="#issues">8 Production Traps &amp; Fixes</a></li>
+        <li><a href="#checklist">Go-Live Checklist</a></li>
+        <li><a href="#faq">Interview FAQs</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header-ch">
+          <span class="post-kicker">Guide #69 · Core Mule 4 Architecture · Dec 24, 2026</span>
+          <h1>MuleSoft Pagination End-to-End Guide: Offset/Limit, Cursor, nextPageToken &amp; Bulk API 2.0</h1>
+          <p class="post-lede">How to paginate REST APIs, databases, and Salesforce in Mule 4 without OutOfMemoryError, skipped records, infinite loops, or rate-limit storms — complete with copy-paste XML, DataWeave 2.0, Object Store v2 checkpoints, and interview-ready answers.</p>
+          <div class="post-meta">
+            <span class="trend-pill-ch">New · Dec 24, 2026</span>
+            <span>Author: <strong>Niranjan Potter</strong></span>
+            <span>Read: <strong>15 min</strong></span>
+          </div>
+        </header>
+
+        <details class="mobile-toc-wrap">
+          <summary style="cursor:pointer;font-weight:800;">Jump to Section</summary>
+          <ol style="margin-top:10px;padding-left:20px;">
+            <li><a href="#overview">Quick Summary</a></li>
+            <li><a href="#matrix">4 Patterns Compared</a></li>
+            <li><a href="#arch">Production Loop Architecture</a></li>
+            <li><a href="#pattern-offset">Offset / Limit</a></li>
+            <li><a href="#pattern-cursor">Cursor / Keyset + OSv2</a></li>
+            <li><a href="#pattern-token">Vendor nextPageToken</a></li>
+            <li><a href="#pattern-bulk">Salesforce queryMore &amp; Bulk 2.0</a></li>
+            <li><a href="#issues">8 Production Traps</a></li>
+            <li><a href="#checklist">Go-Live Checklist</a></li>
+            <li><a href="#faq">Interview FAQs</a></li>
+          </ol>
+        </details>
+
+        <div class="post-body">
+          <section id="overview">
+            <div class="quick-answer-box">
+              <strong>Architect Quick Summary</strong>
+              <p>Use <strong>Offset/Limit</strong> only for small UI tables (&lt;10k rows). Default to <strong>Cursor/Keyset</strong> or <strong>nextPageToken</strong> for REST/DB syncs so reads stay <code>O(1)</code> with zero skipped/duplicate rows during live writes. For &gt;100k records, switch to <strong>Salesforce Bulk API 2.0</strong> or <strong>DB Streaming + Batch Job</strong>. Always publish each fetched page chunk straight to <strong>Anypoint MQ</strong> or Batch instead of accumulating pages in RAM, checkpoint the cursor in persistent <strong>Object Store v2</strong>, and enforce a hard <code>maxPages</code> cap.</p>
+            </div>
+            <figure class="guide-fig">
+              <img src="assets/img/pagination/pagination-hero.png" width="1200" height="675" alt="MuleSoft Pagination End-to-End Guide covering Offset/Limit, Cursor/Keyset, nextPageToken, and Bulk API 2.0">
+              <figcaption>All 4 enterprise pagination strategies in Mule 4 — when to pick each and how to run them safely in production.</figcaption>
+            </figure>
+          </section>
+
+          <section id="matrix">
+            <h2>Choosing the Right Pagination Pattern</h2>
+            <figure class="guide-fig">
+              <img src="assets/img/pagination/pagination-patterns-matrix.png" width="1200" height="675" alt="Comparison matrix of Offset/Limit vs Cursor/Keyset vs nextPageToken vs Bulk 2.0 pagination in MuleSoft">
+              <figcaption>Offset degrades on deep pages and drifts under live inserts; Cursor/Token stays O(1) and Bulk 2.0 handles millions.</figcaption>
+            </figure>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Pattern</th><th>Best For</th><th>Deep Page Speed</th><th>Concurrent Write Safety</th><th>Max Recommended Size</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Offset / Limit</strong></td><td>Admin/UI tables, static reports</td><td>Poor (DB scans skipped rows)</td><td>Low (duplicates/skips)</td><td>&lt; 10,000 rows</td></tr>
+                  <tr><td><strong>Cursor / Keyset</strong></td><td>DB syncs, order/invoice pipelines</td><td>Fast <code>O(1)</code> indexed</td><td>High (zero drift)</td><td>10k – 500k rows</td></tr>
+                  <tr><td><strong>nextPageToken / Link</strong></td><td>Stripe, HubSpot, Workday, Graph</td><td>Fast sequential</td><td>High (server cursor)</td><td>1k – 500k rows</td></tr>
+                  <tr><td><strong>Bulk 2.0 / Streaming</strong></td><td>Salesforce &amp; ERP bulk extracts</td><td>Highest async throughput</td><td>High (snapshot job)</td><td>100k – 150M rows</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="arch">
+            <h2>Production-Safe Mule 4 Loop Architecture</h2>
+            <figure class="guide-fig">
+              <img src="assets/img/pagination/pagination-mule4-loop-architecture.png" width="1200" height="675" alt="Production-safe Mule 4 pagination loop with Object Store v2 checkpoint, Anypoint MQ chunking, and maxPages guard">
+              <figcaption>Process every page chunk immediately (MQ/Batch), checkpoint only the cursor string in OSv2, and stop cleanly at maxPages.</figcaption>
+            </figure>
+          </section>
+
+          <section id="pattern-offset">
+            <h2>1. Offset / Limit Pagination (REST &amp; SQL)</h2>
+            <p>Best when a downstream REST API or SQL database only accepts <code>page</code>/<code>offset</code> and <code>limit</code>. Pass <code>ORDER BY id ASC</code> in SQL so row ordering stays deterministic across pages.</p>
+            <pre><code>-- Indexed SQL query for Offset/Limit (small datasets only)
+SELECT id, order_number, amount, updated_at
+FROM orders
+WHERE updated_at &gt;= :watermark
+ORDER BY id ASC
+LIMIT :limit OFFSET :offset;</code></pre>
+            <pre><code>&lt;!-- Mule 4 Offset/Limit response envelope in DataWeave --&gt;
+%dw 2.0
+output application/json
+var pageSize = (attributes.queryParams.limit default 100) as Number
+var offset   = (attributes.queryParams.offset default 0) as Number
+---
+{
+  data: payload,
+  pagination: {
+    offset: offset,
+    limit: pageSize,
+    returned: sizeOf(payload),
+    hasMore: sizeOf(payload) == pageSize,
+    nextOffset: if (sizeOf(payload) == pageSize) (offset + pageSize) else null
+  }
+}</code></pre>
+          </section>
+
+          <section id="pattern-cursor">
+            <h2>2. Cursor / Keyset Pagination + Object Store v2 Checkpoint</h2>
+            <p>Cursor pagination replaces slow <code>OFFSET</code> scans with an indexed range predicate (<code>WHERE id &gt; :lastId ORDER BY id ASC LIMIT :limit</code>). It stays fast on page 10,000 and never skips or duplicates rows when new orders arrive mid-sync.</p>
+            <pre><code>&lt;flow name="sync-orders-cursor-flow"&gt;
+  &lt;scheduler&gt;&lt;scheduling-strategy&gt;&lt;fixed-frequency frequency="5" timeUnit="MINUTES"/&gt;&lt;/scheduling-strategy&gt;&lt;/scheduler&gt;
+  &lt;os:retrieve key="orders_last_cursor" objectStore="Pagination_OS" target="lastCursor"&gt;
+    &lt;os:default-value&gt;#['0']&lt;/os:default-value&gt;
+  &lt;/os:retrieve&gt;
+  &lt;set-variable variableName="pageCount" value="#[0]"/&gt;
+  &lt;set-variable variableName="maxPages" value="#[200]"/&gt;
+  &lt;flow-ref name="fetch-next-order-page"/&gt;
+&lt;/flow&gt;
+
+&lt;flow name="fetch-next-order-page"&gt;
+  &lt;db:select config-ref="Orders_DB"&gt;
+    &lt;db:sql&gt;SELECT id, status, total FROM orders WHERE id &gt; :cursor ORDER BY id ASC LIMIT 200&lt;/db:sql&gt;
+    &lt;db:input-parameters&gt;#[{ cursor: vars.lastCursor as Number }]&lt;/db:input-parameters&gt;
+  &lt;/db:select&gt;
+  &lt;choice&gt;
+    &lt;when expression="#[sizeOf(payload) &gt; 0 and vars.pageCount &lt; vars.maxPages]"&gt;
+      &lt;set-variable variableName="nextCursor" value="#[payload[-1].id as String]"/&gt;
+      &lt;set-variable variableName="pageCount" value="#[vars.pageCount + 1]"/&gt;
+      &lt;!-- Send chunk to MQ/Batch so RAM stays flat --&gt;
+      &lt;anypoint-mq:publish config-ref="MQ_Config" destination="orders-page-chunks"/&gt;
+      &lt;!-- Checkpoint ONLY after publish succeeds --&gt;
+      &lt;os:store key="orders_last_cursor" objectStore="Pagination_OS"&gt;
+        &lt;os:value&gt;#[vars.nextCursor]&lt;/os:value&gt;
+      &lt;/os:store&gt;
+      &lt;set-variable variableName="lastCursor" value="#[vars.nextCursor]"/&gt;
+      &lt;flow-ref name="fetch-next-order-page"/&gt;
+    &lt;/when&gt;
+    &lt;otherwise&gt;
+      &lt;logger level="INFO" message="#['Pagination complete. Pages fetched: ' ++ vars.pageCount]"/&gt;
+    &lt;/otherwise&gt;
+  &lt;/choice&gt;
+&lt;/flow&gt;</code></pre>
+          </section>
+
+          <section id="pattern-token">
+            <h2>3. Vendor <code>nextPageToken</code> &amp; HTTP <code>Link</code> Header Pagination</h2>
+            <p>SaaS APIs like Stripe, HubSpot, Workday, and ServiceNow return an opaque cursor inside JSON (<code>nextPageToken</code>) or an HTTP <code>Link: &lt;url&gt;; rel="next"</code> header. Extract it safely in DataWeave and guard against stale duplicate tokens:</p>
+            <pre><code>%dw 2.0
+output application/java
+var linkHeader = attributes.headers.link default ""
+var nextFromLink = (linkHeader scan /&lt;([^&gt;]+)&gt;;\s*rel="next"/)[0][1] default null
+---
+{
+  nextToken: payload.nextPageToken default payload.pagination.nextCursor default null,
+  nextUrl: nextFromLink
+}</code></pre>
+            <p><strong>Stop condition:</strong> <code>#[!isEmpty(vars.nextToken) and vars.nextToken != vars.prevToken and vars.pageCount &lt; vars.maxPages]</code>.</p>
+          </section>
+
+          <section id="pattern-bulk">
+            <h2>4. Salesforce <code>queryMore</code> &amp; Bulk API 2.0 (&gt;100k Records)</h2>
+            <p>In Mule 4's Salesforce Connector, standard <code>Query</code> handles <code>queryMore</code> automatically via repeatable streaming (fetching 2,000 records per internal round-trip). Once volumes pass <strong>~50k–100k records</strong>, switch to <strong>Bulk API 2.0 Query</strong> so you do not consume your org's rolling 24-hour REST API request allocation. Pair this with our <a href="/mulesoft-salesforce-pubsub-grpc-composite-bulk-cdc-guide">Chapter 4: Salesforce Pub/Sub, Composite Graph &amp; Bulk API 2.0 Guide</a>.</p>
+          </section>
+
+          <section id="issues">
+            <h2>8 Real Production Pagination Traps &amp; Fixes</h2>
+            <div class="iss-grid">
+              <div class="issue-card"><h4>1. Infinite Loop on Stale Token</h4><p>Vendor returns the same <code>nextPageToken</code> repeatedly. <strong>Fix:</strong> Check <code>nextToken != prevToken</code> AND cap <code>maxPages</code>.</p></div>
+              <div class="issue-card"><h4>2. OutOfMemoryError Accumulating Pages</h4><p>Appending every page to <code>vars.allRecords</code> crashes 0.5 vCore workers. <strong>Fix:</strong> Publish each chunk immediately to MQ/Batch.</p></div>
+              <div class="issue-card"><h4>3. StackOverflow on Deep Recursion</h4><p>10,000 recursive <code>flow-ref</code> pages blow the JVM stack. <strong>Fix:</strong> Use queue-driven pagination (publish next cursor event) or Batch/Bulk.</p></div>
+              <div class="issue-card"><h4>4. Duplicate / Skipped Rows (Offset)</h4><p>Live inserts shift page boundaries. <strong>Fix:</strong> Switch to Keyset/Cursor ordered by unique ID + timestamp.</p></div>
+              <div class="issue-card"><h4>5. Lost Progress After Worker Crash</h4><p>Using <code>persistent="false"</code> OSv2 resets cursor to 0 on restart. <strong>Fix:</strong> Always set <code>persistent="true"</code> and save AFTER chunk commit.</p></div>
+              <div class="issue-card"><h4>6. HTTP 429 Rate Limit Storm</h4><p>Tight pagination loops hammer SaaS quotas. <strong>Fix:</strong> Honor <code>Retry-After</code> headers, pace pages, or use Bulk API 2.0.</p></div>
+              <div class="issue-card"><h4>7. Non-Deterministic SQL Order</h4><p>Omitting <code>ORDER BY</code> returns arbitrary pages. <strong>Fix:</strong> Always sort on an indexed unique column (<code>ORDER BY id ASC</code>).</p></div>
+              <div class="issue-card"><h4>8. Duplicate Replays Across Replicas</h4><p>Two CloudHub 2.0 replicas fire the same Scheduler. <strong>Fix:</strong> Enable Clustering + <code>primaryNodeOnly="true"</code>.</p></div>
+            </div>
+          </section>
+
+          <section id="checklist">
+            <h2>Go-Live Pagination Checklist</h2>
+            <ul class="check-list">
+              <li>✅ Deterministic <code>ORDER BY</code> on an indexed unique column (or server-issued opaque cursor).</li>
+              <li>✅ Hard <code>maxPages</code> cap + <code>nextToken != prevToken</code> guard to prevent infinite loops.</li>
+              <li>✅ Persistent <strong>Object Store v2</strong> checkpoint updated <em>only after</em> chunk commit/publish succeeds.</li>
+              <li>✅ Zero full-dataset RAM accumulation — chunks go straight to <strong>Anypoint MQ</strong>, <strong>Batch Job</strong>, or <strong>S3</strong>.</li>
+              <li>✅ Downstream idempotency keyed by record ID + <code>updatedAt</code> for safe retries.</li>
+              <li>✅ <code>primaryNodeOnly="true"</code> on scheduled polling flows running on 2+ CloudHub 2.0 replicas.</li>
+            </ul>
+          </section>
+
+          <section id="faq">
+            <h2>Interview FAQs</h2>
+            <details class="qa-card" open>
+              <summary>How do you explain MuleSoft pagination in 30 seconds during an interview?</summary>
+              <p>"I pick Offset/Limit only for small static datasets (&lt;10k), Cursor/Keyset or <code>nextPageToken</code> as my default for APIs and DB syncs because it stays O(1) with zero row drift, and Bulk API 2.0/Streaming above 100k records. In Mule 4, I checkpoint the cursor in persistent Object Store v2 after each commit, cap <code>maxPages</code>, and send each chunk to Anypoint MQ or Batch instead of holding all pages in RAM."</p>
+            </details>
+            <details class="qa-card">
+              <summary>Where can I practice Pagination &amp; Troubleshooting interview questions?</summary>
+              <p>Open <strong>Module YY (Interview Rescue Pack)</strong> inside our <a href="https://niranjanpotter.github.io/topics/mulesoft-troubleshooting-pagination-routing-error-handling-interview-rescue.html" target="_blank" rel="noopener noreferrer">480 MuleSoft Q&amp;A Interview Hub ↗</a>.</p>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <p>© 2026 Niranjan Potter · <a href="/">All 69 MuleSoft Blogs</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">480 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a></p>
+</footer>
+</body>
+</html>
