@@ -330,7 +330,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append(f"[mulesoft-hub] index.html filter pill missing 'All Guides ({g})'")
 
     mh_stale_rx = re.compile(
-        r"\b(?:268|308|345|360|389|464|476)\s+(?:Interview|scenario)\s+Q&|\b(?:36|38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)\+?\s+(?:free\s+|hands-on\s+|End-to-End\s+|MuleSoft\s+|Setup\s+|Production\s+)*(?:guides|blogs)\b",
+        r"\b(?:268|308|345|360|389|464|476|480)\s+(?:Interview|scenario)\s+Q&|\b(?:36|38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)\+?\s+(?:free\s+|hands-on\s+|End-to-End\s+|MuleSoft\s+|Setup\s+|Production\s+)*(?:guides|blogs)\b",
         re.I,
     )
     for fp in get_mh_guide_files() + [MH_ROOT / "index.html"]:
@@ -379,7 +379,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append(f"[github.io] feed.xml items={gh_fd_items}, expected {gt['topic_count'] + 1}")
 
     gh_stale_rx = re.compile(
-        r"\b(?:268|308|345|360|389|464|476)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)-?guide\b|\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)\s+(?:Free\s+)?(?:MuleSoft\s+)?(?:Setup|Production)\s+Guides\b",
+        r"\b(?:268|308|345|360|389|464|476|480)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)-?guide\b|\b(?:38|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66)\s+(?:Free\s+)?(?:MuleSoft\s+)?(?:Setup|Production)\s+Guides\b",
         re.I,
     )
     for fp in (
@@ -413,7 +413,7 @@ def check_local(gt: dict[str, int]) -> list[str]:
         failures.append(f"[eih] feed.xml items={eih_fd_items}, expected {len(eih_htmls)}")
 
     eih_stale_rx = re.compile(
-        r"\b(?:268|308|345|360|389|464|476)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44|61|62|63|64|65|66)\s+(?:MuleSoft|Hands-On)\b|Filter (?:15|17) tools",
+        r"\b(?:268|308|345|360|389|464|476|480)\s+(?:Q&|real\s+scenarios|Interview|scenario|answers)|\b(?:38|41|42|43|44|61|62|63|64|65|66)\s+(?:MuleSoft|Hands-On)\b|Filter (?:15|17) tools",
         re.I,
     )
     for fp in eih_htmls:
