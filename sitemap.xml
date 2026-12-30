@@ -415,6 +415,12 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-bridget-complete-guide</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-pagination-end-to-end-offset-cursor-token-guide</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
