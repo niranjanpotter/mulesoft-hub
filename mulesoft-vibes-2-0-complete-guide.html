@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MuleSoft Vibes 2.0 Complete Guide (2027): Plan Mode, Setup, v1 vs v2 &amp; Upgrade Pitfalls</title>
+  <meta name="description" content="Complete MuleSoft Vibes 2.0 end-to-end guide: Plan Mode, Global Governance Rules, MuleSoft MCP Server grounding, Vibes 1.0 vs 2.0 comparison, ACB setup prerequisites, 8 issues to know before upgrading &amp; Vibes 2.0 + MuleGuard v1.1.3 workflow.">
+  <meta name="keywords" content="MuleSoft Vibes 2.0, agentic integration development, MuleSoft Vibes Plan Mode, Anypoint Code Builder AI, MuleSoft MCP Server, MuleSoft Vibes 1.0 vs 2.0, MuleGuard">
+  <meta name="author" content="Niranjan Potter">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-vibes-2-0-complete-guide">
+  <link rel="alternate" type="application/rss+xml" title="MuleSoft Engineering Blog RSS" href="feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MuleSoft Vibes 2.0 Complete Guide: Plan Mode, Setup, v1 vs v2 &amp; Upgrade Pitfalls">
+  <meta property="og:description" content="End-to-end setup, what improved from Vibes 1.0, 8 issues to know before upgrading, Plan Mode, Global Rules, MCP grounding &amp; MuleGuard CI/CD pairing.">
+  <meta property="og:url" content="https://mulesoft.niranjanpotter.dpdns.org/mulesoft-vibes-2-0-complete-guide">
+  <meta property="og:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/vibes2/vibes2-hero.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://mulesoft.niranjanpotter.dpdns.org/assets/img/vibes2/vibes2-hero.png">
+  <script>(function(){try{var t=localStorage.getItem("mulesoft_blog_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300A3E0'/%3E%3Cstop offset='1' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230B1F4B'/%3E%3Cpath d='M16 44V20l16 14 16-14v24h-7V32l-9 8-9-8v12z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2" crossorigin>
+  <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:optional;src:url(fonts/plus-jakarta-sans-LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2) format('woff2')}@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:optional;src:url(fonts/jetbrains-mono-tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="assets/css/blog-portal.min.css?v=20261127-uxpro">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MuleSoft Vibes 2.0 Complete Guide: Plan Mode, Setup, v1 vs v2 & Upgrade Pitfalls","description":"Complete MuleSoft Vibes 2.0 guide covering Plan Mode, Global Governance Rules, MuleSoft MCP Server grounding, ACB end-to-end setup, Vibes 1.0 vs 2.0 comparison, 8 issues to know before upgrading, and pairing with MuleGuard v1.1.3.","proficiencyLevel":"Expert","keywords":["MuleSoft Vibes 2.0","Plan Mode","MuleSoft MCP Server","Anypoint Code Builder","MuleGuard"],"author":{"@type":"Person","name":"Niranjan Potter","url":"https://www.linkedin.com/in/niranjan-potter-551b49171"},"publisher":{"@type":"Organization","name":"MuleSoft Engineering Blog","url":"https://mulesoft.niranjanpotter.dpdns.org/"},"datePublished":"2026-12-31","dateModified":"2026-12-31","mainEntityOfPage":"https://mulesoft.niranjanpotter.dpdns.org/mulesoft-vibes-2-0-complete-guide","image":"https://mulesoft.niranjanpotter.dpdns.org/assets/img/vibes2/vibes2-hero.png","speakable":{"@type":"SpeakableSpecification","cssSelector":[".quick-answer-box","h1"]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is new in MuleSoft Vibes 2.0 compared to Vibes 1.0?","acceptedAnswer":{"@type":"Answer","text":"MuleSoft Vibes 2.0 introduces Plan Mode (strategic architectural proposal reviewed before any XML/DWL edit), deeper grounding via the MuleSoft MCP Server against your workspace and Anypoint Exchange, Templates and Global Governance Rules, automated MUnit test/mock drafting, and natural-language Ops log troubleshooting."}},{"@type":"Question","name":"What are the prerequisites to set up MuleSoft Vibes 2.0?","acceptedAnswer":{"@type":"Answer","text":"You need Anypoint Code Builder (via the Anypoint Extension Pack in VS Code), a connected Salesforce org with generative AI enabled, the Mule Developer Generative AI User permission set assigned, and Anypoint Exchange access for MCP asset grounding."}},{"@type":"Question","name":"Should you still run code review tools like MuleGuard with Vibes 2.0?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use Vibes 2.0 to plan and scaffold Mule 4 flows, DataWeave, and MUnit tests faster, then run MuleGuard v1.1.3 (Alt+M, C and Alt+M, R) to deterministically enforce all 43 rules, check YAML environment diffs, and gate pull requests before merging to production."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mulesoft.niranjanpotter.dpdns.org/"},{"@type":"ListItem","position":2,"name":"MuleSoft Vibes 2.0 Complete Guide","item":"https://mulesoft.niranjanpotter.dpdns.org/mulesoft-vibes-2-0-complete-guide"}]}</script>
+  <script defer src="assets/js/blog-portal.min.js?v=20261126-uxmax"></script>
+  <style>
+    .post-layout { grid-template-columns: 280px minmax(0, 1fr) !important; align-items: start; gap: 28px; }
+    .post-toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+    main#main, article, .post-header, .post-body, .post-body > section { min-width: 0; max-width: 100%; }
+    .post-body pre { max-width: 100%; overflow-x: auto; }
+    .post-header-ch { background: linear-gradient(135deg, #050C1D 0%, #0C234B 55%, #073348 100%); color: #F8FAFC; padding: 28px; border-radius: 16px; border: 1px solid rgba(56,189,248,0.34); margin-bottom: 22px; }
+    .post-header-ch h1 { color: #FFFFFF; margin: 8px 0 12px; font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.18; }
+    .post-header-ch .post-kicker { color: #38BDF8; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block; }
+    .post-header-ch .post-lede { color: #CBD5E1; font-size: 1.02rem; max-width: 78ch; margin: 0 0 16px; }
+    .post-header-ch .post-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.84rem; color: #E2E8F0; align-items: center; }
+    .trend-pill-ch { background: rgba(16,185,129,0.2); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.4); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.76rem; }
+    .quick-answer-box { background: rgba(14,165,233,0.08); border: 1px solid rgba(14,165,233,0.34); border-left: 5px solid #0EA5E9; border-radius: 12px; padding: 16px 20px; margin: 18px 0; }
+    .warn-box { background: rgba(245,158,11,0.09); border: 1px solid rgba(245,158,11,0.35); border-left: 5px solid #F59E0B; border-radius: 12px; padding: 14px 18px; margin: 16px 0; }
+    .mobile-toc-wrap { display: none; margin: 16px 0; }
+    @media (max-width: 980px) { .post-layout { display: block !important; width: 100% !important; } .mobile-toc-wrap { display: block; } .post-toc { display: none; } }
+    figure.guide-fig { margin: 20px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    figure.guide-fig img { width: 100%; height: auto; display: block; border-radius: 10px; }
+    figure.guide-fig figcaption { margin-top: 8px; font-size: 0.85rem; color: var(--muted); text-align: center; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin: 14px 0; background: var(--surface); }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .table-wrap th, .table-wrap td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .table-wrap th { background: var(--surface-alt); font-weight: 700; }
+    .iss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+    .issue-card { background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid #F59E0B; border-radius: 10px; padding: 13px 15px; font-size: 0.86rem; }
+    .issue-card h4 { margin: 2px 0 6px; font-size: 0.95rem; color: var(--navy); }
+    .check-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+    .check-list li { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; }
+    .qa-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin: 10px 0; }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+  </style>
+</head>
+<body>
+<div class="read-progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="portal-topbar">
+  <div class="portal-topbar-inner">
+    <a class="portal-brand" href="/">
+      <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
+      <span>MuleSoft Blog</span>
+      <span class="portal-brand-pill">2026 · 71 Guides</span>
+    </a>
+    <div class="portal-topbar-search">
+      <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 71 guides (Vibes 2.0, Bridget, Pagination...)">
+      <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
+    </div>
+    <nav class="portal-nav" aria-label="Main">
+      <a href="/">All Blogs</a>
+      <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">545 Interview Q&amp;As ↗</a>
+      <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a>
+      <a href="https://www.linkedin.com/in/niranjan-potter-551b49171" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-pressed="false" aria-label="Toggle Dark and Light theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-txt">Dark</span></button>
+    </nav>
+  </div>
+</header>
+
+<div class="portal-wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> › MuleSoft Vibes 2.0 Complete Guide</nav>
+
+  <div class="post-layout">
+    <aside class="post-toc" aria-label="Table of Contents">
+      <p class="toc-title">Vibes 2.0 Guide</p>
+      <ol>
+        <li><a href="#overview">What Is Vibes 2.0?</a></li>
+        <li><a href="#v1-vs-v2">What Improved (v1 vs v2)</a></li>
+        <li><a href="#plan-mode">Plan Mode &amp; MCP Grounding</a></li>
+        <li><a href="#setup">End-to-End Setup Steps</a></li>
+        <li><a href="#rules">Global Rules &amp; MuleGuard</a></li>
+        <li><a href="#issues">8 Issues Before Upgrading</a></li>
+        <li><a href="#checklist">Upgrade &amp; Go-Live Checklist</a></li>
+        <li><a href="#faq">Interview FAQs</a></li>
+      </ol>
+    </aside>
+
+    <main id="main">
+      <article>
+        <header class="post-header-ch">
+          <span class="post-kicker">Guide #71 · Agentic Integration Dev · Dec 31, 2026</span>
+          <h1>MuleSoft Vibes 2.0 Complete Guide: Plan Mode, Setup, v1 vs v2 &amp; Upgrade Pitfalls</h1>
+          <p class="post-lede">Everything MuleSoft developers, architects, and Ops teams need to know about MuleSoft Vibes 2.0 — how Plan Mode, Global Governance Rules, and MuleSoft MCP Server grounding transform Anypoint Code Builder, complete setup steps, what improved from Vibes 1.0, and 8 gotchas to fix before upgrading.</p>
+          <div class="post-meta">
+            <span class="trend-pill-ch">New · Dec 31, 2026</span>
+            <span>Author: <strong>Niranjan Potter</strong></span>
+            <span>Read: <strong>12 min</strong></span>
+          </div>
+        </header>
+
+        <figure class="guide-fig">
+          <img src="assets/img/vibes2/vibes2-hero.png" width="1200" height="675" alt="MuleSoft Vibes 2.0 Complete Agentic Integration Development Guide" loading="eager">
+          <figcaption>MuleSoft Vibes 2.0 shifts developers from writing XML boilerplate to reviewing architectural plans and enforcing org standards upfront.</figcaption>
+        </figure>
+
+        <details class="mobile-toc-wrap">
+          <summary>Table of Contents</summary>
+          <ol>
+            <li><a href="#overview">What Is Vibes 2.0?</a></li>
+            <li><a href="#v1-vs-v2">What Improved (v1 vs v2)</a></li>
+            <li><a href="#plan-mode">Plan Mode &amp; MCP Grounding</a></li>
+            <li><a href="#setup">End-to-End Setup Steps</a></li>
+            <li><a href="#rules">Global Rules &amp; MuleGuard</a></li>
+            <li><a href="#issues">8 Issues Before Upgrading</a></li>
+            <li><a href="#checklist">Upgrade &amp; Go-Live Checklist</a></li>
+            <li><a href="#faq">Interview FAQs</a></li>
+          </ol>
+        </details>
+
+        <div class="post-body">
+          <section id="overview">
+            <h2>What Is MuleSoft Vibes 2.0?</h2>
+            <div class="quick-answer-box">
+              <strong>TL;DR:</strong> <strong>MuleSoft Vibes 2.0</strong> is MuleSoft's next-generation <strong>agentic integration development agent</strong> built directly inside <strong>Anypoint Code Builder (ACB) / VS Code</strong>. Instead of blindly generating snippets from isolated prompts, Vibes 2.0 introduces <strong>Plan Mode</strong> (propose architecture first → human approval → generate XML/DWL/MUnit), <strong>MuleSoft MCP Server grounding</strong> (workspace + Anypoint Exchange awareness), <strong>Templates &amp; Global Governance Rules</strong>, and <strong>Ops root-cause analysis</strong>.
+            </div>
+            <p>Read the official announcement on the <a href="https://blogs.mulesoft.com/news/introducing-mulesoft-vibes-2-0-a-new-chapter-in-agentic-integration-development/" target="_blank" rel="noopener noreferrer">MuleSoft Blog ↗</a>, and compare against our earlier <a href="/blog/mulesoft-vibes-agentforce-acb-dev-agent-setup">Vibes 1.0 Setup Guide</a>.</p>
+          </section>
+
+          <section id="v1-vs-v2">
+            <h2>What Improved: MuleSoft Vibes 1.0 vs Vibes 2.0</h2>
+            <figure class="guide-fig">
+              <img src="assets/img/vibes2/vibes2-v1-vs-v2-matrix.png" width="1200" height="675" alt="Comparison table: MuleSoft Vibes 1.0 vs MuleSoft Vibes 2.0" loading="lazy">
+              <figcaption>Vibes 2.0 adds Plan Mode, deep MCP grounding, upfront Global Governance Rules, MUnit automation, and Ops troubleshooting.</figcaption>
+            </figure>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Capability</th><th>Vibes 1.0</th><th>Vibes 2.0 (2027)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Edit Workflow</strong></td><td>Direct code edits right after prompt</td><td><strong>Plan Mode</strong> proposes components &amp; architecture first for approval</td></tr>
+                  <tr><td><strong>Context &amp; Grounding</strong></td><td>Single-file / limited prompt context</td><td>Grounded via <strong>MuleSoft MCP Server</strong> across workspace, Exchange assets &amp; runtime behavior</td></tr>
+                  <tr><td><strong>Governance</strong></td><td>Relied on manual PR reviews downstream</td><td><strong>Templates &amp; Global Rules</strong> enforce org security/reuse standards during generation</td></tr>
+                  <tr><td><strong>MUnit &amp; Testing</strong></td><td>Basic test snippet hints</td><td>Automated <strong>MUnit test cases &amp; mock payloads</strong> generated with flows</td></tr>
+                  <tr><td><strong>Operations / Logs</strong></td><td>Developer-focused only</td><td>Natural-language <strong>root-cause analysis &amp; log troubleshooting</strong></td></tr>
+                  <tr><td><strong>Developer Role</strong></td><td>Prompt-and-patch code writer</td><td>Architectural reviewer guiding &amp; validating agentic delivery</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="plan-mode">
+            <h2>How Plan Mode + MCP Grounding Works</h2>
+            <figure class="guide-fig">
+              <img src="assets/img/vibes2/vibes2-plan-mode-flow.png" width="1200" height="675" alt="MuleSoft Vibes 2.0 Plan Mode, MCP grounding, and MuleGuard CI/CD workflow" loading="lazy">
+              <figcaption>Intent → Plan Mode Proposal → Human Approval + MCP Grounding → Mule 4 XML, DataWeave, MUnit &amp; MuleGuard Audit.</figcaption>
+            </figure>
+            <ol>
+              <li><strong>Intent-Driven Prompt:</strong> State the goal in plain English (e.g., <em>"Create a GET /customers/{id} Mule 4 app that checks SAP cache, falls back to Salesforce, returns JSON, and adds MUnit mocks."</em>).</li>
+              <li><strong>Strategic Proposal (Plan Mode):</strong> Vibes 2.0 outlines every component it intends to add or modify (HTTP Listener, Choice Router, System API HTTP Request, DataWeave transform, error handler) <strong>before touching a single file</strong>.</li>
+              <li><strong>Review &amp; Refine:</strong> Adjust naming standards, timeouts, or retry behavior right inside the plan.</li>
+              <li><strong>MCP-Grounded Generation:</strong> Vibes checks your local workspace and <strong>Anypoint Exchange</strong> via the MuleSoft MCP Server to reuse real API specs, connector versions, and enterprise templates instead of hallucinating properties.</li>
+            </ol>
+          </section>
+
+          <section id="setup">
+            <h2>End-to-End Setup Steps (VS Code &amp; Anypoint Code Builder)</h2>
+            <ol>
+              <li><strong>Install VS Code + Anypoint Extension Pack:</strong> Ensure you are on the latest VS Code and <strong>Anypoint Code Builder (ACB)</strong> extension release.</li>
+              <li><strong>Verify Salesforce Org GenAI Entitlement:</strong> Confirm your connected Salesforce org has generative AI enabled and your user has the <strong><code>Mule Developer Generative AI User</code></strong> permission set assigned.</li>
+              <li><strong>Connect Anypoint Platform &amp; Exchange:</strong> Sign in to your Anypoint Business Group inside ACB so the <strong>MuleSoft MCP Server</strong> can resolve your org's real APIs, templates, and connectors.</li>
+              <li><strong>Enable Plan Mode &amp; Workspace Scope:</strong> Open your Mule 4 project folder, switch Vibes into <strong>Plan Mode</strong> before issuing multi-file prompts, and verify it detects your <code>pom.xml</code> and target runtime (e.g., <strong>Mule 4.9 LTS / Java 17</strong>).</li>
+              <li><strong>Add Your Team Global Rules &amp; Templates:</strong> Document naming conventions, mandatory <code>correlationId</code> headers, Global Error Handler refs, and timeout defaults so every generated flow complies from line 1.</li>
+              <li><strong>Install MuleGuard v1.1.3 Alongside ACB:</strong> Run <code>code --install-extension niranjanpotter.muleguard</code> so every AI-generated change gets an instant deterministic 43-rule audit + YAML env diff before committing.</li>
+            </ol>
+            <div class="warn-box">
+              <strong>Reminder on Mule 4.6 LTS:</strong> Extended support ends <strong>February 6, 2027</strong>. Configure your Vibes 2.0 templates and <code>pom.xml</code> baseline to target <strong>Mule 4.9 LTS + Java 17</strong> — do not generate new apps targeting Java 8 or 4.6.
+            </div>
+          </section>
+
+          <section id="rules">
+            <h2>The 2027 Power Workflow: Vibes 2.0 + MuleGuard v1.1.3</h2>
+            <p>AI accelerates generation; deterministic static analysis protects production. Combine both on every PR:</p>
+            <pre><code>1. Vibes 2.0 (Plan Mode)   -&gt; Propose architecture &amp; generate Mule 4 XML / DWL / MUnit
+2. MuleGuard (Alt+M, C)    -&gt; Review ONLY your git diff &amp; Cross-Flow Impact Graph (Alt+M, I)
+3. MuleGuard (Alt+M, R)    -&gt; Run 7-Step Audit across all 43 Security/BP/RAML rules
+4. YAML Env Diff           -&gt; Confirm zero missing keys between DEV / QA / UAT / PROD
+5. GitHub / Azure DevOps   -&gt; Enforce MuleGuard Maven Plugin 1.1.3 PR Quality Gate</code></pre>
+            <p>Install MuleGuard right from <a href="https://niranjanpotter.dpdns.org/muleguard.html" target="_blank" rel="noopener noreferrer">niranjanpotter.dpdns.org/muleguard.html ↗</a> (or see our <a href="/blog/mulesoft-muleguard-code-review-security-maven-guide">MuleGuard Setup Guide</a>).</p>
+          </section>
+
+          <section id="issues">
+            <h2>8 Issues &amp; Gotchas to Know Before Upgrading to Vibes 2.0</h2>
+            <div class="iss-grid">
+              <div class="issue-card"><h4>1. Missing Permission Set</h4><p>Vibes stays disabled or errors with 403 if your user lacks <code>Mule Developer Generative AI User</code> in the connected Salesforce org.</p></div>
+              <div class="issue-card"><h4>2. Skipping Plan Mode on Legacy Repos</h4><p>Allowing direct edits on huge legacy XML files can overwrite custom error handlers. <strong>Fix:</strong> Always use Plan Mode + Git branch diffs.</p></div>
+              <div class="issue-card"><h4>3. Wrong Target Runtime / Java Version</h4><p>Outdated <code>pom.xml</code> files cause Vibes to scaffold Mule 4.6/Java 8 connectors. <strong>Fix:</strong> Upgrade target baseline to 4.9 LTS / Java 17 first.</p></div>
+              <div class="issue-card"><h4>4. Outdated Anypoint Exchange Access</h4><p>If your connected token lacks Exchange read access, MCP grounding misses reusable org assets and reinvents APIs.</p></div>
+              <div class="issue-card"><h4>5. Conflicting Global Rules</h4><p>Overly vague or contradictory team rules confuse Plan Mode proposals. Keep rules short, testable, and version-controlled.</p></div>
+              <div class="issue-card"><h4>6. Blindly Trusting Generated MUnit Mocks</h4><p>AI-generated mocks sometimes assert happy paths only. Always add negative cases (<code>HTTP:TIMEOUT</code>, <code>429</code>, invalid JSON).</p></div>
+              <div class="issue-card"><h4>7. Secrets &amp; PII in Prompts / Logs</h4><p>Never paste live tokens, client secrets, or customer PII into prompts or Ops log queries. Use redacted snippets only.</p></div>
+              <div class="issue-card"><h4>8. Skipping Deterministic PR Gates</h4><p>AI output is probabilistic — pair every Vibes 2.0 PR with <strong>MuleGuard Maven Plugin 1.1.3</strong> in CI/CD before merge.</p></div>
+            </div>
+          </section>
+
+          <section id="checklist">
+            <h2>Upgrade &amp; Go-Live Checklist</h2>
+            <ul class="check-list">
+              <li>✅ Updated VS Code &amp; <strong>Anypoint Code Builder (ACB)</strong> to latest release.</li>
+              <li>✅ Assigned <strong><code>Mule Developer Generative AI User</code></strong> permission set on connected Salesforce org.</li>
+              <li>✅ Verified <strong>MuleSoft MCP Server</strong> resolves Anypoint Exchange assets for your Business Group.</li>
+              <li>✅ Confirmed project targets <strong>Mule 4.9 LTS / Java 17</strong> (ahead of Feb 6, 2027 4.6 EOS).</li>
+              <li>✅ Enabled <strong>Plan Mode</strong> + added version-controlled team Global Rules &amp; templates.</li>
+              <li>✅ Installed <strong>MuleGuard v1.1.3</strong> (<code>code --install-extension niranjanpotter.muleguard</code>) and CI/CD quality gates.</li>
+            </ul>
+          </section>
+
+          <section id="faq">
+            <h2>Interview FAQs</h2>
+            <details class="qa-card" open>
+              <summary>How do you explain MuleSoft Vibes 2.0 in 30 seconds during an interview?</summary>
+              <p>"MuleSoft Vibes 2.0 is MuleSoft's agentic dev assistant inside Anypoint Code Builder. Unlike v1, it adds Plan Mode so you approve the architecture before XML changes, grounds suggestions in your real workspace and Exchange assets via the MuleSoft MCP Server, enforces org standards through Global Rules, drafts MUnit tests, and helps Ops debug logs. I pair it with deterministic static gates like MuleGuard before merging."</p>
+            </details>
+            <details class="qa-card">
+              <summary>Does Vibes 2.0 replace Anypoint Studio or MuleSoft architects?</summary>
+              <p>No — it runs inside ACB/VS Code and shifts developers from writing repetitive XML boilerplate to reviewing architectural plans, validating edge cases, securing policies, and owning production SLAs.</p>
+            </details>
+            <details class="qa-card">
+              <summary>Where can I practice 545+ MuleSoft interview questions &amp; company searches?</summary>
+              <p>Open our <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">545 MuleSoft Interview Q&amp;As &amp; Live DataWeave Lab ↗</a> (free, no login, with 12 one-click company search chips).</p>
+            </details>
+          </section>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<footer class="portal-footer">
+  <p>© 2026 Niranjan Potter · <a href="/">All 71 MuleSoft Blogs</a> · <a href="https://niranjanpotter.github.io/" target="_blank" rel="noopener noreferrer">545 Interview Q&amp;As ↗</a> · <a href="https://niranjanpotter.dpdns.org/" target="_blank" rel="noopener noreferrer">Integration Radar ↗</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a></p>
+</footer>
+</body>
+</html>

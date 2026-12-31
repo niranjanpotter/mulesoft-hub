@@ -4,9 +4,16 @@
     <title>MuleSoft Engineering Blog — 2026 Hands-On Architecture &amp; Setup Guides</title>
     <link>https://mulesoft.niranjanpotter.dpdns.org/</link>
     <atom:link href="https://mulesoft.niranjanpotter.dpdns.org/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>70 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
+    <description>71 free end-to-end MuleSoft setup guides covering Bitbucket 2026 API Tokens, Splunk HEC, Azure APIM POC, Mule 4.13, DW 2.13 JWT, TLS 502, Vibes, ACB, Omni Gateway 1.15, RTF 3.x &amp; MCP.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 30 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 16:00:00 +0000</lastBuildDate>
+    <item>
+      <title>MuleSoft Vibes 2.0 Complete Guide: Plan Mode, Setup &amp; v1 vs v2</title>
+      <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-vibes-2-0-complete-guide</link>
+      <guid isPermaLink="true">https://mulesoft.niranjanpotter.dpdns.org/mulesoft-vibes-2-0-complete-guide</guid>
+      <pubDate>Thu, 31 Dec 2026 16:00:00 +0000</pubDate>
+      <description>Agentic integration dev inside ACB: Plan Mode, Global Rules, MCP Server grounding, end-to-end setup, 8 upgrade pitfalls &amp; Vibes 2.0 + MuleGuard v1.1.3 workflow.</description>
+    </item>
     <item>
       <title>MuleSoft Bridget Complete Guide: Architecture, Security &amp; Bridget vs RPA</title>
       <link>https://mulesoft.niranjanpotter.dpdns.org/mulesoft-bridget-complete-guide</link>

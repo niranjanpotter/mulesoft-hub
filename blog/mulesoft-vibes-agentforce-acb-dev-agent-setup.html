@@ -36,11 +36,11 @@
     <a class="portal-brand" href="/">
       <span class="portal-brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#00A3E0" stroke="#005A87" stroke-width="1.5"/><circle cx="18" cy="18" r="13" fill="#001639"/><path d="M10.5 24V12l7.5 7 7.5-7v12h-3.2v-5.8L18 22.4l-4.3-4.2V24h-3.2z" fill="#FFFFFF"/></svg></span>
       <span>MuleSoft Blog</span>
-      <span class="portal-brand-pill">2026 · 70 Guides</span>
+      <span class="portal-brand-pill">2026 · 71 Guides</span>
     </a>
     <div class="portal-topbar-search">
       <label class="sr-only" for="portal-global-search">Search MuleSoft guides, connectors, and setup steps</label>
-      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 70 guides (Vibes, ACB, MCP...)">
+      <input id="portal-global-search" class="portal-search-input" type="search" data-root="/" placeholder="Search 71 guides (Vibes, ACB, MCP...)">
       <kbd class="search-kbd-hint" aria-hidden="true">Ctrl K</kbd>
     </div>
     <nav class="portal-nav" aria-label="Main">
@@ -349,6 +349,29 @@ output application/json
   <a class="prev" href="/blog/cloudhub-dlb-tls-502-maven-4-10-4-cicd-fixes"><span>← Previous Guide</span><strong>TLS 502 &amp; Maven 4.10.4</strong></a>
   <a class="next" href="/blog/anypoint-studio-to-acb-migration-launch-json-guide"><span>Next Guide →</span><strong>Studio to ACB Migration</strong></a>
 </nav>
+      
+      <section id="vibes-2-0-update" style="margin-top:28px;padding:20px 22px;border-radius:14px;border:1px solid rgba(56,189,248,0.45);border-left:5px solid #0EA5E9;background:rgba(14,165,233,0.08);">
+        <h2 style="margin-top:0;">🚀 Update: MuleSoft Vibes 2.0 (Dec 2026 Release) — What Changed from v1.0</h2>
+        <p>MuleSoft has launched <strong>Vibes 2.0</strong> for agentic integration development inside Anypoint Code Builder (ACB). Key upgrades over the v1.0 workflow covered above:</p>
+        <ul>
+          <li><strong>Plan Mode:</strong> Proposes the full architecture (listeners, Choice routers, connectors, RAML/OAS, DataWeave) for human approval <em>before</em> modifying workspace XML.</li>
+          <li><strong>MuleSoft MCP Server Grounding:</strong> Reads your real workspace, Anypoint Exchange assets, and runtime behavior to sharply reduce hallucinations.</li>
+          <li><strong>Templates &amp; Global Governance Rules:</strong> Enforces org standards, security policies, and API reuse during generation rather than waiting for PR reviews.</li>
+          <li><strong>Full-Lifecycle Support:</strong> Automated MUnit tests + mocks for developers, plus natural-language log troubleshooting &amp; root-cause analysis for Ops.</li>
+        </ul>
+        <div class="table-wrap" style="overflow-x:auto;margin:12px 0;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+            <thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid rgba(148,163,184,0.3);">Area</th><th style="text-align:left;padding:8px;border-bottom:1px solid rgba(148,163,184,0.3);">Vibes 1.0</th><th style="text-align:left;padding:8px;border-bottom:1px solid rgba(148,163,184,0.3);">Vibes 2.0</th></tr></thead>
+            <tbody>
+              <tr><td style="padding:8px;border-bottom:1px solid rgba(148,163,184,0.18);"><strong>Workflow</strong></td><td style="padding:8px;border-bottom:1px solid rgba(148,163,184,0.18);">Direct edits on prompt</td><td style="padding:8px;border-bottom:1px solid rgba(148,163,184,0.18);">Plan Mode (approve architecture first)</td></tr>
+              <tr><td style="padding:8px;border-bottom:1px solid rgba(148,163,184,0.18);"><strong>Grounding</strong></td><td style="padding:8px;border-bottom:1px solid rgba(148,163,184,0.18);">Limited file context</td><td style="padding:8px;border-bottom:1px solid rgba(148,163,184,0.18);">MuleSoft MCP Server + Exchange assets</td></tr>
+              <tr><td style="padding:8px;"><strong>Governance</strong></td><td style="padding:8px;">Late manual PR checks</td><td style="padding:8px;">Global Rules &amp; Templates upfront</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-bottom:0;"><strong>Read the full deep dive:</strong> <a href="/mulesoft-vibes-2-0-complete-guide"><strong>Guide #71: MuleSoft Vibes 2.0 Complete Guide (Setup, v1 vs v2 &amp; 8 Upgrade Pitfalls) →</strong></a></p>
+      </section>
+
       </article>
     </main>
 
